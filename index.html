@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#faf7f2"><title>HusnainOS</title><script>function theme(){const t=localStorage.getItem('theme')||'auto',d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#151210':'#faf7f2'}theme()</script><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="HusnainOS">
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#faf7f2"><title>HusnainOS</title><script>function theme(){const t=localStorage.getItem('theme')||'auto',d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#151210':'#faf7f2'}theme()</script><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="HusnainOS">
 <style>
 :root{--bg:#faf7f2;--side:#f3eee5;--card:#fffdf9;--line:#e8e0d2;--text:#221c16;--dim:#756b61;--a:#c2503a;--b:#4f7d55;--late:#b3261e}
 :root[data-theme=dark]{color-scheme:dark;--bg:#151210;--side:#1b1714;--card:#211d19;--line:#362f28;--text:#f5efe6;--dim:#aca194;--a:#dd6b52;--b:#73a87b;--late:#ff8b7e;--shadow:none}
@@ -96,9 +96,12 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 #ztargets label{font-size:.8rem;color:var(--dim)}.zikrnow .z{margin:12px 0}.zikrnow p{display:flex;justify-content:space-between;gap:8px;margin:0}.zikrnow .meter{margin:6px 0 2px}#ztable{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px}#ztable table{width:100%;border-collapse:collapse;font-size:.85rem}#ztable th,#ztable td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}#ztable th:first-child,#ztable td:first-child{text-align:left}#ztable td.full_{color:var(--b);font-weight:700}#ztable td.short_{color:var(--late)}
 .ztotal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.ztotal div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}.ztotal b{display:block;font:600 1.15rem Fraunces,Georgia,serif;overflow-wrap:anywhere}
 @media(min-width:900px){nav{overflow-y:auto;gap:2px}nav button{padding:8px 14px;flex:none}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.tiles .tile{margin:0;font-size:1rem;padding:18px 14px}
+#list li{display:flex;align-items:center}#list li label{flex:1;min-width:0}#list .x{background:none;border:0;color:var(--dim);flex:none}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
+<div id="backupnote" class="panel" hidden><b>Back up your data</b><small>Everything is saved only on this device.</small><button type="button" class="full" id="backupnow">Download backup</button></div>
 <div id="cards"></div>
 <div id="now" hidden><small id="nowlabel"></small><div id="nowtext"></div><small id="nowtime"></small><button id="nowbtn"></button></div>
 <div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul></div>
@@ -141,7 +144,7 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 <h2>Daily targets</h2><form id="ztargets"><label>Istighfar<input type="number" min="0" id="t0"></label><label>Durood Sharif<input type="number" min="0" id="t1"></label><label>Charity (Rs)<input type="number" min="0" id="t2"></label><label>Start date<input type="date" id="zstart"></label><button>Save targets</button></form></section>
 <section id="ideas" hidden><button class="back">‹ More</button><h1>Ideas pipeline</h1><form id="ideaadd"><input id="idea" placeholder="New idea: project, job, learning..." required><button>Add idea</button></form><div id="pipe"></div></section>
 <section id="resources" hidden><button class="back">‹ More</button><h1>Resources</h1><form id="resadd"><input id="resname" placeholder="Name, for example SQL course" required><input id="reslink" type="url" placeholder="https://..." required><button>Save link</button></form><ul id="reslist"></ul></section>
-<section id="more" hidden><h1>More</h1><button class="tile" id="healthtile"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M3 12h4l2-6 4 13 2-7h6"/></svg>Health</button><button class="tile" data-go="jobs"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Jobs</button><button class="tile" data-go="money"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.500" r="2.500"/><path d="M6 10v5M18 10v5"/></svg>Money</button><button class="tile" data-go="journal"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5"/></svg>Journal</button><button class="tile" data-go="habits"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Habits</button><button class="tile" data-go="zikr"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M12 21s-8-5-8-11a4.500 4.500 0 0 1 8-3 4.500 4.500 0 0 1 8 3c0 6-8 11-8 11z"/></svg>Zikr and charity</button><button class="tile" data-go="ideas"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11c.6.500 1 1.200 1 2h5c0-.800.4-1.500 1-2A6 6 0 0 0 12 3z"/></svg>Ideas pipeline</button><button class="tile" data-go="resources"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Resources</button><button class="tile" data-go="progress"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button><button class="tile" data-go="settings"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button></section>
+<section id="more" hidden><h1>More</h1><div class="tiles"><button class="tile" id="healthtile"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M3 12h4l2-6 4 13 2-7h6"/></svg>Health</button><button class="tile" data-go="jobs"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Jobs</button><button class="tile" data-go="money"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.500" r="2.500"/><path d="M6 10v5M18 10v5"/></svg>Money</button><button class="tile" data-go="journal"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5"/></svg>Journal</button><button class="tile" data-go="habits"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Habits</button><button class="tile" data-go="zikr"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M12 21s-8-5-8-11a4.500 4.500 0 0 1 8-3 4.500 4.500 0 0 1 8 3c0 6-8 11-8 11z"/></svg>Zikr and charity</button><button class="tile" data-go="ideas"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11c.6.500 1 1.200 1 2h5c0-.800.4-1.500 1-2A6 6 0 0 0 12 3z"/></svg>Ideas pipeline</button><button class="tile" data-go="resources"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Resources</button><button class="tile" data-go="progress"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button><button class="tile" data-go="settings"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button></div></section>
 <section id="progress" hidden><button class="back">‹ More</button><h1>Analytics</h1><button id="weekbtn" class="full" type="button">Open weekly review</button><h2>This week</h2><div id="stats"></div><h2>Plan done each day</h2><div id="bars"></div><h2>Study hours, last 7 days</h2><ul id="hours"></ul><h2>Tasks by type</h2><ul id="types"></ul><h2>Ideas by stage</h2><ul id="stages"></ul></section>
 <section id="settings" hidden><button class="back">‹ More</button><h1>Settings</h1>
 <h2>Look</h2><select id="theme" aria-label="Theme"><option value="auto">Same as phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
@@ -172,7 +175,9 @@ async function render(){
  const shown=t.filter(x=>showAll||(!x.done&&(!x.due||x.due<=today()))||x.doneOn===today()).sort((a,b)=>a.done-b.done||rank(a)-rank(b)||(a.due||'9').localeCompare(b.due||'9'));
  if(!shown.length)$('list').append(empty('No tasks. Add one above or use the mic.'));
  shown.forEach(x=>{const late=!x.done&&x.due&&x.due<today();
-  $('list').append(row(x.title,x.cat+' · '+(x.pri||'Medium')+(x.due?' · '+(late?'late, ':'')+x.due:''),x.done,late?'late':'',async v=>{x.done=v;x.doneOn=v?today():null;await put('tasks',x);if(v){cheer();log('Completed: '+x.title)}render()}))});
+  const li=row(x.title,x.cat+' · '+(x.pri||'Medium')+(x.due?' · '+(late?'late, ':'')+x.due:''),x.done,late?'late':'',async v=>{x.done=v;x.doneOn=v?today():null;await put('tasks',x);if(v){cheer();log('Completed: '+x.title)}render()});
+  const del_=document.createElement('button');del_.type='button';del_.className='x';del_.textContent='✕';del_.setAttribute('aria-label','Delete task');
+  del_.onclick=async()=>{if(confirm('Delete "'+x.title+'"?')){await del('tasks',x.id);render()}};li.append(del_);$('list').append(li)});
  renderReport();
  $('status').textContent=q.length?q.length+' recording(s) waiting':'';
 }
@@ -213,7 +218,7 @@ async function processQueue(){
    const prompt=`Recorded on ${a.date}. The speaker uses Urdu or English. Return only a JSON array of tasks: {"title":string,"cat":one of ${JSON.stringify(CATS)},"due":"YYYY-MM-DD" or "","done":boolean}. Write titles in easy English. done=true if they report something already done.`;
    const items=await askAI(a.blob,prompt);
    if(!items.length)throw new Error('No task found in the recording');
-   for(const x of items)await put('tasks',{title:x.title,cat:x.cat,due:x.due||'',done:!!x.done,doneOn:x.done?a.date:null});
+   for(const x of items)if(x&&x.title)await put('tasks',{title:String(x.title),cat:CATS.includes(x.cat)?x.cat:'Work',due:/^\d{4}-\d\d-\d\d$/.test(x.due)?x.due:'',done:!!x.done,doneOn:x.done?a.date:null});
    await del('audio',a.id);
   }catch(e){error=e.message}
  }
@@ -227,12 +232,15 @@ $('mic').onclick=async()=>{
   rec.start();$('mic').textContent='⏹';$('mic').classList.add('rec');
  }catch(e){$('status').textContent='Microphone did not open: '+e.message}
 };
-$('add').onsubmit=async e=>{e.preventDefault();const cat=$('cat').value==='Other'?addCat($('newcat').value):$('cat').value;await put('tasks',{title:$('title').value,cat,due:$('due').value,pri:$('pri').value,done:false});log('New task: '+$('title').value);e.target.reset();fillCats(cat);render()};
+$('add').onsubmit=async e=>{e.preventDefault();const cat=$('cat').value==='Other'?addCat($('newcat').value):$('cat').value,x={title:$('title').value.trim(),cat,due:$('due').value,pri:$('pri').value,done:false};
+ if(!x.title)return;e.target.reset();fillCats(cat);await put('tasks',x);log('New task: '+x.title);render()};
 $('all').onclick=()=>{showAll=!showAll;render()};
 $('key').value=localStorage.getItem('key')||'';$('model').value=localStorage.getItem('model')||'gemini-3.5-flash-lite';
 $('groq').value=localStorage.getItem('groq')||'';
 $('save').onclick=()=>{localStorage.setItem('groq',$('groq').value.trim());localStorage.setItem('key',$('key').value.trim());localStorage.setItem('model',$('model').value.trim());processQueue()};
-$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget')},null,1)]));a.download='backup.json';a.click()};
+$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
+$('backupnow').onclick=()=>$('backup').click();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
 function renderDay(){
  const plan=load('schedule'),d=new Date(),slots=plan[d.getDay()]||[],now=d.toTimeString().slice(0,5);
@@ -270,7 +278,7 @@ function savePlan(p){
  if(Array.isArray(p.study)){localStorage.setItem('plan_study',JSON.stringify({list:p.study}));delete p.study}
  localStorage.setItem('schedule',JSON.stringify(p));
 }
-function show(name){$('status').textContent='';document.querySelectorAll('section').forEach(x=>x.hidden=x.id!==name);const sub=['zikr','habits','journal','money','jobs','ideas','resources','progress','settings'].includes(name);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name||(sub&&x.dataset.tab==='more')));if(name==='calendar')renderCalendar();if(name==='progress')renderReport();scrollTo(0,0)}
+function show(name){$('status').textContent='';$('mic').hidden=!['home','tasks'].includes(name)&&!(rec&&rec.state==='recording');document.querySelectorAll('section').forEach(x=>x.hidden=x.id!==name);const sub=['zikr','habits','journal','money','jobs','ideas','resources','progress','settings'].includes(name);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name||(sub&&x.dataset.tab==='more')));if(name==='calendar')renderCalendar();if(name==='progress')renderReport();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(x=>x.onclick=()=>show(x.dataset.tab));
 $('plan').onchange=async e=>{
  try{const p=JSON.parse(await e.target.files[0].text());
@@ -289,7 +297,7 @@ async function renderReport(){
   const d=dayKey(n),k=d.toLocaleDateString('en-CA'),slots=plan[d.getDay()]||[],done=ticks[k]||[];
   const c=slots.filter(x=>done.includes(x[0])).length;
   tasks+=t.filter(x=>x.done&&x.doneOn===k).length;
-  if(slots.some(x=>/jog/i.test(x[1])&&done.includes(x[0])))jog++;
+  if(jogged(k)||slots.some(x=>/jog/i.test(x[1])&&done.includes(x[0])))jog++;
   bars.unshift([d.toLocaleDateString('en-GB',{weekday:'short'}),slots.length?Math.round(c*100/slots.length):0]);
  }
  for(let n=0;n<365;n++){const k=dayKey(n).toLocaleDateString('en-CA');if((ticks[k]||[]).length||t.some(x=>x.done&&x.doneOn===k)||Object.values(load('studydone')).includes(k)||list('arealog').some(x=>x.date===k))streak++;else if(n)break}
@@ -330,7 +338,7 @@ async function renderCalendar(){
 }
 $('prev').onclick=()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()-1,1);renderCalendar()};
 $('next').onclick=()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,1);renderCalendar()};
-$('dayadd').onsubmit=async e=>{e.preventDefault();await put('tasks',{title:$('daytitle').value,cat:'Work',due:picked,done:false});e.target.reset();await render();renderCalendar()};
+$('dayadd').onsubmit=async e=>{e.preventDefault();const x={title:$('daytitle').value,cat:'Work',due:picked,done:false};e.target.reset();await put('tasks',x);await render();renderCalendar()};
 const STAGES=['Idea','Planning','Doing','Done'];
 function renderIdeas(){
  const ideas=list('ideas');$('pipe').innerHTML='';
@@ -392,6 +400,8 @@ function renderDash(t,streak){
  STAGES.forEach((name,n)=>{const c=ideas.filter(x=>x.stage===n).length,i=document.createElement('i'),p=document.createElement('p'),a=document.createElement('span'),b=document.createElement('b');i.style.cssText='flex:'+c+';background:'+colors[n];track.append(i);a.textContent=name;b.textContent=c;p.append(a,b);$('flow').append(p)});
  $('areas').innerHTML='';
  CATS.forEach(c=>{const all_=t.filter(x=>x.cat===c),b=document.createElement('button'),d=document.createElement('span'),a=document.createElement('b'),v=document.createElement('small');a.textContent=c;const week=weekMin(c);v.textContent=all_.filter(x=>!x.done).length+' open · '+(week?hm(week)+' this week':'no time recorded yet');d.append(a,v);const k=CATS.indexOf(c);b.append(chip(['tasks','progress','ideas','resources','study','home'][k%6],['#5b7aa6','#7a5c99','#b08a3e','#3f8a86','#c2503a','#4f7d55'][k%6]),d);b.onclick=()=>openArea(c);$('areas').append(b)});
+ const used=list('activity'),since=+localStorage.getItem('lastbackup')||(used.length?used[used.length-1].at:Date.now());
+ $('backupnote').hidden=!used.length||Date.now()-since<7*864e5;
  $('activity').innerHTML='';
  list('activity').slice(0,6).forEach(x=>$('activity').append(item(x.text,new Date(x.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),[])));
  if(!list('activity').length)$('activity').append(empty('What you do shows up here.'));
@@ -430,7 +440,7 @@ async function renderArea(){
  $('areaname').textContent=area;
  let streak=0;for(let n=days.has(today())?0:1;n<365&&days.has(dayText(n));n++)streak++;
  let note='';
- if(area==='Health'){const plan=load('schedule'),ticks=load('ticks');let j=0;for(let n=0;n<7;n++){const done=ticks[dayText(n)]||[];if((plan[dayKey(n).getDay()]||[]).some(x=>/jog/i.test(x[1])&&done.includes(x[0])))j++}note='Jogging ticked in your day plan: '+j+' of the last 7 days'}
+ if(area==='Health'){const plan=load('schedule'),ticks=load('ticks');let j=0;for(let n=0;n<7;n++){const done=ticks[dayText(n)]||[];if(jogged(dayText(n))||(plan[dayKey(n).getDay()]||[]).some(x=>/jog/i.test(x[1])&&done.includes(x[0])))j++}note='Jogging ticked (day plan or habit): '+j+' of the last 7 days'}
  if(area==='AI/ML'){const l=load('plan_study').list||[],d=load('studydone');if(l.length)note='Course: '+l.filter(x=>d[x.date]).length+' of '+l.length+' study days done'}
  if(area==='Job'){const j=list('jobs');note=j.filter(x=>x.status==='To apply').length+' jobs to apply, '+j.filter(x=>x.status==='Applied').length+' applied (see the Jobs tab)'}
  $('areanote').textContent=note;
@@ -449,7 +459,7 @@ async function renderArea(){
  if(!mine.length)$('areatasks').append(empty('No open tasks here.'));
 }
 $('logadd').onsubmit=e=>{e.preventDefault();const x={id:Date.now(),cat:area,what:$('what').value.trim(),min:Math.round(+$('mins').value),date:$('logdate').value};keep('arealog',[...list('arealog'),x]);log(area+': '+x.what+', '+hm(x.min));cheer();openArea(area);renderReport()};
-$('areaadd').onsubmit=async e=>{e.preventDefault();const title=$('areatitle').value.trim();await put('tasks',{title,cat:area,due:today(),pri:'Medium',done:false});log('New task: '+title);e.target.reset();await render();renderArea()};
+$('areaadd').onsubmit=async e=>{e.preventDefault();const title=$('areatitle').value.trim();e.target.reset();await put('tasks',{title,cat:area,due:today(),pri:'Medium',done:false});log('New task: '+title);await render();renderArea()};
 document.querySelector('nav [data-tab=health]').onclick=$('healthtile').onclick=()=>openArea('Health');
 document.querySelector('.back.home').addEventListener('click',()=>show('home'));
 const rs=n=>'Rs '+n.toLocaleString('en-PK');
@@ -482,7 +492,9 @@ function renderJournal(){
 }
 $('jdate').onchange=()=>{const x=list('journal').find(v=>v.date===$('jdate').value);$('jtext').value=x?x.text:''};
 $('jdate').value=today();$('jtext').value=(list('journal').find(x=>x.date===today())||{}).text||'';
-$('jadd').onsubmit=e=>{e.preventDefault();const date=$('jdate').value;keep('journal',[...list('journal').filter(x=>x.date!==date),{date,text:$('jtext').value.trim()}]);renderJournal();cheer()};
+$('jtext').oninput=()=>localStorage.setItem('jdraft',JSON.stringify({date:$('jdate').value,text:$('jtext').value}));
+{const d=load('jdraft');if(d.date===today()&&d.text)$('jtext').value=d.text}
+$('jadd').onsubmit=e=>{e.preventDefault();const date=$('jdate').value;keep('journal',[...list('journal').filter(x=>x.date!==date),{date,text:$('jtext').value.trim()}]);localStorage.removeItem('jdraft');renderJournal();cheer()};
 const REVIEW_PROMPT='You review a personal journal. Reply in the language mostly used in the entries (Urdu, Roman Urdu or English), in simple words, under 250 words, plain text. Give: 1) what went well, 2) where time was wasted or lost, only using what is written, 3) patterns across days, including how the person felt, 4) two or three small changes for next week. Compare with the daily timetable if given. Be kind and honest. Do not diagnose anything. If the writing suggests the person may be unsafe or in serious distress, gently say so first and ask them to talk today to someone they trust or a doctor.';
 async function askText(prompt,content){
  const jobs=[];const gem=localStorage.getItem('key'),gq=localStorage.getItem('groq');
@@ -520,7 +532,7 @@ async function renderWeek(){
  if(!db)return;
  const t=await all('tasks'),plan=load('schedule'),ticks=load('ticks'),sd=load('studydone'),from=dayText(6),logs=list('arealog').filter(x=>x.date>=from&&x.date<=today()),sleep=list('sleep').filter(x=>x.date>=from&&x.date<=today());
  let study=0,jog=0;
- for(let n=0;n<7;n++){const k=dayText(n),done=ticks[k]||[],slots=plan[dayKey(n).getDay()]||[];let j=logs.some(x=>x.date===k&&/jog|walk|run/i.test(x.what));
+ for(let n=0;n<7;n++){const k=dayText(n),done=ticks[k]||[],slots=plan[dayKey(n).getDay()]||[];let j=logs.some(x=>x.date===k&&/jog|walk|run/i.test(x.what))||jogged(k);
   slots.forEach((x,i)=>{if(!done.includes(x[0]))return;if(/IEC|^Prime/.test(x[1])&&slots[i+1])study+=mins_(slots[i+1][0])-mins_(x[0]);if(/jog/i.test(x[1]))j=true});if(j)jog++}
  const rows=[['Study time ticked in day plan',hm(study)],['Other time recorded',hm(logs.reduce((n,x)=>n+x.min,0))],['Course study days done',String(Object.values(sd).filter(d=>d>=from).length)],['Jogging days',jog+' of 7'],['Tasks done',String(t.filter(x=>x.done&&x.doneOn>=from).length)],['Average sleep',sleep.length?hm(Math.round(sleep.reduce((n,x)=>n+sleptMin(x),0)/sleep.length)):'not recorded'],['Fajr on time',sleep.filter(x=>x.fajr).length+' of '+sleep.length+' recorded']];
  $('weekfacts').innerHTML='';rows.forEach(([a,b])=>$('weekfacts').append(item(a,b,[])));
@@ -534,12 +546,13 @@ function habits(){return localStorage.getItem('habits')?list('habits'):[{id:1,na
 // bring a list saved earlier up to date, once
 if(localStorage.getItem('habits')&&!localStorage.getItem('habits2')){const h=list('habits').map(x=>x.id===1&&x.name==='Drink enough water'?{...x,name:'Drink at least 12 glasses of water'}:x);if(!h.some(x=>x.id===5))h.push({id:5,name:'1 hour jogging and walk'});keep('habits',h)}
 localStorage.setItem('habits2','1');
+function jogged(k){const done=load('habitdone')[k]||[];return habits().some(h=>/jog|walk/i.test(h.name)&&done.includes(h.id))}
 function renderHabits(){
  const all_=habits(),done=load('habitdone'),mine=done[today()]||[],n=all_.filter(h=>mine.includes(h.id)).length;
  const streak=id=>{let c=0;for(let i=mine.includes(id)?0:1;i<365&&(done[dayText(i)]||[]).includes(id);i++)c++;return c};
  document.querySelectorAll('.habitsum').forEach(x=>x.textContent=all_.length?n+' of '+all_.length+' done today':'Add your first habit in Habits.');
  document.querySelectorAll('.habitmeter i').forEach(x=>x.style.width=(all_.length?n*100/all_.length:0)+'%');
- document.querySelectorAll('.habitlist').forEach(ul=>{ul.innerHTML='';all_.forEach(h=>{const c=streak(h.id);ul.append(row(h.name,c?'🔥 '+c+(c===1?' day':' days')+' in a row':'Not started yet',mine.includes(h.id),'',v=>{const d=load('habitdone'),set=new Set(d[today()]||[]);v?set.add(h.id):set.delete(h.id);d[today()]=[...set];localStorage.setItem('habitdone',JSON.stringify(d));if(v)cheer();renderHabits()}))})});
+ document.querySelectorAll('.habitlist').forEach(ul=>{ul.innerHTML='';all_.forEach(h=>{const c=streak(h.id);ul.append(row(h.name,c?'🔥 '+c+(c===1?' day':' days')+' in a row':'Not started yet',mine.includes(h.id),'',v=>{const d=load('habitdone'),set=new Set(d[today()]||[]);v?set.add(h.id):set.delete(h.id);d[today()]=[...set];localStorage.setItem('habitdone',JSON.stringify(d));if(v)cheer();renderHabits();renderReport()}))})});
  $('habitedit').innerHTML='';
  all_.forEach(h=>$('habitedit').append(item(h.name,'',[['✕','Delete',()=>{if(confirm('Remove "'+h.name+'"?')){keep('habits',habits().filter(x=>x.id!==h.id));renderHabits()}}]])));
 }
@@ -585,7 +598,7 @@ function renderZikr(){
  const typed=list('zikr').sort((a,b)=>b.id-a.id);
  typed.slice(0,30).forEach(x=>$('zlog').append(item(ZIKR.find(z=>z[0]===x.type)[1]+' · '+num(x.n),niceDay(x.date),[['✕','Delete',()=>{if(confirm('Delete this count?')){keep('zikr',list('zikr').filter(v=>v.id!==x.id));renderZikr()}}]])));
  if(!typed.length)$('zlog').append(empty('Nothing added yet.'));
- [0,1,2].forEach(i=>{if(document.activeElement!==$('t'+i))$('t'+i).value=(set.t||[])[i]||''});$('zstart').value=set.start||'';
+ [0,1,2].forEach(i=>{if(document.activeElement!==$('t'+i))$('t'+i).value=(set.t||[])[i]||''});if(document.activeElement!==$('zstart'))$('zstart').value=set.start||'';
 }
 function addZikr(type,n,date){keep('zikr',[...list('zikr'),{id:Date.now(),type,n,date}]);log(ZIKR.find(z=>z[0]===type)[1]+': '+num(n));cheer();renderZikr();renderReport()}
 function setTargets(t,start){localStorage.setItem('ztarget',JSON.stringify({t,start:start||load('ztarget').start||today()}));renderZikr()}
@@ -622,7 +635,8 @@ $('restore').onchange=async e=>{
  try{const b=JSON.parse(await e.target.files[0].text()),items=Array.isArray(b)?b:b.tasks;
   if(!Array.isArray(items))throw 0;
   if(Array.isArray(b.cats))b.cats.forEach(addCat);
-  for(const x of items)await put('tasks',x);
+  const have=new Map((await all('tasks')).map(x=>[x.id,x]));
+  for(const x of items){const y={...x},old=have.get(y.id);if(old&&old.title!==y.title){if([...have.values()].some(v=>v.title===y.title&&v.due===y.due))continue;delete y.id}await put('tasks',y)}
   fillCats();
   if(b.schedule)localStorage.setItem('schedule',JSON.stringify(b.schedule));
   if(b.ticks)localStorage.setItem('ticks',JSON.stringify({...load('ticks'),...b.ticks}));
@@ -666,6 +680,13 @@ async function handleSay(){
  }
  show('tasks');await render();$('status').textContent=message;
 }
+let shownDay=today();
+function newDay(){const now=today();if(now===shownDay)return;
+ for(const id of ['jdate','zdate','mdate','logdate'])if($(id).value===shownDay)$(id).value=now;
+ if($('jdate').value===now&&!load('jdraft').text)$('jtext').value='';
+ $('bed').value=$('wake').value='';$('fajr').checked=false;picked=now;shownDay=now;
+ renderDay();renderStudy();renderHabits();renderZikr();renderSleep();render()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)newDay()});setInterval(()=>db&&newDay(),60000);
 addEventListener('hashchange',handleSay);
 open().then(async d=>{db=d;await render();await handleSay();processQueue()});
 </script></body></html>
