@@ -528,7 +528,10 @@ $('sleepadd').onsubmit=e=>{e.preventDefault();keep('sleep',[...list('sleep').fil
 $('weekadd').onsubmit=e=>{e.preventDefault();localStorage.setItem('focus',JSON.stringify({date:today(),items:['p1','p2','p3'].map(i=>$(i).value.trim()).filter(Boolean)}));e.target.reset();weekOpen=false;cheer();renderWeek()};
 $('weekbtn').onclick=()=>{weekOpen=true;show('home');renderWeek();$('weekpanel').scrollIntoView()};
 renderSleep();renderWeek();
-function habits(){return localStorage.getItem('habits')?list('habits'):[{id:1,name:'Drink enough water'},{id:2,name:'Quran recitation'},{id:3,name:'Read for 20 minutes'},{id:4,name:'Phone away before sleep'}]}
+function habits(){return localStorage.getItem('habits')?list('habits'):[{id:1,name:'Drink at least 12 glasses of water'},{id:2,name:'Quran recitation'},{id:3,name:'Read for 20 minutes'},{id:4,name:'Phone away before sleep'},{id:5,name:'1 hour jogging and walk'}]}
+// bring a list saved earlier up to date, once
+if(localStorage.getItem('habits')&&!localStorage.getItem('habits2')){const h=list('habits').map(x=>x.id===1&&x.name==='Drink enough water'?{...x,name:'Drink at least 12 glasses of water'}:x);if(!h.some(x=>x.id===5))h.push({id:5,name:'1 hour jogging and walk'});keep('habits',h)}
+localStorage.setItem('habits2','1');
 function renderHabits(){
  const all_=habits(),done=load('habitdone'),mine=done[today()]||[],n=all_.filter(h=>mine.includes(h.id)).length;
  const streak=id=>{let c=0;for(let i=mine.includes(id)?0:1;i<365&&(done[dayText(i)]||[]).includes(id);i++)c++;return c};
