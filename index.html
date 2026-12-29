@@ -1,11 +1,11 @@
-<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>میرا اسسٹنٹ</title><link rel="manifest" href="manifest.json">
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Assistant</title><link rel="manifest" href="manifest.json">
 <style>body{font-family:system-ui;max-width:640px;margin:auto;padding:16px;background:#111;color:#eee}button,input,select{font:inherit;padding:10px;border-radius:10px;border:1px solid #555;background:#222;color:#eee}#mic{width:100%;padding:22px;font-size:1.3em;background:#2563eb}li{list-style:none;background:#1c1c1c;margin:8px 0;padding:10px;border-radius:10px}ul{padding:0}.done{text-decoration:line-through;opacity:.5}.now{border:2px solid #2563eb}small{color:#aaa}</style></head><body>
-<h2>آج</h2><details id="day" open><summary>آج کا شیڈول</summary><ul id="slots"></ul></details><button id="mic">🎤 بولیں</button><p id="status"></p>
-<form id="add"><input id="title" placeholder="یا یہاں لکھیں" required> <select id="cat"></select> <input type="date" id="due"> <button>شامل کریں</button></form>
-<ul id="list"></ul><button id="all">سب دکھائیں</button>
-<details><summary>سیٹنگز اور بیک اپ</summary><p><input id="key" type="password" placeholder="Gemini API key"> <input id="model" dir="ltr"></p><button id="save">محفوظ کریں</button> <button id="backup">بیک اپ ڈاؤن لوڈ</button><p><label>شیڈول فائل لوڈ کریں <input id="plan" type="file" accept=".json"></label></p></details>
+<h2>Today</h2><details id="rep"><summary>Progress report</summary><ul id="report"></ul></details><details id="day" open><summary>Today's schedule</summary><ul id="slots"></ul></details><button id="mic">🎤 Speak</button><p id="status"></p>
+<form id="add"><input id="title" placeholder="Or type here" required> <select id="cat"></select> <input type="date" id="due"> <button>Add</button></form>
+<ul id="list"></ul><button id="all">Show all</button>
+<details><summary>Settings and backup</summary><p><input id="key" type="password" placeholder="Gemini API key"> <input id="model" dir="ltr"></p><button id="save">Save</button> <button id="backup">Download backup</button><p><label>Load schedule file <input id="plan" type="file" accept=".json"></label></p><p><button id="ics">Download reminders for phone calendar</button></p><p><label>Restore backup <input id="restore" type="file" accept=".json"></label></p></details>
 <script>
-const CATS=['کام','ڈیٹا انالسٹ','اے آئی ایم ایل','پروجیکٹ','جاب','صحت'];
+const CATS=['Work','Data analyst','AI/ML','Project','Job','Health'];
 const $=id=>document.getElementById(id);
 CATS.forEach(c=>$('cat').add(new Option(c)));
 let db,showAll=false,rec,busy=false;
@@ -20,7 +20,8 @@ async function render(){
   const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),i=document.createElement('small');
   c.type='checkbox';c.checked=x.done;c.onchange=async()=>{x.done=c.checked;x.doneOn=c.checked?today():null;await put('tasks',x);render()};
   s.textContent=' '+x.title+' ';s.className=x.done?'done':'';i.textContent=x.cat+(x.due?' · '+x.due:'');li.append(c,s,i);$('list').append(li)});
- $('status').textContent=q.length?q.length+' ریکارڈنگ پروسیس ہونا باقی':'';
+ renderReport();
+ $('status').textContent=q.length?q.length+' recording(s) waiting':'';
 }
 async function processQueue(){
  const key=localStorage.getItem('key');
@@ -29,11 +30,11 @@ async function processQueue(){
  for(const a of await all('audio')){
   try{
    const data=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(a.blob)});
-   const prompt=`Recorded on ${a.date}. The speaker uses Urdu or English. Return only a JSON array of tasks: {"title":string,"cat":one of ${JSON.stringify(CATS)},"due":"YYYY-MM-DD" or "","done":boolean}. Keep titles in the spoken language. done=true if they report something already done.`;
+   const prompt=`Recorded on ${a.date}. The speaker uses Urdu or English. Return only a JSON array of tasks: {"title":string,"cat":one of ${JSON.stringify(CATS)},"due":"YYYY-MM-DD" or "","done":boolean}. Write titles in easy English. done=true if they report something already done.`;
    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:a.blob.type.split(';')[0],data}}]}],generationConfig:{responseMimeType:'application/json'}})});
-   if(!r.ok)throw new Error('سرور: '+r.status);
+   if(!r.ok)throw new Error('Server error: '+r.status);
    const items=JSON.parse((await r.json()).candidates[0].content.parts.map(p=>p.text||'').join(''));
-   if(!items.length)throw new Error('ریکارڈنگ میں کوئی کام نہیں ملا');
+   if(!items.length)throw new Error('No task found in the recording');
    for(const x of items)await put('tasks',{title:x.title,cat:x.cat,due:x.due||'',done:!!x.done,doneOn:x.done?a.date:null});
    await del('audio',a.id);
   }catch(e){error=e.message}
@@ -44,29 +45,77 @@ $('mic').onclick=async()=>{
  if(rec&&rec.state==='recording'){rec.stop();return}
  try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];rec=new MediaRecorder(s);
   rec.ondataavailable=e=>chunks.push(e.data);
-  rec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());$('mic').textContent='🎤 بولیں';await put('audio',{blob:new Blob(chunks,{type:rec.mimeType}),date:today()});await render();processQueue()};
-  rec.start();$('mic').textContent='⏹ روکیں';
- }catch(e){$('status').textContent='مائیک نہیں کھلا: '+e.message}
+  rec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());$('mic').textContent='🎤 Speak';await put('audio',{blob:new Blob(chunks,{type:rec.mimeType}),date:today()});await render();processQueue()};
+  rec.start();$('mic').textContent='⏹ Stop';
+ }catch(e){$('status').textContent='Microphone did not open: '+e.message}
 };
 $('add').onsubmit=async e=>{e.preventDefault();await put('tasks',{title:$('title').value,cat:$('cat').value,due:$('due').value,done:false});e.target.reset();render()};
 $('all').onclick=()=>{showAll=!showAll;render()};
 $('key').value=localStorage.getItem('key')||'';$('model').value=localStorage.getItem('model')||'gemini-3.5-flash-lite';
 $('save').onclick=()=>{localStorage.setItem('key',$('key').value.trim());localStorage.setItem('model',$('model').value.trim());processQueue()};
-$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await all('tasks'),null,1)]));a.download='backup.json';a.click()};
+$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks')},null,1)]));a.download='backup.json';a.click()};
+function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
 function renderDay(){
- let plan={};try{plan=JSON.parse(localStorage.getItem('schedule'))||{}}catch(e){}
+ const plan=load('schedule');
  const d=new Date(),slots=plan[d.getDay()]||[],now=d.toTimeString().slice(0,5);
  $('slots').innerHTML='';
- if(!slots.length){const li=document.createElement('li');li.textContent='سیٹنگز سے شیڈول فائل لوڈ کریں';$('slots').append(li)}
- slots.forEach((x,i)=>{const li=document.createElement('li');li.textContent=x[0]+'  '+x[1];if(x[0]<=now&&(!slots[i+1]||now<slots[i+1][0]))li.className='now';$('slots').append(li)});
+ if(!slots.length){const li=document.createElement('li');li.textContent='Load your schedule file in Settings';$('slots').append(li)}
+ const ticks=load('ticks'),done=ticks[today()]||[];
+ slots.forEach((x,i)=>{const li=document.createElement('li'),c=document.createElement('input'),sp=document.createElement('span');c.type='checkbox';c.checked=done.includes(x[0]);sp.textContent=' '+x[0]+'  '+x[1];sp.className=c.checked?'done':'';li.append(c,sp);
+  c.onchange=()=>{const t=load('ticks'),set=new Set(t[today()]||[]);c.checked?set.add(x[0]):set.delete(x[0]);t[today()]=[...set];localStorage.setItem('ticks',JSON.stringify(t));renderDay();renderReport()};
+  if(x[0]<=now&&(!slots[i+1]||now<slots[i+1][0]))li.className='now';$('slots').append(li)});
 }
 $('plan').onchange=async e=>{
  try{const p=JSON.parse(await e.target.files[0].text());
   if(![0,1,2,3,4,5,6].some(d=>Array.isArray(p[d])))throw 0;
-  localStorage.setItem('schedule',JSON.stringify(p));renderDay();$('status').textContent='شیڈول لوڈ ہو گیا';
- }catch(x){$('status').textContent='یہ شیڈول فائل نہیں پڑھی جا سکی'}
+  localStorage.setItem('schedule',JSON.stringify(p));renderDay();$('status').textContent='Schedule loaded';
+ }catch(x){$('status').textContent='Could not read this schedule file'}
 };
 renderDay();setInterval(renderDay,60000);
+function dayKey(n){const d=new Date();d.setDate(d.getDate()-n);return d}
+async function renderReport(){
+ if(!db)return;
+ const t=await all('tasks'),ticks=load('ticks'),plan=load('schedule'),lines=[];
+ const open_=t.filter(x=>!x.done),late=open_.filter(x=>x.due&&x.due<today()).length;
+ lines.push('Tasks left: '+open_.length+' (late: '+late+')');
+ let tasks=0,jog=0;const days=[];
+ for(let n=0;n<7;n++){
+  const d=dayKey(n),k=d.toLocaleDateString('en-CA'),slots=plan[d.getDay()]||[],done=ticks[k]||[];
+  const c=slots.filter(x=>done.includes(x[0])).length;
+  tasks+=t.filter(x=>x.done&&x.doneOn===k).length;
+  if(slots.some(x=>/jog/i.test(x[1])&&done.includes(x[0])))jog++;
+  if(slots.length)days.push(k+': '+c+'/'+slots.length);
+ }
+ lines.push('Tasks done in last 7 days: '+tasks,'Jogging in last 7 days: '+jog+' day(s)',...days);
+ $('report').innerHTML='';lines.forEach(v=>{const li=document.createElement('li');li.textContent=v;$('report').append(li)});
+}
+function makeIcs(plan){
+ const groups=new Map(),codes=['SU','MO','TU','WE','TH','FR','SA'],p=n=>String(n).padStart(2,'0');
+ for(let d=0;d<7;d++)for(const x of plan[d]||[]){const k=x[0]+'|'+x[1];if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d)}
+ const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//my-assistant//EN'];
+ const stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');let n=0;
+ for(const [k,ds] of groups){
+  const [time,...rest]=k.split('|'),title=rest.join('|').replace(/([\\;,])/g,'\\$1');
+  const s=new Date();while(!ds.includes(s.getDay()))s.setDate(s.getDate()+1);
+  out.push('BEGIN:VEVENT','UID:slot'+(n++)+'-'+time.replace(':','')+'@my-assistant','DTSTAMP:'+stamp,
+   'DTSTART:'+s.getFullYear()+p(s.getMonth()+1)+p(s.getDate())+'T'+time.replace(':','')+'00','DURATION:PT15M',
+   'RRULE:FREQ=WEEKLY;BYDAY='+ds.map(d=>codes[d]).join(','),'SUMMARY:'+title,
+   'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT0M','END:VALARM','END:VEVENT');
+ }
+ out.push('END:VCALENDAR');return out.join('\r\n')+'\r\n';
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+$('ics').onclick=()=>{const plan=load('schedule');if(!Object.keys(plan).length){$('status').textContent='Load your schedule file first';return}download('reminders.ics',makeIcs(plan),'text/calendar')};
+$('restore').onchange=async e=>{
+ try{const b=JSON.parse(await e.target.files[0].text()),list=Array.isArray(b)?b:b.tasks;
+  if(!Array.isArray(list))throw 0;
+  for(const x of list)await put('tasks',x);
+  if(b.schedule)localStorage.setItem('schedule',JSON.stringify(b.schedule));
+  if(b.ticks)localStorage.setItem('ticks',JSON.stringify({...load('ticks'),...b.ticks}));
+  render();renderDay();$('status').textContent='Backup restored';
+ }catch(x){$('status').textContent='Could not read this backup file'}
+};
+$('rep').ontoggle=renderReport;
 addEventListener('online',processQueue);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 open().then(d=>{db=d;render();processQueue()});
