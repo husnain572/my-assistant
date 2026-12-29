@@ -1,9 +1,9 @@
 <!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>میرا اسسٹنٹ</title><link rel="manifest" href="manifest.json">
-<style>body{font-family:system-ui;max-width:640px;margin:auto;padding:16px;background:#111;color:#eee}button,input,select{font:inherit;padding:10px;border-radius:10px;border:1px solid #555;background:#222;color:#eee}#mic{width:100%;padding:22px;font-size:1.3em;background:#2563eb}li{list-style:none;background:#1c1c1c;margin:8px 0;padding:10px;border-radius:10px}ul{padding:0}.done{text-decoration:line-through;opacity:.5}small{color:#aaa}</style></head><body>
-<h2>آج</h2><button id="mic">🎤 بولیں</button><p id="status"></p>
+<style>body{font-family:system-ui;max-width:640px;margin:auto;padding:16px;background:#111;color:#eee}button,input,select{font:inherit;padding:10px;border-radius:10px;border:1px solid #555;background:#222;color:#eee}#mic{width:100%;padding:22px;font-size:1.3em;background:#2563eb}li{list-style:none;background:#1c1c1c;margin:8px 0;padding:10px;border-radius:10px}ul{padding:0}.done{text-decoration:line-through;opacity:.5}.now{border:2px solid #2563eb}small{color:#aaa}</style></head><body>
+<h2>آج</h2><details id="day" open><summary>آج کا شیڈول</summary><ul id="slots"></ul></details><button id="mic">🎤 بولیں</button><p id="status"></p>
 <form id="add"><input id="title" placeholder="یا یہاں لکھیں" required> <select id="cat"></select> <input type="date" id="due"> <button>شامل کریں</button></form>
 <ul id="list"></ul><button id="all">سب دکھائیں</button>
-<details><summary>سیٹنگز اور بیک اپ</summary><p><input id="key" type="password" placeholder="Gemini API key"> <input id="model" dir="ltr"></p><button id="save">محفوظ کریں</button> <button id="backup">بیک اپ ڈاؤن لوڈ</button></details>
+<details><summary>سیٹنگز اور بیک اپ</summary><p><input id="key" type="password" placeholder="Gemini API key"> <input id="model" dir="ltr"></p><button id="save">محفوظ کریں</button> <button id="backup">بیک اپ ڈاؤن لوڈ</button><p><label>شیڈول فائل لوڈ کریں <input id="plan" type="file" accept=".json"></label></p></details>
 <script>
 const CATS=['کام','ڈیٹا انالسٹ','اے آئی ایم ایل','پروجیکٹ','جاب','صحت'];
 const $=id=>document.getElementById(id);
@@ -53,6 +53,20 @@ $('all').onclick=()=>{showAll=!showAll;render()};
 $('key').value=localStorage.getItem('key')||'';$('model').value=localStorage.getItem('model')||'gemini-3.5-flash-lite';
 $('save').onclick=()=>{localStorage.setItem('key',$('key').value.trim());localStorage.setItem('model',$('model').value.trim());processQueue()};
 $('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await all('tasks'),null,1)]));a.download='backup.json';a.click()};
+function renderDay(){
+ let plan={};try{plan=JSON.parse(localStorage.getItem('schedule'))||{}}catch(e){}
+ const d=new Date(),slots=plan[d.getDay()]||[],now=d.toTimeString().slice(0,5);
+ $('slots').innerHTML='';
+ if(!slots.length){const li=document.createElement('li');li.textContent='سیٹنگز سے شیڈول فائل لوڈ کریں';$('slots').append(li)}
+ slots.forEach((x,i)=>{const li=document.createElement('li');li.textContent=x[0]+'  '+x[1];if(x[0]<=now&&(!slots[i+1]||now<slots[i+1][0]))li.className='now';$('slots').append(li)});
+}
+$('plan').onchange=async e=>{
+ try{const p=JSON.parse(await e.target.files[0].text());
+  if(![0,1,2,3,4,5,6].some(d=>Array.isArray(p[d])))throw 0;
+  localStorage.setItem('schedule',JSON.stringify(p));renderDay();$('status').textContent='شیڈول لوڈ ہو گیا';
+ }catch(x){$('status').textContent='یہ شیڈول فائل نہیں پڑھی جا سکی'}
+};
+renderDay();setInterval(renderDay,60000);
 addEventListener('online',processQueue);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 open().then(d=>{db=d;render();processQueue()});
