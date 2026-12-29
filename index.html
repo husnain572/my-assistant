@@ -3,7 +3,7 @@
 <h2>Today</h2><details id="rep"><summary>Progress report</summary><ul id="report"></ul></details><details id="day" open><summary>Today's schedule</summary><ul id="slots"></ul></details><button id="mic">🎤 Speak</button><p id="status"></p>
 <form id="add"><input id="title" placeholder="Or type here" required> <select id="cat"></select> <input type="date" id="due"> <button>Add</button></form>
 <ul id="list"></ul><button id="all">Show all</button>
-<details><summary>Settings and backup</summary><p><input id="key" type="password" placeholder="Gemini API key"> <input id="model" dir="ltr"></p><button id="save">Save</button> <button id="backup">Download backup</button><p><label>Load schedule file <input id="plan" type="file" accept=".json"></label></p><p><button id="ics">Download reminders for phone calendar</button></p><p><label>Restore backup <input id="restore" type="file" accept=".json"></label></p></details>
+<details><summary>Settings and backup</summary><p><input id="key" type="password" placeholder="Gemini API key"> <input id="model" dir="ltr"></p><p><input id="groq" type="password" placeholder="Groq API key (backup, optional)"></p><button id="save">Save</button> <button id="backup">Download backup</button><p><label>Load schedule file <input id="plan" type="file" accept=".json"></label></p><p><button id="ics">Download reminders for phone calendar</button></p><p><label>Restore backup <input id="restore" type="file" accept=".json"></label></p></details>
 <script>
 const CATS=['Work','Data analyst','AI/ML','Project','Job','Health'];
 const $=id=>document.getElementById(id);
@@ -23,17 +23,36 @@ async function render(){
  renderReport();
  $('status').textContent=q.length?q.length+' recording(s) waiting':'';
 }
+async function askGemini(blob,prompt,key){
+ const data=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(blob)});
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:blob.type.split(';')[0],data}}]}],generationConfig:{responseMimeType:'application/json'}})});
+ if(!r.ok)throw new Error('Gemini error: '+r.status);
+ return JSON.parse((await r.json()).candidates[0].content.parts.map(p=>p.text||'').join(''));
+}
+async function askGroq(blob,prompt,key){
+ const auth={Authorization:'Bearer '+key},form=new FormData();
+ form.append('file',blob,'voice.'+(blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm'));
+ form.append('model','whisper-large-v3-turbo');
+ const t=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:auth,body:form});
+ if(!t.ok)throw new Error('Groq error: '+t.status);
+ const said=(await t.json()).text;
+ const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{...auth,'Content-Type':'application/json'},body:JSON.stringify({model:'openai/gpt-oss-20b',messages:[{role:'system',content:prompt},{role:'user',content:said}]})});
+ if(!r.ok)throw new Error('Groq error: '+r.status);
+ return JSON.parse((await r.json()).choices[0].message.content.match(/\[[\s\S]*\]/)[0]);
+}
+async function askAI(blob,prompt){
+ const list=[[askGemini,localStorage.getItem('key')],[askGroq,localStorage.getItem('groq')]].filter(x=>x[1]);
+ let last;
+ for(const [ask,key] of list){try{return await ask(blob,prompt,key)}catch(e){last=e}}
+ throw last;
+}
 async function processQueue(){
- const key=localStorage.getItem('key');
- if(busy||!navigator.onLine||!key)return; busy=true;
+ if(busy||!navigator.onLine||!(localStorage.getItem('key')||localStorage.getItem('groq')))return; busy=true;
  let error='';
  for(const a of await all('audio')){
   try{
-   const data=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(a.blob)});
    const prompt=`Recorded on ${a.date}. The speaker uses Urdu or English. Return only a JSON array of tasks: {"title":string,"cat":one of ${JSON.stringify(CATS)},"due":"YYYY-MM-DD" or "","done":boolean}. Write titles in easy English. done=true if they report something already done.`;
-   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:a.blob.type.split(';')[0],data}}]}],generationConfig:{responseMimeType:'application/json'}})});
-   if(!r.ok)throw new Error('Server error: '+r.status);
-   const items=JSON.parse((await r.json()).candidates[0].content.parts.map(p=>p.text||'').join(''));
+   const items=await askAI(a.blob,prompt);
    if(!items.length)throw new Error('No task found in the recording');
    for(const x of items)await put('tasks',{title:x.title,cat:x.cat,due:x.due||'',done:!!x.done,doneOn:x.done?a.date:null});
    await del('audio',a.id);
@@ -52,7 +71,8 @@ $('mic').onclick=async()=>{
 $('add').onsubmit=async e=>{e.preventDefault();await put('tasks',{title:$('title').value,cat:$('cat').value,due:$('due').value,done:false});e.target.reset();render()};
 $('all').onclick=()=>{showAll=!showAll;render()};
 $('key').value=localStorage.getItem('key')||'';$('model').value=localStorage.getItem('model')||'gemini-3.5-flash-lite';
-$('save').onclick=()=>{localStorage.setItem('key',$('key').value.trim());localStorage.setItem('model',$('model').value.trim());processQueue()};
+$('groq').value=localStorage.getItem('groq')||'';
+$('save').onclick=()=>{localStorage.setItem('groq',$('groq').value.trim());localStorage.setItem('key',$('key').value.trim());localStorage.setItem('model',$('model').value.trim());processQueue()};
 $('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks')},null,1)]));a.download='backup.json';a.click()};
 function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
 function renderDay(){
