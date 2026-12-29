@@ -99,7 +99,8 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.tiles .tile{margin:0;font-size:1rem;padding:18px 14px}
 #list li{display:flex;align-items:center}#list li label{flex:1;min-width:0}#list .x{background:none;border:0;color:var(--dim);flex:none}
 #areas{grid-template-columns:repeat(2,minmax(0,1fr))}#areas button{min-width:0;margin:0}#areapanel{margin-top:14px}
-@media(min-width:900px){#areas{grid-template-columns:repeat(3,minmax(0,1fr))}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;margin:14px 0}.trio>.panel{margin:0}.trio .ztotal{grid-template-columns:1fr}}
+@media(min-width:900px){#areas{grid-template-columns:repeat(3,minmax(0,1fr))}
+#board.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}#board .col{display:flex;flex-direction:column;gap:14px;min-width:0}#board.two .panel{margin:0}#board .col>.fill{flex:1}}
 @media(max-width:520px){#areas .chip{display:none}}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
@@ -107,21 +108,18 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 <div id="backupnote" class="panel" hidden><b>Back up your data</b><small>Everything is saved only on this device.</small><button type="button" class="full" id="backupnow">Download backup</button></div>
 <div id="cards"></div>
 <div id="now" hidden><small id="nowlabel"></small><div id="nowtext"></div><small id="nowtime"></small><button id="nowbtn"></button></div>
-<div class="trio"><div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul></div>
+<div id="board"><div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul></div>
 <div class="panel"><h2>Zikr and charity</h2><div class="zikrnow"></div><small>Total till now</small><div class="ztotal"></div><button class="full" type="button" id="zikropen">Add today's count</button></div>
 <div class="panel"><h2>Sleep and Fajr</h2><form id="sleepadd"><label>Slept at (last night)<input type="time" id="bed" required></label><label>Woke up at<input type="time" id="wake" required></label><label class="wide-field check"><input type="checkbox" id="fajr"> Fajr prayed on time</label><button>Save</button></form><small id="sleepsum"></small></div>
-</div>
 <div class="panel" id="weekpanel"><h2>Weekly review</h2><ul id="weekfacts"></ul><h2>3 main tasks for next week</h2><form id="weekadd"><input class="wide-field" id="p1" placeholder="First" required><input class="wide-field" id="p2" placeholder="Second"><input class="wide-field" id="p3" placeholder="Third"><button>Save my 3 tasks</button></form></div>
 <div class="panel" id="focuspanel"><h2>This week's focus</h2><ul id="focus"></ul></div>
-<div class="cols"><div>
 <div class="panel"><h2>Today's priorities</h2><small id="prisum"></small><div class="meter" id="prismeter"><i></i></div><ul id="priorities"></ul></div>
 <div class="panel"><h2>Today's study</h2><ul id="todaystudy"></ul></div>
 <div class="panel"><h2>Today's plan</h2><ul id="slots"></ul></div>
 <div class="panel"><h2>Recent activity</h2><ul id="activity"></ul></div>
-</div><div>
 <div class="panel"><h2>Upcoming deadlines</h2><ul id="upcoming"></ul></div>
 <div class="panel"><h2>Pipeline</h2><div id="flow"></div></div>
-</div></div>
+</div>
 <div class="panel" id="areapanel"><h2>Your areas</h2><div id="areas"></div></div></section>
 <section id="tasks" hidden><h1>Tasks</h1><h2>Add a task</h2><form id="add"><input id="title" placeholder="What do you need to do?" required><select id="cat" aria-label="Type"></select><input id="newcat" placeholder="Write the new type, for example Family" maxlength="30" hidden><input type="date" id="due" aria-label="Date"><select id="pri" aria-label="Priority"><option>Medium</option><option>High</option><option>Low</option></select><button>Add task</button></form>
 <h2>Your tasks</h2><ul id="list"></ul><button id="all" class="full">Show all / only today</button></section>
@@ -691,6 +689,18 @@ function newDay(){const now=today();if(now===shownDay)return;
  $('bed').value=$('wake').value='';$('fajr').checked=false;picked=now;shownDay=now;
  renderDay();renderStudy();renderHabits();renderZikr();renderSleep();render()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)newDay()});setInterval(()=>db&&newDay(),60000);
+const panels=[...$('board').children],wide=matchMedia('(min-width:900px)');
+// On a wide screen each panel goes to the shorter column, so no big gap is left.
+function balance(){const board=$('board'),two=wide.matches;
+ if(!two){if(board.classList.contains('two')){board.classList.remove('two');panels.forEach(p=>{p.classList.remove('fill');board.append(p)});board.querySelectorAll('.col').forEach(c=>c.remove())}return}
+ if($('home').hidden)return;
+ if(!board.classList.contains('two')){board.classList.add('two');for(let n=0;n<2;n++){const c=document.createElement('div');c.className='col';board.append(c)}panels.forEach((p,i)=>board.querySelectorAll('.col')[i%2].append(p))}
+ const cols=[...board.querySelectorAll('.col')],h=[0,0],want=[[],[]];panels.forEach(p=>p.classList.remove('fill'));
+ panels.forEach(p=>{if(!p.offsetHeight)return;const n=h[0]<=h[1]?0:1;want[n].push(p);h[n]+=p.offsetHeight+14});
+ want.forEach((list_,n)=>{const have=[...cols[n].children].filter(p=>p.offsetHeight);if(have.length!==list_.length||have.some((p,i)=>p!==list_[i])){const at=document.activeElement;list_.forEach(p=>cols[n].append(p));if(at&&at!==document.activeElement&&at.isConnected)at.focus()}
+  if(list_.length)list_[list_.length-1].classList.add('fill')})}
+let queued=0;const later=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;balance()})};
+const watch=new ResizeObserver(later);panels.forEach(p=>watch.observe(p));wide.addEventListener('change',later);
 addEventListener('hashchange',handleSay);
 open().then(async d=>{db=d;await render();await handleSay();processQueue()});
 </script></body></html>
