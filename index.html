@@ -93,12 +93,14 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 .brand img{vertical-align:-8px;border-radius:8px;margin-right:8px}.brand b{color:var(--a)}
 #sleepadd label{font-size:.8rem;color:var(--dim)}#sleepadd .check{display:flex;gap:10px;align-items:center;font-size:1rem;color:var(--text)}#sleepadd .check input{width:22px;height:22px;accent-color:var(--b)}#sleepsum{margin-top:10px}
 #habitedit li{box-shadow:var(--shadow)}
+#ztargets label{font-size:.8rem;color:var(--dim)}.zikrnow .z{margin:12px 0}.zikrnow p{display:flex;justify-content:space-between;gap:8px;margin:0}.zikrnow .meter{margin:6px 0 2px}#ztable{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px}#ztable table{width:100%;border-collapse:collapse;font-size:.85rem}#ztable th,#ztable td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}#ztable th:first-child,#ztable td:first-child{text-align:left}#ztable td.full_{color:var(--b);font-weight:700}#ztable td.short_{color:var(--late)}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
 <div id="cards"></div>
 <div id="now" hidden><small id="nowlabel"></small><div id="nowtext"></div><small id="nowtime"></small><button id="nowbtn"></button></div>
 <div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul></div>
+<div class="panel"><h2>Zikr and charity</h2><div class="zikrnow"></div><button class="full" type="button" id="zikropen">Add today's count</button></div>
 <div class="panel"><h2>Sleep and Fajr</h2><form id="sleepadd"><label>Slept at (last night)<input type="time" id="bed" required></label><label>Woke up at<input type="time" id="wake" required></label><label class="wide-field check"><input type="checkbox" id="fajr"> Fajr prayed on time</label><button>Save</button></form><small id="sleepsum"></small></div>
 <div class="panel" id="weekpanel"><h2>Weekly review</h2><ul id="weekfacts"></ul><h2>3 main tasks for next week</h2><form id="weekadd"><input class="wide-field" id="p1" placeholder="First" required><input class="wide-field" id="p2" placeholder="Second"><input class="wide-field" id="p3" placeholder="Third"><button>Save my 3 tasks</button></form></div>
 <div class="panel" id="focuspanel"><h2>This week's focus</h2><ul id="focus"></ul></div>
@@ -130,9 +132,13 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 <h2>My entries</h2><ul id="entries"></ul></section>
 <section id="habits" hidden><button class="back">‹ More</button><h1>Habits</h1><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul>
 <h2>Add a habit</h2><form id="habitadd"><input class="wide-field" id="habitname" maxlength="60" placeholder="For example, walk after dinner" required><button>Add habit</button></form><h2>Change the list</h2><ul id="habitedit"></ul></section>
+<section id="zikr" hidden><button class="back">‹ More</button><h1>Zikr and charity</h1><small>Istighfar and Durood stay on the day you read them. Extra charity fills missed days first, then coming days.</small><div class="zikrnow"></div>
+<h2>Add a count</h2><form id="zadd"><select id="ztype" class="wide-field" aria-label="Type"></select><input type="number" id="zcount" min="1" step="1" inputmode="numeric" placeholder="How many / Rs" aria-label="Count" required><input type="date" id="zdate" aria-label="Date" required><button>Add</button></form>
+<h2>Table</h2><div id="ztable"></div><h2>What you typed</h2><ul id="zlog"></ul>
+<h2>Daily targets</h2><form id="ztargets"><label>Istighfar<input type="number" min="0" id="t0"></label><label>Durood Sharif<input type="number" min="0" id="t1"></label><label>Charity (Rs)<input type="number" min="0" id="t2"></label><label>Start date<input type="date" id="zstart"></label><button>Save targets</button></form></section>
 <section id="ideas" hidden><button class="back">‹ More</button><h1>Ideas pipeline</h1><form id="ideaadd"><input id="idea" placeholder="New idea: project, job, learning..." required><button>Add idea</button></form><div id="pipe"></div></section>
 <section id="resources" hidden><button class="back">‹ More</button><h1>Resources</h1><form id="resadd"><input id="resname" placeholder="Name, for example SQL course" required><input id="reslink" type="url" placeholder="https://..." required><button>Save link</button></form><ul id="reslist"></ul></section>
-<section id="more" hidden><h1>More</h1><button class="tile" data-go="jobs"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Jobs</button><button class="tile" data-go="money"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.500" r="2.500"/><path d="M6 10v5M18 10v5"/></svg>Money</button><button class="tile" data-go="journal"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5"/></svg>Journal</button><button class="tile" data-go="habits"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Habits</button><button class="tile" data-go="ideas"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11c.6.500 1 1.200 1 2h5c0-.800.4-1.500 1-2A6 6 0 0 0 12 3z"/></svg>Ideas pipeline</button><button class="tile" data-go="resources"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Resources</button><button class="tile" data-go="progress"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button><button class="tile" data-go="settings"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button></section>
+<section id="more" hidden><h1>More</h1><button class="tile" data-go="jobs"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Jobs</button><button class="tile" data-go="money"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.500" r="2.500"/><path d="M6 10v5M18 10v5"/></svg>Money</button><button class="tile" data-go="journal"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5"/></svg>Journal</button><button class="tile" data-go="habits"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Habits</button><button class="tile" data-go="zikr"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M12 21s-8-5-8-11a4.500 4.500 0 0 1 8-3 4.500 4.500 0 0 1 8 3c0 6-8 11-8 11z"/></svg>Zikr and charity</button><button class="tile" data-go="ideas"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11c.6.500 1 1.200 1 2h5c0-.800.4-1.500 1-2A6 6 0 0 0 12 3z"/></svg>Ideas pipeline</button><button class="tile" data-go="resources"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Resources</button><button class="tile" data-go="progress"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button><button class="tile" data-go="settings"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button></section>
 <section id="progress" hidden><button class="back">‹ More</button><h1>Analytics</h1><button id="weekbtn" class="full" type="button">Open weekly review</button><h2>This week</h2><div id="stats"></div><h2>Plan done each day</h2><div id="bars"></div><h2>Study hours, last 7 days</h2><ul id="hours"></ul><h2>Tasks by type</h2><ul id="types"></ul><h2>Ideas by stage</h2><ul id="stages"></ul></section>
 <section id="settings" hidden><button class="back">‹ More</button><h1>Settings</h1>
 <h2>Look</h2><select id="theme" aria-label="Theme"><option value="auto">Same as phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
@@ -141,7 +147,7 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 <h2>Backup</h2><button id="backup" class="full">Download backup</button><p><label>Restore backup <input id="restore" type="file" accept=".json"></label></p></section>
 <p id="status" role="status"></p><div id="toast" aria-live="polite"></div>
 <button id="mic" aria-label="Speak a task">🎤</button>
-<nav><p class="brand"><img src="icon.png" alt="" width="30" height="30">Husnain<b>OS</b></p><button data-tab="home" class="on"><span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Today</button><button data-tab="study"><span><svg class="i" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-9-1v14c4-1 7-.500 9 1 2-1.500 5-2 9-1V5c-4-1-7-.500-9 1zM12 6v14"/></svg></span>Study</button><button data-tab="tasks"><span><svg class="i" viewBox="0 0 24 24"><path d="M11 6h10M11 12h10M11 18h10M3 6l1.500 1.500L7 5M3 12l1.500 1.500L7 11M3 18l1.500 1.500L7 17"/></svg></span>Tasks</button><button data-tab="calendar"><span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Calendar</button><button data-tab="more"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>More</button><button class="wide" data-tab="jobs"><span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>Jobs</button><button class="wide" data-tab="money"><span><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.500" r="2.500"/><path d="M6 10v5M18 10v5"/></svg></span>Money</button><button class="wide" data-tab="journal"><span><svg class="i" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5"/></svg></span>Journal</button><button class="wide" data-tab="habits"><span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Habits</button><button class="wide" data-tab="ideas"><span><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11c.6.500 1 1.200 1 2h5c0-.800.4-1.500 1-2A6 6 0 0 0 12 3z"/></svg></span>Ideas</button><button class="wide" data-tab="resources"><span><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span>Resources</button><button class="wide" data-tab="progress"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Analytics</button><button class="wide" data-tab="settings"><span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>Settings</button></nav>
+<nav><p class="brand"><img src="icon.png" alt="" width="30" height="30">Husnain<b>OS</b></p><button data-tab="home" class="on"><span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Today</button><button data-tab="study"><span><svg class="i" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-9-1v14c4-1 7-.500 9 1 2-1.500 5-2 9-1V5c-4-1-7-.500-9 1zM12 6v14"/></svg></span>Study</button><button data-tab="tasks"><span><svg class="i" viewBox="0 0 24 24"><path d="M11 6h10M11 12h10M11 18h10M3 6l1.500 1.500L7 5M3 12l1.500 1.500L7 11M3 18l1.500 1.500L7 17"/></svg></span>Tasks</button><button data-tab="calendar"><span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Calendar</button><button data-tab="more"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>More</button><button class="wide" data-tab="jobs"><span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>Jobs</button><button class="wide" data-tab="money"><span><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.500" r="2.500"/><path d="M6 10v5M18 10v5"/></svg></span>Money</button><button class="wide" data-tab="journal"><span><svg class="i" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5"/></svg></span>Journal</button><button class="wide" data-tab="habits"><span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Habits</button><button class="wide" data-tab="zikr"><span><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.500 4.500 0 0 1 8-3 4.500 4.500 0 0 1 8 3c0 6-8 11-8 11z"/></svg></span>Zikr</button><button class="wide" data-tab="ideas"><span><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11c.6.500 1 1.200 1 2h5c0-.800.4-1.500 1-2A6 6 0 0 0 12 3z"/></svg></span>Ideas</button><button class="wide" data-tab="resources"><span><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span>Resources</button><button class="wide" data-tab="progress"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Analytics</button><button class="wide" data-tab="settings"><span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>Settings</button></nav>
 <script>
 const CATS=['Work','Data analyst','AI/ML','Project','Job','Health'];
 function addCat(name){name=String(name||'').trim().slice(0,30);if(!name||name.toLowerCase()==='other')return 'Work';
@@ -223,7 +229,7 @@ $('all').onclick=()=>{showAll=!showAll;render()};
 $('key').value=localStorage.getItem('key')||'';$('model').value=localStorage.getItem('model')||'gemini-3.5-flash-lite';
 $('groq').value=localStorage.getItem('groq')||'';
 $('save').onclick=()=>{localStorage.setItem('groq',$('groq').value.trim());localStorage.setItem('key',$('key').value.trim());localStorage.setItem('model',$('model').value.trim());processQueue()};
-$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),focus:load('focus'),habits:habits(),habitdone:load('habitdone')},null,1)]));a.download='backup.json';a.click()};
+$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget')},null,1)]));a.download='backup.json';a.click()};
 function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
 function renderDay(){
  const plan=load('schedule'),d=new Date(),slots=plan[d.getDay()]||[],now=d.toTimeString().slice(0,5);
@@ -261,7 +267,7 @@ function savePlan(p){
  if(Array.isArray(p.study)){localStorage.setItem('plan_study',JSON.stringify({list:p.study}));delete p.study}
  localStorage.setItem('schedule',JSON.stringify(p));
 }
-function show(name){$('status').textContent='';document.querySelectorAll('section').forEach(x=>x.hidden=x.id!==name);const sub=['habits','journal','money','jobs','ideas','resources','progress','settings'].includes(name);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name||(sub&&x.dataset.tab==='more')));if(name==='calendar')renderCalendar();if(name==='progress')renderReport();scrollTo(0,0)}
+function show(name){$('status').textContent='';document.querySelectorAll('section').forEach(x=>x.hidden=x.id!==name);const sub=['zikr','habits','journal','money','jobs','ideas','resources','progress','settings'].includes(name);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name||(sub&&x.dataset.tab==='more')));if(name==='calendar')renderCalendar();if(name==='progress')renderReport();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(x=>x.onclick=()=>show(x.dataset.tab));
 $('plan').onchange=async e=>{
  try{const p=JSON.parse(await e.target.files[0].text());
@@ -532,6 +538,54 @@ function renderHabits(){
 }
 $('habitadd').onsubmit=e=>{e.preventDefault();keep('habits',[...habits(),{id:Date.now(),name:$('habitname').value.trim()}]);e.target.reset();renderHabits()};
 renderHabits();setInterval(renderHabits,60000);
+const ZIKR=[['istighfar','Istighfar'],['durood','Durood Sharif'],['charity','Charity (Rs)']];
+ZIKR.forEach(([k,n])=>$('ztype').add(new Option(n,k)));
+const addDays=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+// extra counts fill earlier short days first (oldest first), then carry forward
+function share(entries,target,start,end){
+ const own={};entries.forEach(x=>own[x.date]=(own[x.date]||0)+x.n);
+ const days=[];let credit=0;
+ for(let k=start;k<=end;k=addDays(k,1)){
+  let v=own[k]||0;const day={date:k,got:Math.min(v,target)};v-=day.got;
+  const use=Math.min(credit,target-day.got);day.got+=use;credit-=use;
+  for(const old of days){const need=Math.min(v,target-old.got);old.got+=need;v-=need}
+  credit+=v;days.push(day)}
+ return {days,credit};
+}
+// only charity is shared out; counts of zikr stay on the day they were read
+function asRead(entries,start,end){const days=[];for(let k=start;k<=end;k=addDays(k,1))days.push({date:k,got:entries.filter(x=>x.date===k).reduce((n,x)=>n+x.n,0)});return {days,credit:0}}
+function zikrData(){
+ const all_=list('zikr'),set=load('ztarget'),first=all_.map(x=>x.date).sort()[0]||today();
+ const start=set.start&&set.start<first?set.start:first,from=start<addDays(today(),-730)?addDays(today(),-730):start;
+ return ZIKR.map(([k,name],i)=>{const target=+(set.t||[])[i]||0,mine=all_.filter(x=>x.type===k&&x.date<=today());
+  return {k,name,target,total:mine.reduce((n,x)=>n+x.n,0),...(target?(k==='charity'?share(mine,target,from,today()):asRead(mine,from,today())):{days:[],credit:0})}});
+}
+const num=n=>n.toLocaleString('en-PK');
+function renderZikr(){
+ const data=zikrData(),set=load('ztarget');
+ document.querySelectorAll('.zikrnow').forEach(box=>{box.innerHTML='';data.forEach(z=>{
+  const d=document.createElement('div'),p=document.createElement('p'),a=document.createElement('b'),v=document.createElement('span'),m=document.createElement('div'),i=document.createElement('i'),note=document.createElement('small');
+  const now=z.days[z.days.length-1],got=now?now.got:list('zikr').filter(x=>x.type===z.k&&x.date===today()).reduce((n,x)=>n+x.n,0),behind=z.k==='charity'?z.days.slice(0,-1).reduce((n,x)=>n+z.target-x.got,0):0;
+  d.className='z';m.className='meter';a.textContent=z.name;v.textContent=z.target?num(got)+' / '+num(z.target):num(got);i.style.width=(z.target?Math.min(100,got*100/z.target):0)+'%';m.append(i);p.append(a,v);
+  note.textContent=!z.target?'Set the daily target below in Zikr':behind?num(behind)+' left from missed days':z.credit?num(z.credit)+' extra, saved for coming days ('+Math.floor(z.credit/z.target)+' full days)':got>=z.target?'Done for today':z.k==='charity'?'Nothing missed':num(z.target-got)+' left today';
+  d.append(p,m,note);box.append(d)})});
+ const table=document.createElement('table'),head=table.insertRow();['Date',...ZIKR.map(x=>x[1])].forEach(t=>{const h=document.createElement('th');h.textContent=t;head.append(h)});
+ const days=data.find(z=>z.days.length);
+ if(days)days.days.map(x=>x.date).reverse().slice(0,60).forEach(date=>{const r=table.insertRow();r.insertCell().textContent=niceDay(date);data.forEach(z=>{const c=r.insertCell(),day=z.days.find(x=>x.date===date);if(!day){c.textContent='-';return}c.textContent=day.got>=z.target?'✓ '+num(day.got):num(day.got);c.className=day.got>=z.target?'full_':date<today()?'short_':''})});
+ $('ztable').innerHTML='';if(days)$('ztable').append(table);else{const ul=document.createElement('ul');ul.append(empty('Set your daily targets to see the table.'));$('ztable').append(ul)}
+ $('zlog').innerHTML='';
+ const typed=list('zikr').sort((a,b)=>b.id-a.id);
+ typed.slice(0,30).forEach(x=>$('zlog').append(item(ZIKR.find(z=>z[0]===x.type)[1]+' · '+num(x.n),niceDay(x.date),[['✕','Delete',()=>{if(confirm('Delete this count?')){keep('zikr',list('zikr').filter(v=>v.id!==x.id));renderZikr()}}]])));
+ if(!typed.length)$('zlog').append(empty('Nothing added yet.'));
+ [0,1,2].forEach(i=>{if(document.activeElement!==$('t'+i))$('t'+i).value=(set.t||[])[i]||''});$('zstart').value=set.start||'';
+}
+function addZikr(type,n,date){keep('zikr',[...list('zikr'),{id:Date.now(),type,n,date}]);log(ZIKR.find(z=>z[0]===type)[1]+': '+num(n));cheer();renderZikr();renderReport()}
+function setTargets(t,start){localStorage.setItem('ztarget',JSON.stringify({t,start:start||load('ztarget').start||today()}));renderZikr()}
+$('zdate').value=today();
+$('zadd').onsubmit=e=>{e.preventDefault();addZikr($('ztype').value,Math.round(+$('zcount').value),$('zdate').value);$('zcount').value=''};
+$('ztargets').onsubmit=e=>{e.preventDefault();setTargets([0,1,2].map(i=>Math.max(0,Math.round(+$('t'+i).value))),$('zstart').value);$('status').textContent='Targets saved'};
+$('zikropen').onclick=()=>show('zikr');
+renderZikr();setInterval(renderZikr,60000);
 function makeIcs(plan){
  const groups=new Map(),codes=['SU','MO','TU','WE','TH','FR','SA'],p=n=>String(n).padStart(2,'0');
  for(let d=0;d<7;d++)for(const x of plan[d]||[]){const k=x[0]+'|'+x[1];if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d)}
@@ -571,8 +625,9 @@ $('restore').onchange=async e=>{
   if(Array.isArray(b.sleep))keep('sleep',[...new Map([...list('sleep'),...b.sleep].map(x=>[x.date,x])).values()]);
   if(b.focus&&b.focus.items)localStorage.setItem('focus',JSON.stringify(b.focus));
   if(Array.isArray(b.journal))keep('journal',[...new Map([...list('journal'),...b.journal].map(x=>[x.date,x])).values()]);
-  for(const k of ['reviews','ideas','resources','jobs','arealog','money'])if(Array.isArray(b[k]))keep(k,[...new Map([...list(k),...b[k]].map(x=>[x.id,x])).values()]);
-  renderIdeas();renderResources();renderJobs();renderMoney();renderJournal();renderSleep();renderHabits();await render();renderDay();renderStudy();$('status').textContent='Backup restored';
+  if(b.ztarget&&b.ztarget.t)localStorage.setItem('ztarget',JSON.stringify(b.ztarget));
+  for(const k of ['zikr','reviews','ideas','resources','jobs','arealog','money'])if(Array.isArray(b[k]))keep(k,[...new Map([...list(k),...b[k]].map(x=>[x.id,x])).values()]);
+  renderIdeas();renderResources();renderJobs();renderMoney();renderJournal();renderSleep();renderHabits();renderZikr();await render();renderDay();renderStudy();$('status').textContent='Backup restored';
  }catch(x){$('status').textContent='Could not read this backup file'}
 };
 addEventListener('online',processQueue);
@@ -585,6 +640,10 @@ async function handleSay(){
  const m=text.match(/^(add|done|finished|remove|delete|idea)\b[\s:,]*(.*)$/i),cmd=m?m[1].toLowerCase():'add';
  let title=(m?m[2]:text).trim(),message;
  if(!title)return;
+ const goal=text.match(/^targets\D+(\d+)\D+(\d+)\D+(\d+)$/i);
+ if(goal){setTargets([+goal[1],+goal[2],+goal[3]]);show('zikr');$('status').textContent='Targets saved';return}
+ const z=text.replace(/,/g,'').match(/^(?:add\s+)?(istighfar|astaghfar|durood|darood|charity|sadqa|sadaqah)\D*?(\d+)\D*$/i);
+ if(z){const w=z[1].toLowerCase(),type=/st/.test(w)?'istighfar':/^d/.test(w)?'durood':'charity';addZikr(type,+z[2],today());show('zikr');$('status').textContent='Added '+z[2]+' to '+type;return}
  if(cmd==='idea'){addIdea(title);show('ideas');$('status').textContent='Idea saved: '+title;return}
  if(cmd==='add'){
   let due='';const w=title.match(/\s+(today|tomorrow)$/i);
