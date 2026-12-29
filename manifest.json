@@ -1,1 +1,1 @@
-{"name":"My Assistant","short_name":"Assistant","start_url":"./index.html","display":"standalone","background_color":"#0f1020","theme_color":"#0f1020","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{"name": "HusnainOS", "short_name": "HusnainOS", "start_url": "./index.html", "display": "standalone", "background_color": "#faf7f2", "theme_color": "#faf7f2", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
