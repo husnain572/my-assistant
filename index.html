@@ -94,13 +94,14 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 #sleepadd label{font-size:.8rem;color:var(--dim)}#sleepadd .check{display:flex;gap:10px;align-items:center;font-size:1rem;color:var(--text)}#sleepadd .check input{width:22px;height:22px;accent-color:var(--b)}#sleepsum{margin-top:10px}
 #habitedit li{box-shadow:var(--shadow)}
 #ztargets label{font-size:.8rem;color:var(--dim)}.zikrnow .z{margin:12px 0}.zikrnow p{display:flex;justify-content:space-between;gap:8px;margin:0}.zikrnow .meter{margin:6px 0 2px}#ztable{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px}#ztable table{width:100%;border-collapse:collapse;font-size:.85rem}#ztable th,#ztable td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}#ztable th:first-child,#ztable td:first-child{text-align:left}#ztable td.full_{color:var(--b);font-weight:700}#ztable td.short_{color:var(--late)}
+.ztotal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.ztotal div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}.ztotal b{display:block;font:600 1.15rem Fraunces,Georgia,serif;overflow-wrap:anywhere}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
 <div id="cards"></div>
 <div id="now" hidden><small id="nowlabel"></small><div id="nowtext"></div><small id="nowtime"></small><button id="nowbtn"></button></div>
 <div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul></div>
-<div class="panel"><h2>Zikr and charity</h2><div class="zikrnow"></div><button class="full" type="button" id="zikropen">Add today's count</button></div>
+<div class="panel"><h2>Zikr and charity</h2><div class="zikrnow"></div><small>Total till now</small><div class="ztotal"></div><button class="full" type="button" id="zikropen">Add today's count</button></div>
 <div class="panel"><h2>Sleep and Fajr</h2><form id="sleepadd"><label>Slept at (last night)<input type="time" id="bed" required></label><label>Woke up at<input type="time" id="wake" required></label><label class="wide-field check"><input type="checkbox" id="fajr"> Fajr prayed on time</label><button>Save</button></form><small id="sleepsum"></small></div>
 <div class="panel" id="weekpanel"><h2>Weekly review</h2><ul id="weekfacts"></ul><h2>3 main tasks for next week</h2><form id="weekadd"><input class="wide-field" id="p1" placeholder="First" required><input class="wide-field" id="p2" placeholder="Second"><input class="wide-field" id="p3" placeholder="Third"><button>Save my 3 tasks</button></form></div>
 <div class="panel" id="focuspanel"><h2>This week's focus</h2><ul id="focus"></ul></div>
@@ -133,6 +134,7 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 <section id="habits" hidden><button class="back">‹ More</button><h1>Habits</h1><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul>
 <h2>Add a habit</h2><form id="habitadd"><input class="wide-field" id="habitname" maxlength="60" placeholder="For example, walk after dinner" required><button>Add habit</button></form><h2>Change the list</h2><ul id="habitedit"></ul></section>
 <section id="zikr" hidden><button class="back">‹ More</button><h1>Zikr and charity</h1><small>Istighfar and Durood stay on the day you read them. Extra charity fills missed days first, then coming days.</small><div class="zikrnow"></div>
+<h2>Total till now</h2><div class="ztotal"></div>
 <h2>Add a count</h2><form id="zadd"><select id="ztype" class="wide-field" aria-label="Type"></select><input type="number" id="zcount" min="1" step="1" inputmode="numeric" placeholder="How many / Rs" aria-label="Count" required><input type="date" id="zdate" aria-label="Date" required><button>Add</button></form>
 <h2>Table</h2><div id="ztable"></div><h2>What you typed</h2><ul id="zlog"></ul>
 <h2>Daily targets</h2><form id="ztargets"><label>Istighfar<input type="number" min="0" id="t0"></label><label>Durood Sharif<input type="number" min="0" id="t1"></label><label>Charity (Rs)<input type="number" min="0" id="t2"></label><label>Start date<input type="date" id="zstart"></label><button>Save targets</button></form></section>
@@ -569,6 +571,7 @@ function renderZikr(){
   d.className='z';m.className='meter';a.textContent=z.name;v.textContent=z.target?num(got)+' / '+num(z.target):num(got);i.style.width=(z.target?Math.min(100,got*100/z.target):0)+'%';m.append(i);p.append(a,v);
   note.textContent=!z.target?'Set the daily target below in Zikr':behind?num(behind)+' left from missed days':z.credit?num(z.credit)+' extra, saved for coming days ('+Math.floor(z.credit/z.target)+' full days)':got>=z.target?'Done for today':z.k==='charity'?'Nothing missed':num(z.target-got)+' left today';
   d.append(p,m,note);box.append(d)})});
+ document.querySelectorAll('.ztotal').forEach(box=>{box.innerHTML='';data.forEach(z=>{const d=document.createElement('div'),b=document.createElement('b'),c=document.createElement('small');b.textContent=(z.k==='charity'?'Rs ':'')+num(z.total);c.textContent=z.name.replace(' (Rs)','');d.append(b,c);box.append(d)})});
  const table=document.createElement('table'),head=table.insertRow();['Date',...ZIKR.map(x=>x[1])].forEach(t=>{const h=document.createElement('th');h.textContent=t;head.append(h)});
  const days=data.find(z=>z.days.length);
  if(days)days.days.map(x=>x.date).reverse().slice(0,60).forEach(date=>{const r=table.insertRow();r.insertCell().textContent=niceDay(date);data.forEach(z=>{const c=r.insertCell(),day=z.days.find(x=>x.date===date);if(!day){c.textContent='-';return}c.textContent=day.got>=z.target?'✓ '+num(day.got):num(day.got);c.className=day.got>=z.target?'full_':date<today()?'short_':''})});
