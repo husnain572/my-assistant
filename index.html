@@ -1,9 +1,49 @@
-<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Assistant</title><link rel="manifest" href="manifest.json">
-<style>body{font-family:system-ui;max-width:640px;margin:auto;padding:16px;background:#111;color:#eee}button,input,select{font:inherit;padding:10px;border-radius:10px;border:1px solid #555;background:#222;color:#eee}#mic{width:100%;padding:22px;font-size:1.3em;background:#2563eb}li{list-style:none;background:#1c1c1c;margin:8px 0;padding:10px;border-radius:10px}ul{padding:0}.done{text-decoration:line-through;opacity:.5}.now{border:2px solid #2563eb}small{color:#aaa}</style></head><body>
-<h2>Today</h2><details id="rep"><summary>Progress report</summary><ul id="report"></ul></details><details id="day" open><summary>Today's schedule</summary><ul id="slots"></ul></details><button id="mic">🎤 Speak</button><p id="status"></p>
-<form id="add"><input id="title" placeholder="Or type here" required> <select id="cat"></select> <input type="date" id="due"> <button>Add</button></form>
-<ul id="list"></ul><button id="all">Show all</button>
-<details><summary>Settings and backup</summary><p><input id="key" type="password" placeholder="Gemini API key"> <input id="model" dir="ltr"></p><p><input id="groq" type="password" placeholder="Groq API key (backup, optional)"></p><button id="save">Save</button> <button id="backup">Download backup</button><p><label>Load schedule file <input id="plan" type="file" accept=".json"></label></p><p><button id="ics">Download reminders for phone calendar</button></p><p><label>Restore backup <input id="restore" type="file" accept=".json"></label></p></details>
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f1020"><title>My Assistant</title><link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0f1020;--card:#1a1c33;--line:#2b2e4f;--text:#f2f3ff;--dim:#9a9ec4;--a:#7c6cff;--b:#22d3a5}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:18px 16px 190px;background:var(--bg);color:var(--text)}
+h1{font-size:1.7rem;margin:0}h2{font-size:1rem;margin:24px 0 8px;color:var(--dim)}small{color:var(--dim);display:block}
+button,input,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+input,select{width:100%}button{cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+#ring{width:72px;height:72px;border-radius:50%;background:conic-gradient(var(--b) calc(var(--p,0)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+#ring b{width:56px;height:56px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:.9rem}
+#now{background:linear-gradient(135deg,#6a5cff,#a14be0);border-radius:22px;padding:20px}
+#now small{color:#e9e4ff}#nowtext{font-size:1.35rem;font-weight:700;margin:6px 0}
+#nowbtn{margin-top:14px;width:100%;background:#fff;color:#2a1a6b;border:0;font-weight:700}#nowbtn.ok{background:var(--b);color:#062b20}
+ul{list-style:none;padding:0;margin:0}
+li{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0}
+li label{display:flex;gap:14px;align-items:center;padding:13px 14px;cursor:pointer}
+li input{appearance:none;width:26px;height:26px;flex:none;padding:0;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center}
+li input:checked{background:var(--b);border-color:var(--b)}li input:checked::after{content:'✓';color:#062b20;font-weight:800}
+li.done span{text-decoration:line-through;color:var(--dim)}li.current{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}li.late small{color:#ff8b8b}
+li.empty{padding:18px;color:var(--dim);text-align:center;border-style:dashed}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}#title,form button{grid-column:1/-1}form button,#save{background:var(--a);border:0;font-weight:700}
+.full{width:100%;margin-top:8px}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}#stats div{background:var(--card);border-radius:16px;padding:16px}#stats b{font-size:1.6rem}
+#bars{display:flex;gap:8px;background:var(--card);border-radius:16px;padding:14px;align-items:flex-end;text-align:center}#bars div{flex:1}#bars i{display:block;border-radius:6px;background:linear-gradient(var(--b),var(--a))}
+#mic{position:fixed;right:max(16px,calc(50% - 264px));bottom:86px;width:66px;height:66px;border-radius:50%;border:0;background:var(--a);font-size:1.6rem;box-shadow:0 8px 24px #0008}
+#mic.rec{background:#ef4565;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.12)}}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:#15172b;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:130px;background:none;border:0;color:var(--dim);font-size:.8rem;padding:6px}nav button span{display:block;font-size:1.3rem}nav button.on{color:var(--text);background:var(--card)}
+#status{position:fixed;left:16px;right:96px;bottom:96px;margin:0;font-size:.9rem;background:var(--card);border-radius:12px;padding:10px}#status:empty{display:none}
+#toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-90px);background:var(--b);color:#062b20;font-weight:700;padding:12px 20px;border-radius:99px;transition:.3s;white-space:nowrap}#toast.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<section id="home"><header><div><h1 id="hello">Hello</h1><small id="date"></small><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
+<div id="now" hidden><small id="nowlabel"></small><div id="nowtext"></div><small id="nowtime"></small><button id="nowbtn"></button></div>
+<h2>Today's plan</h2><ul id="slots"></ul></section>
+<section id="tasks" hidden><h1>Tasks</h1><h2>Add a task</h2><form id="add"><input id="title" placeholder="What do you need to do?" required><select id="cat" aria-label="Type"></select><input type="date" id="due" aria-label="Date"><button>Add task</button></form>
+<h2>Your tasks</h2><ul id="list"></ul><button id="all" class="full">Show all / only today</button></section>
+<section id="progress" hidden><h1>Progress</h1><h2>This week</h2><div id="stats"></div><h2>Plan done each day</h2><div id="bars"></div></section>
+<section id="settings" hidden><h1>Settings</h1>
+<h2>My schedule</h2><label>Load schedule file <input id="plan" type="file" accept=".json"></label><button id="ics" class="full">Add reminders to phone calendar</button>
+<h2>Voice keys</h2><input id="key" type="password" placeholder="Gemini API key"><p><input id="groq" type="password" placeholder="Groq API key (backup, optional)"></p><p><input id="model" aria-label="Gemini model"></p><button id="save" class="full">Save</button>
+<h2>Backup</h2><button id="backup" class="full">Download backup</button><p><label>Restore backup <input id="restore" type="file" accept=".json"></label></p></section>
+<p id="status" role="status"></p><div id="toast" aria-live="polite"></div>
+<button id="mic" aria-label="Speak a task">🎤</button>
+<nav><button data-tab="home" class="on"><span>🏠</span>Today</button><button data-tab="tasks"><span>📝</span>Tasks</button><button data-tab="progress"><span>📊</span>Progress</button><button data-tab="settings"><span>⚙️</span>Settings</button></nav>
 <script>
 const CATS=['Work','Data analyst','AI/ML','Project','Job','Health'];
 const $=id=>document.getElementById(id);
@@ -16,13 +56,19 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 async function render(){
  const t=await all('tasks'),q=await all('audio');
  $('list').innerHTML='';
- t.filter(x=>showAll||(!x.done&&(!x.due||x.due<=today()))||x.doneOn===today()).sort((a,b)=>a.done-b.done||(a.due||'9').localeCompare(b.due||'9')).forEach(x=>{
-  const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),i=document.createElement('small');
-  c.type='checkbox';c.checked=x.done;c.onchange=async()=>{x.done=c.checked;x.doneOn=c.checked?today():null;await put('tasks',x);render()};
-  s.textContent=' '+x.title+' ';s.className=x.done?'done':'';i.textContent=x.cat+(x.due?' · '+x.due:'');li.append(c,s,i);$('list').append(li)});
+ const shown=t.filter(x=>showAll||(!x.done&&(!x.due||x.due<=today()))||x.doneOn===today()).sort((a,b)=>a.done-b.done||(a.due||'9').localeCompare(b.due||'9'));
+ if(!shown.length)$('list').append(empty('No tasks. Add one above or use the mic.'));
+ shown.forEach(x=>{const late=!x.done&&x.due&&x.due<today();
+  $('list').append(row(x.title,x.cat+(x.due?' · '+(late?'late, ':'')+x.due:''),x.done,late?'late':'',async v=>{x.done=v;x.doneOn=v?today():null;await put('tasks',x);if(v)cheer();render()}))});
  renderReport();
  $('status').textContent=q.length?q.length+' recording(s) waiting':'';
 }
+function empty(text){const li=document.createElement('li');li.className='empty';li.textContent=text;return li}
+function row(title,sub,done,cls,change){
+ const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('small');
+ c.type='checkbox';c.checked=done;c.onchange=()=>change(c.checked);a.textContent=title;b.textContent=sub;d.append(a,b);l.append(c,d);li.append(l);li.className=(done?'done ':'')+cls;return li;
+}
+function cheer(){const t=$('toast');t.textContent=['Nice work! 🎉','One more done 💪','Keep going 🔥','Well done ✨'][Math.floor(Math.random()*4)];t.classList.add('on');clearTimeout(t.timer);t.timer=setTimeout(()=>t.classList.remove('on'),1600)}
 async function askGemini(blob,prompt,key){
  const data=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(blob)});
  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:blob.type.split(';')[0],data}}]}],generationConfig:{responseMimeType:'application/json'}})});
@@ -64,8 +110,8 @@ $('mic').onclick=async()=>{
  if(rec&&rec.state==='recording'){rec.stop();return}
  try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];rec=new MediaRecorder(s);
   rec.ondataavailable=e=>chunks.push(e.data);
-  rec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());$('mic').textContent='🎤 Speak';await put('audio',{blob:new Blob(chunks,{type:rec.mimeType}),date:today()});await render();processQueue()};
-  rec.start();$('mic').textContent='⏹ Stop';
+  rec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());$('mic').textContent='🎤';$('mic').classList.remove('rec');await put('audio',{blob:new Blob(chunks,{type:rec.mimeType}),date:today()});await render();processQueue()};
+  rec.start();$('mic').textContent='⏹';$('mic').classList.add('rec');
  }catch(e){$('status').textContent='Microphone did not open: '+e.message}
 };
 $('add').onsubmit=async e=>{e.preventDefault();await put('tasks',{title:$('title').value,cat:$('cat').value,due:$('due').value,done:false});e.target.reset();render()};
@@ -76,15 +122,25 @@ $('save').onclick=()=>{localStorage.setItem('groq',$('groq').value.trim());local
 $('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks')},null,1)]));a.download='backup.json';a.click()};
 function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
 function renderDay(){
- const plan=load('schedule');
- const d=new Date(),slots=plan[d.getDay()]||[],now=d.toTimeString().slice(0,5);
+ const plan=load('schedule'),d=new Date(),slots=plan[d.getDay()]||[],now=d.toTimeString().slice(0,5);
+ const h=d.getHours();$('hello').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+ $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+ const done=load('ticks')[today()]||[],count=slots.filter(x=>done.includes(x[0])).length,pct=slots.length?Math.round(count*100/slots.length):0;
+ $('ring').style.setProperty('--p',pct);$('pct').textContent=pct+'%';
+ $('sum').textContent=slots.length?count+' of '+slots.length+' done today':'No schedule yet';
+ const tick=(time,v)=>{const t=load('ticks'),set=new Set(t[today()]||[]);v?set.add(time):set.delete(time);t[today()]=[...set];localStorage.setItem('ticks',JSON.stringify(t));if(v)cheer();renderDay();renderReport()};
+ let cur=-1;slots.forEach((x,i)=>{if(x[0]<=now)cur=i});
+ const focus=cur<0?slots[0]:slots[cur],ok=focus&&done.includes(focus[0]);
+ $('now').hidden=!focus;
+ if(focus){$('nowlabel').textContent=cur<0?'FIRST UP':'NOW';$('nowtext').textContent=focus[1];
+  const next=slots[cur+1];$('nowtime').textContent=focus[0]+(cur>=0&&next?'  ·  next '+next[0]+' '+next[1]:'');
+  $('nowbtn').textContent=ok?'✓ Done':'Mark as done';$('nowbtn').className=ok?'ok':'';$('nowbtn').onclick=()=>tick(focus[0],!ok)}
  $('slots').innerHTML='';
- if(!slots.length){const li=document.createElement('li');li.textContent='Load your schedule file in Settings';$('slots').append(li)}
- const ticks=load('ticks'),done=ticks[today()]||[];
- slots.forEach((x,i)=>{const li=document.createElement('li'),c=document.createElement('input'),sp=document.createElement('span');c.type='checkbox';c.checked=done.includes(x[0]);sp.textContent=' '+x[0]+'  '+x[1];sp.className=c.checked?'done':'';li.append(c,sp);
-  c.onchange=()=>{const t=load('ticks'),set=new Set(t[today()]||[]);c.checked?set.add(x[0]):set.delete(x[0]);t[today()]=[...set];localStorage.setItem('ticks',JSON.stringify(t));renderDay();renderReport()};
-  if(x[0]<=now&&(!slots[i+1]||now<slots[i+1][0]))li.className='now';$('slots').append(li)});
+ if(!slots.length){const li=empty('Add your schedule file to see your day here. ');const b=document.createElement('button');b.textContent='Open Settings';b.onclick=()=>show('settings');li.append(b);$('slots').append(li)}
+ slots.forEach((x,i)=>$('slots').append(row(x[1],x[0],done.includes(x[0]),i===cur?'current':'',v=>tick(x[0],v))));
 }
+function show(name){$('status').textContent='';document.querySelectorAll('section').forEach(x=>x.hidden=x.id!==name);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(x=>x.onclick=()=>show(x.dataset.tab));
 $('plan').onchange=async e=>{
  try{const p=JSON.parse(await e.target.files[0].text());
   if(![0,1,2,3,4,5,6].some(d=>Array.isArray(p[d])))throw 0;
@@ -95,19 +151,22 @@ renderDay();setInterval(renderDay,60000);
 function dayKey(n){const d=new Date();d.setDate(d.getDate()-n);return d}
 async function renderReport(){
  if(!db)return;
- const t=await all('tasks'),ticks=load('ticks'),plan=load('schedule'),lines=[];
+ const t=await all('tasks'),ticks=load('ticks'),plan=load('schedule');
  const open_=t.filter(x=>!x.done),late=open_.filter(x=>x.due&&x.due<today()).length;
- lines.push('Tasks left: '+open_.length+' (late: '+late+')');
- let tasks=0,jog=0;const days=[];
+ let tasks=0,jog=0,streak=0;const bars=[];
  for(let n=0;n<7;n++){
   const d=dayKey(n),k=d.toLocaleDateString('en-CA'),slots=plan[d.getDay()]||[],done=ticks[k]||[];
   const c=slots.filter(x=>done.includes(x[0])).length;
   tasks+=t.filter(x=>x.done&&x.doneOn===k).length;
   if(slots.some(x=>/jog/i.test(x[1])&&done.includes(x[0])))jog++;
-  if(slots.length)days.push(k+': '+c+'/'+slots.length);
+  bars.unshift([d.toLocaleDateString('en-GB',{weekday:'short'}),slots.length?Math.round(c*100/slots.length):0]);
  }
- lines.push('Tasks done in last 7 days: '+tasks,'Jogging in last 7 days: '+jog+' day(s)',...days);
- $('report').innerHTML='';lines.forEach(v=>{const li=document.createElement('li');li.textContent=v;$('report').append(li)});
+ for(let n=0;n<365;n++){const k=dayKey(n).toLocaleDateString('en-CA');if((ticks[k]||[]).length||t.some(x=>x.done&&x.doneOn===k))streak++;else if(n)break}
+ $('stats').innerHTML='';
+ [['🔥',streak,'day streak'],['✅',tasks,'tasks done, 7 days'],['🏃',jog,'jog days, 7 days'],['📝',open_.length,'tasks left'+(late?' ('+late+' late)':'')]].forEach(([i,n,l])=>{
+  const d=document.createElement('div'),a=document.createElement('b'),c=document.createElement('small');a.textContent=i+' '+n;c.textContent=l;d.append(a,c);$('stats').append(d)});
+ $('bars').innerHTML='';
+ bars.forEach(([day,p])=>{const d=document.createElement('div'),i=document.createElement('i'),a=document.createElement('small');i.style.height=Math.max(p,3)+'px';i.title=p+'%';a.textContent=day;d.append(i,a);$('bars').append(d)});
 }
 function makeIcs(plan){
  const groups=new Map(),codes=['SU','MO','TU','WE','TH','FR','SA'],p=n=>String(n).padStart(2,'0');
@@ -135,7 +194,6 @@ $('restore').onchange=async e=>{
   render();renderDay();$('status').textContent='Backup restored';
  }catch(x){$('status').textContent='Could not read this backup file'}
 };
-$('rep').ontoggle=renderReport;
 addEventListener('online',processQueue);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 open().then(d=>{db=d;render();processQueue()});
