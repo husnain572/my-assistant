@@ -22,6 +22,7 @@ li.empty{padding:18px;color:var(--dim);text-align:center;border-style:dashed}
 form{display:grid;grid-template-columns:1fr 1fr;gap:8px}#title,form button{grid-column:1/-1}form button,#save{background:var(--a);border:0;font-weight:700}
 .full{width:100%;margin-top:8px}
 #stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}#stats div{background:var(--card);border-radius:16px;padding:16px}#stats b{font-size:1.6rem}
+.meter{height:10px;background:var(--line);border-radius:9px;margin:10px 0}.meter i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--b))}
 #bars{display:flex;gap:8px;background:var(--card);border-radius:16px;padding:14px;align-items:flex-end;text-align:center}#bars div{flex:1}#bars i{display:block;border-radius:6px;background:linear-gradient(var(--b),var(--a))}
 #mic{position:fixed;right:max(16px,calc(50% - 264px));bottom:86px;width:66px;height:66px;border-radius:50%;border:0;background:var(--a);font-size:1.6rem;box-shadow:0 8px 24px #0008}
 #mic.rec{background:#ef4565;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.12)}}
@@ -33,17 +34,19 @@ nav button{flex:1;max-width:130px;background:none;border:0;color:var(--dim);font
 </style></head><body>
 <section id="home"><header><div><h1 id="hello">Hello</h1><small id="date"></small><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
 <div id="now" hidden><small id="nowlabel"></small><div id="nowtext"></div><small id="nowtime"></small><button id="nowbtn"></button></div>
+<h2>Today's study</h2><ul id="todaystudy"></ul>
 <h2>Today's plan</h2><ul id="slots"></ul></section>
 <section id="tasks" hidden><h1>Tasks</h1><h2>Add a task</h2><form id="add"><input id="title" placeholder="What do you need to do?" required><select id="cat" aria-label="Type"></select><input type="date" id="due" aria-label="Date"><button>Add task</button></form>
 <h2>Your tasks</h2><ul id="list"></ul><button id="all" class="full">Show all / only today</button></section>
+<section id="study" hidden><h1>AI/ML course</h1><small id="studysum"></small><div class="meter"><i id="meter"></i></div><ul id="lessons"></ul></section>
 <section id="progress" hidden><h1>Progress</h1><h2>This week</h2><div id="stats"></div><h2>Plan done each day</h2><div id="bars"></div></section>
 <section id="settings" hidden><h1>Settings</h1>
-<h2>My schedule</h2><label>Load schedule file <input id="plan" type="file" accept=".json"></label><button id="ics" class="full">Add reminders to phone calendar</button>
+<h2>My schedule</h2><label>Load plan file <input id="plan" type="file" accept=".json"></label><button id="ics" class="full">Add reminders to phone calendar</button>
 <h2>Voice keys</h2><input id="key" type="password" placeholder="Gemini API key"><p><input id="groq" type="password" placeholder="Groq API key (backup, optional)"></p><p><input id="model" aria-label="Gemini model"></p><button id="save" class="full">Save</button>
 <h2>Backup</h2><button id="backup" class="full">Download backup</button><p><label>Restore backup <input id="restore" type="file" accept=".json"></label></p></section>
 <p id="status" role="status"></p><div id="toast" aria-live="polite"></div>
 <button id="mic" aria-label="Speak a task">🎤</button>
-<nav><button data-tab="home" class="on"><span>🏠</span>Today</button><button data-tab="tasks"><span>📝</span>Tasks</button><button data-tab="progress"><span>📊</span>Progress</button><button data-tab="settings"><span>⚙️</span>Settings</button></nav>
+<nav><button data-tab="home" class="on"><span>🏠</span>Today</button><button data-tab="study"><span>📚</span>Study</button><button data-tab="tasks"><span>📝</span>Tasks</button><button data-tab="progress"><span>📊</span>Progress</button><button data-tab="settings"><span>⚙️</span>Settings</button></nav>
 <script>
 const CATS=['Work','Data analyst','AI/ML','Project','Job','Health'];
 const $=id=>document.getElementById(id);
@@ -119,7 +122,7 @@ $('all').onclick=()=>{showAll=!showAll;render()};
 $('key').value=localStorage.getItem('key')||'';$('model').value=localStorage.getItem('model')||'gemini-3.5-flash-lite';
 $('groq').value=localStorage.getItem('groq')||'';
 $('save').onclick=()=>{localStorage.setItem('groq',$('groq').value.trim());localStorage.setItem('key',$('key').value.trim());localStorage.setItem('model',$('model').value.trim());processQueue()};
-$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks')},null,1)]));a.download='backup.json';a.click()};
+$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone')},null,1)]));a.download='backup.json';a.click()};
 function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
 function renderDay(){
  const plan=load('schedule'),d=new Date(),slots=plan[d.getDay()]||[],now=d.toTimeString().slice(0,5);
@@ -136,18 +139,36 @@ function renderDay(){
   const next=slots[cur+1];$('nowtime').textContent=focus[0]+(cur>=0&&next?'  ·  next '+next[0]+' '+next[1]:'');
   $('nowbtn').textContent=ok?'✓ Done':'Mark as done';$('nowbtn').className=ok?'ok':'';$('nowbtn').onclick=()=>tick(focus[0],!ok)}
  $('slots').innerHTML='';
- if(!slots.length){const li=empty('Add your schedule file to see your day here. ');const b=document.createElement('button');b.textContent='Open Settings';b.onclick=()=>show('settings');li.append(b);$('slots').append(li)}
+ if(!slots.length){const li=empty('Add your plan file to see your day here. ');const b=document.createElement('button');b.textContent='Open Settings';b.onclick=()=>show('settings');li.append(b);$('slots').append(li)}
  slots.forEach((x,i)=>$('slots').append(row(x[1],x[0],done.includes(x[0]),i===cur?'current':'',v=>tick(x[0],v))));
+}
+function renderStudy(){
+ const list=load('plan_study').list||[],done=load('studydone'),t=today();
+ $('todaystudy').innerHTML='';$('lessons').innerHTML='';
+ if(!list.length){const text='Load your plan file in Settings to see your lessons.';$('todaystudy').append(empty(text));$('lessons').append(empty(text));$('studysum').textContent='';$('meter').style.width='0';return}
+ const nice=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+ const make=(x,head)=>row(x.topic,head+' · day '+x.day+' · '+x.practice+' · video '+x.hours+' h · IEC '+x.iec,!!done[x.date],x.date<t&&!done[x.date]?'late':x.date===t?'current':'',v=>{const s=load('studydone');v?s[x.date]=today():delete s[x.date];localStorage.setItem('studydone',JSON.stringify(s));if(v)cheer();renderStudy();renderReport()});
+ const late=list.filter(x=>x.date<t&&!done[x.date]),now=list.find(x=>x.date===t),count=list.filter(x=>done[x.date]).length;
+ if(now)$('todaystudy').append(make(now,'Today'));
+ if(late.length)$('todaystudy').append(make(late[0],'Catch up ('+late.length+' left), '+nice(late[0].date)));
+ if(!now&&!late.length)$('todaystudy').append(empty('No lesson today.'));
+ $('studysum').textContent=count+' of '+list.length+' study days done'+(late.length?' · '+late.length+' behind':'');
+ $('meter').style.width=count*100/list.length+'%';
+ list.forEach(x=>$('lessons').append(make(x,nice(x.date))));
+}
+function savePlan(p){
+ if(Array.isArray(p.study)){localStorage.setItem('plan_study',JSON.stringify({list:p.study}));delete p.study}
+ localStorage.setItem('schedule',JSON.stringify(p));
 }
 function show(name){$('status').textContent='';document.querySelectorAll('section').forEach(x=>x.hidden=x.id!==name);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(x=>x.onclick=()=>show(x.dataset.tab));
 $('plan').onchange=async e=>{
  try{const p=JSON.parse(await e.target.files[0].text());
   if(![0,1,2,3,4,5,6].some(d=>Array.isArray(p[d])))throw 0;
-  localStorage.setItem('schedule',JSON.stringify(p));renderDay();$('status').textContent='Schedule loaded';
+  savePlan(p);renderDay();renderStudy();renderReport();$('status').textContent='Plan loaded';
  }catch(x){$('status').textContent='Could not read this schedule file'}
 };
-renderDay();setInterval(renderDay,60000);
+renderDay();renderStudy();setInterval(()=>{renderDay();renderStudy()},60000);
 function dayKey(n){const d=new Date();d.setDate(d.getDate()-n);return d}
 async function renderReport(){
  if(!db)return;
@@ -161,9 +182,10 @@ async function renderReport(){
   if(slots.some(x=>/jog/i.test(x[1])&&done.includes(x[0])))jog++;
   bars.unshift([d.toLocaleDateString('en-GB',{weekday:'short'}),slots.length?Math.round(c*100/slots.length):0]);
  }
- for(let n=0;n<365;n++){const k=dayKey(n).toLocaleDateString('en-CA');if((ticks[k]||[]).length||t.some(x=>x.done&&x.doneOn===k))streak++;else if(n)break}
+ for(let n=0;n<365;n++){const k=dayKey(n).toLocaleDateString('en-CA');if((ticks[k]||[]).length||t.some(x=>x.done&&x.doneOn===k)||Object.values(load('studydone')).includes(k))streak++;else if(n)break}
  $('stats').innerHTML='';
- [['🔥',streak,'day streak'],['✅',tasks,'tasks done, 7 days'],['🏃',jog,'jog days, 7 days'],['📝',open_.length,'tasks left'+(late?' ('+late+' late)':'')]].forEach(([i,n,l])=>{
+ const lessons=load('plan_study').list||[],sd=load('studydone');
+ [['📚',lessons.filter(x=>sd[x.date]).length+'/'+lessons.length,'study days done'],['🔥',streak,'day streak'],['✅',tasks,'tasks done, 7 days'],['🏃',jog,'jog days, 7 days'],['📝',open_.length,'tasks left'+(late?' ('+late+' late)':'')]].forEach(([i,n,l])=>{
   const d=document.createElement('div'),a=document.createElement('b'),c=document.createElement('small');a.textContent=i+' '+n;c.textContent=l;d.append(a,c);$('stats').append(d)});
  $('bars').innerHTML='';
  bars.forEach(([day,p])=>{const d=document.createElement('div'),i=document.createElement('i'),a=document.createElement('small');i.style.height=Math.max(p,3)+'px';i.title=p+'%';a.textContent=day;d.append(i,a);$('bars').append(d)});
@@ -191,7 +213,9 @@ $('restore').onchange=async e=>{
   for(const x of list)await put('tasks',x);
   if(b.schedule)localStorage.setItem('schedule',JSON.stringify(b.schedule));
   if(b.ticks)localStorage.setItem('ticks',JSON.stringify({...load('ticks'),...b.ticks}));
-  render();renderDay();$('status').textContent='Backup restored';
+  if(b.study)localStorage.setItem('plan_study',JSON.stringify({list:b.study}));
+  if(b.studydone)localStorage.setItem('studydone',JSON.stringify({...load('studydone'),...b.studydone}));
+  render();renderDay();renderStudy();$('status').textContent='Backup restored';
  }catch(x){$('status').textContent='Could not read this backup file'}
 };
 addEventListener('online',processQueue);
