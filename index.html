@@ -151,7 +151,7 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 <section id="settings" hidden><button class="back">‹ More</button><h1>Settings</h1>
 <h2>Look</h2><select id="theme" aria-label="Theme"><option value="auto">Same as phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
 <h2>My schedule</h2><label>Load plan file <input id="plan" type="file" accept=".json"></label><button id="ics" class="full">Add reminders to phone calendar</button>
-<h2>Voice keys</h2><input id="key" type="password" placeholder="Gemini API key"><p><input id="groq" type="password" placeholder="Groq API key (backup, optional)"></p><p><input id="model" aria-label="Gemini model"></p><button id="save" class="full">Save</button>
+<h2>Voice keys</h2><input id="key" type="password" placeholder="Gemini API key"><p><input id="groq" type="password" placeholder="Groq API key (backup, optional)"></p><p><input id="model" aria-label="Gemini model"></p><button id="save" class="full">Save</button><p><small id="keystate" role="status"></small></p>
 <h2>Sync between devices</h2><small>Your data goes to a private GitHub repo of yours. Do steps 1 and 2 once, then step 3 on each device.</small>
 <p><a href="https://github.com/new" target="_blank" rel="noopener">1. Create a private repo named husnain-data</a></p>
 <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">2. Make a fine-grained token: only that repo, Contents: Read and write</a></p>
@@ -243,7 +243,16 @@ $('add').onsubmit=async e=>{e.preventDefault();const cat=$('cat').value==='Other
 $('all').onclick=()=>{showAll=!showAll;render()};
 $('key').value=localStorage.getItem('key')||'';$('model').value=localStorage.getItem('model')||'gemini-3.5-flash-lite';
 $('groq').value=localStorage.getItem('groq')||'';
-$('save').onclick=()=>{localStorage.setItem('groq',$('groq').value.trim());localStorage.setItem('key',$('key').value.trim());localStorage.setItem('model',$('model').value.trim());processQueue()};
+$('save').onclick=async()=>{
+ const gem=$('key').value.trim(),groq=$('groq').value.trim(),model=$('model').value.trim()||'gemini-3.5-flash-lite';
+ $('model').value=model;localStorage.setItem('groq',groq);localStorage.setItem('key',gem);localStorage.setItem('model',model);
+ if(!gem&&!groq){$('keystate').textContent='Saved. No key added yet.';return}
+ $('keystate').textContent='Saved ✓ Checking your key…';
+ const check=async(name,url,headers)=>{try{const r=await fetch(url,{headers});return r.ok?name+' key works ✓':name+' key did not work (error '+r.status+'). Copy it again and Save.'}catch(e){return name+' key saved, but it could not be checked (no connection).'}};
+ const out=[];
+ if(gem)out.push(await check('Gemini','https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model),{'x-goog-api-key':gem}));
+ if(groq)out.push(await check('Groq','https://api.groq.com/openai/v1/models',{Authorization:'Bearer '+groq}));
+ $('keystate').textContent='Saved ✓ '+out.join(' ');processQueue()};
 $('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
 $('backupnow').onclick=()=>$('backup').click();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
