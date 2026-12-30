@@ -729,6 +729,9 @@ let queued=0;const later=()=>{if(!queued)queued=requestAnimationFrame(()=>{queue
 const watch=new ResizeObserver(later);panels.forEach(p=>watch.observe(p));wide.addEventListener('change',later);
 const dueHint=()=>$('due').parentElement.classList.toggle('has',!!$('due').value);
 $('due').addEventListener('input',dueHint);$('due').addEventListener('change',dueHint);$('add').addEventListener('reset',()=>setTimeout(dueHint));
+// keep the NOW card on the current time slot
+const freshNow=()=>{if(db&&!document.hidden){newDay();renderDay()}};
+setInterval(freshNow,60000);document.addEventListener('visibilitychange',freshNow);
 addEventListener('hashchange',handleSay);
 open().then(async d=>{db=d;await render();await handleSay();processQueue()});
 </script><script src="sync.js"></script></body></html>
