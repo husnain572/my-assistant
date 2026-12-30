@@ -102,6 +102,9 @@ form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form>*{min-width:0}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:50px}
 input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.4em}
 #daytitle,#idea{grid-column:1/-1}
+.datebox{position:relative;display:grid}.datebox>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+.datebox:not(.has):not(:focus-within) input{color:transparent}.datebox:not(.has):not(:focus-within) input::-webkit-datetime-edit,.datebox:not(.has):not(:focus-within) input::-webkit-date-and-time-value{color:transparent}
+.datebox.has>span,.datebox:focus-within>span{display:none}
 @media(max-width:899px){#mic{bottom:calc(100px + env(safe-area-inset-bottom))}#status{bottom:calc(100px + env(safe-area-inset-bottom))}
 body{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 body::before{content:'';position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top),6px);background:var(--bg);z-index:4}}
@@ -129,7 +132,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:max(env(safe-
 <div class="panel"><h2>Pipeline</h2><div id="flow"></div></div>
 </div>
 <div class="panel" id="areapanel"><h2>Your areas</h2><div id="areas"></div></div></section>
-<section id="tasks" hidden><h1>Tasks</h1><h2>Add a task</h2><form id="add"><input id="title" placeholder="What do you need to do?" required><select id="cat" aria-label="Type"></select><input id="newcat" placeholder="Write the new type, for example Family" maxlength="30" hidden><input type="date" id="due" aria-label="Date"><select id="pri" aria-label="Priority"><option>Medium</option><option>High</option><option>Low</option></select><button>Add task</button></form>
+<section id="tasks" hidden><h1>Tasks</h1><h2>Add a task</h2><form id="add"><input id="title" placeholder="What do you need to do?" required><select id="cat" aria-label="Type"></select><input id="newcat" placeholder="Write the new type, for example Family" maxlength="30" hidden><span class="datebox"><input type="date" id="due" aria-label="Date"><span aria-hidden="true">Due date</span></span><select id="pri" aria-label="Priority"><option>Medium</option><option>High</option><option>Low</option></select><button>Add task</button></form>
 <h2>Your tasks</h2><ul id="list"></ul><button id="all" class="full">Show all / only today</button></section>
 <section id="study" hidden><h1>AI/ML course</h1><small id="studysum"></small><div class="meter"><i id="meter"></i></div><ul id="lessons"></ul></section>
 <section id="calendar" hidden><h1>Calendar</h1><div class="bar"><button id="prev" aria-label="Previous month">‹</button><b id="month"></b><button id="next" aria-label="Next month">›</button></div><div id="grid"></div><h2 id="dayname"></h2><ul id="dayitems"></ul><form id="dayadd"><input id="daytitle" placeholder="Add a task for this day" required><button>Add</button></form></section>
@@ -724,6 +727,8 @@ function balance(){const board=$('board'),two=wide.matches;
   if(list_.length)list_[list_.length-1].classList.add('fill')})}
 let queued=0;const later=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;balance()})};
 const watch=new ResizeObserver(later);panels.forEach(p=>watch.observe(p));wide.addEventListener('change',later);
+const dueHint=()=>$('due').parentElement.classList.toggle('has',!!$('due').value);
+$('due').addEventListener('input',dueHint);$('due').addEventListener('change',dueHint);$('add').addEventListener('reset',()=>setTimeout(dueHint));
 addEventListener('hashchange',handleSay);
 open().then(async d=>{db=d;await render();await handleSay();processQueue()});
 </script><script src="sync.js"></script></body></html>
