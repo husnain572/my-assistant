@@ -97,6 +97,14 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 .ztotal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.ztotal div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}.ztotal b{display:block;font:600 1.15rem Fraunces,Georgia,serif;overflow-wrap:anywhere}
 @media(min-width:900px){nav{overflow-y:auto;gap:2px}nav button{padding:8px 14px;flex:none}}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.tiles .tile{margin:0;font-size:1rem;padding:18px 14px}
+/* iPhone: date and time boxes must stay inside their column */
+form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form>*{min-width:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:50px}
+input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.4em}
+#daytitle,#idea{grid-column:1/-1}
+@media(max-width:899px){#mic{bottom:calc(100px + env(safe-area-inset-bottom))}#status{bottom:calc(100px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top),6px);background:var(--bg);z-index:4}}
 #list li{display:flex;align-items:center}#list li label{flex:1;min-width:0}#list .x{background:none;border:0;color:var(--dim);flex:none}
 #areas{grid-template-columns:repeat(2,minmax(0,1fr))}#areas button{min-width:0;margin:0}#areapanel{margin-top:14px}
 @media(min-width:900px){#areas{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -221,10 +229,12 @@ async function processQueue(){
  let error='';
  for(const a of await all('audio')){
   try{
-   const prompt=`Recorded on ${a.date}. The speaker uses Urdu or English. Return only a JSON array of tasks: {"title":string,"cat":one of ${JSON.stringify(CATS)},"due":"YYYY-MM-DD" or "","done":boolean}. Write titles in easy English. done=true if they report something already done.`;
+   const prompt=`Recorded on ${a.date}. The speaker uses Urdu or English. Return only a JSON array of tasks: {"title":string,"cat":one of ${JSON.stringify(CATS)},"due":"YYYY-MM-DD" or "","done":boolean}. Write titles in easy English. done=true if they report something already done. If you hear no task, return [].`;
    const items=await askAI(a.blob,prompt);
-   if(!items.length)throw new Error('No task found in the recording');
-   for(const x of items)if(x&&x.title)await put('tasks',{title:String(x.title),cat:CATS.includes(x.cat)?x.cat:'Work',due:/^\d{4}-\d\d-\d\d$/.test(x.due)?x.due:'',done:!!x.done,doneOn:x.done?a.date:null});
+   
+   const real=items.filter(x=>x&&x.title&&!/^no (tasks?|speech|audio)\b/i.test(x.title));
+   if(!real.length)error='No task was heard in a recording';
+   for(const x of real)await put('tasks',{title:String(x.title),cat:CATS.includes(x.cat)?x.cat:'Work',due:/^\d{4}-\d\d-\d\d$/.test(x.due)?x.due:'',done:!!x.done,doneOn:x.done?a.date:null});
    await del('audio',a.id);
   }catch(e){error=e.message}
  }
