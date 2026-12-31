@@ -113,6 +113,10 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:max(env(safe-
 @media(min-width:900px){#areas{grid-template-columns:repeat(3,minmax(0,1fr))}
 #board.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}#board .col{display:flex;flex-direction:column;gap:14px;min-width:0}#board.two .panel{margin:0}#board .col>.fill{flex:1}}
 @media(max-width:520px){#areas .chip{display:none}}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px}#planbtn{padding:8px 14px;font-size:.85rem}
+#planedit{display:block}#planedit[hidden]{display:none}#planedit button{grid-column:auto;background:var(--card);color:var(--text);border:1px solid var(--line)}#planedit #plansave{background:var(--a);color:#fff}
+.planrow{display:grid;grid-template-columns:8.6rem minmax(0,1fr) auto;gap:6px;margin:8px 0}.planrow input,.planrow button{padding:10px 8px;min-width:0}#planadd{width:100%}
+.planall{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:.9rem}.planall input{width:auto}#planmsg{color:var(--late);margin:0}.planacts{display:flex;gap:8px;margin-top:8px}.planacts button{flex:1}#plansave{background:var(--a);border-color:var(--a);color:#fff;font-weight:700}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -123,7 +127,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:max(env(safe-
 <div class="panel" id="focuspanel"><h2>This week's focus</h2><ul id="focus"></ul></div>
 <div class="panel"><h2>Today's priorities</h2><small id="prisum"></small><div class="meter" id="prismeter"><i></i></div><ul id="priorities"></ul></div>
 <div class="panel"><h2>Today's study</h2><ul id="todaystudy"></ul></div>
-<div class="panel"><h2>Today's plan</h2><ul id="slots"></ul></div>
+<div class="panel"><div class="phead"><h2>Today's plan</h2><button type="button" id="planbtn">Edit times</button></div><ul id="slots"></ul><form id="planedit" hidden><div id="planrows"></div><button type="button" id="planadd">+ Add a slot</button><label class="planall"><input type="checkbox" id="planall" checked> Also change other days that have this same plan</label><p id="planmsg" role="alert"></p><div class="planacts"><button type="submit" id="plansave">Save</button><button type="button" id="plancancel">Cancel</button></div></form></div>
 <div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul></div>
 <div class="panel"><h2>Zikr and charity</h2><div class="zikrnow"></div><small>Total till now</small><div class="ztotal"></div><button class="full" type="button" id="zikropen">Add today's count</button></div>
 </div></section>
@@ -299,6 +303,25 @@ function renderStudy(){
  $('meter').style.width=count*100/list.length+'%';
  list.forEach(x=>$('lessons').append(make(x,nice(x.date))));
 }
+// edit today's times and activities
+function planRow(time,name,old){const r=document.createElement('div'),t=document.createElement('input'),n=document.createElement('input'),x=document.createElement('button');
+ r.className='planrow';r.dataset.old=old||'';t.type='time';t.value=time;t.setAttribute('aria-label','Time');n.value=name;n.placeholder='Activity';n.setAttribute('aria-label','Activity');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Remove');x.onclick=()=>r.remove();r.append(t,n,x);$('planrows').append(r)}
+function planMode(on){$('mic').hidden=on;$('planedit').hidden=!on;$('slots').hidden=on;$('planbtn').hidden=on;$('planmsg').textContent=''}
+$('planbtn').onclick=()=>{$('planrows').innerHTML='';(load('schedule')[new Date().getDay()]||[]).forEach(x=>planRow(x[0],x[1],x[0]));$('planall').checked=true;planMode(true)};
+$('planadd').onclick=()=>planRow('','');
+$('plancancel').onclick=()=>planMode(false);
+$('planedit').onsubmit=e=>{e.preventDefault();
+ const rows=[...$('planrows').children].map(r=>{const[t,n]=r.querySelectorAll('input');return{time:t.value,name:n.value.trim(),old:r.dataset.old}}).filter(x=>x.time||x.name);
+ if(rows.some(x=>!x.time||!x.name))return $('planmsg').textContent='Each slot needs a time and a name.';
+ if(new Set(rows.map(x=>x.time)).size!==rows.length)return $('planmsg').textContent='Two slots have the same time. Change one of them.';
+ rows.sort((a,b)=>a.time<b.time?-1:1);
+ const plan=load('schedule'),day=new Date().getDay(),before=plan[day]||[],was=JSON.stringify(before);
+ const days=[0,1,2,3,4,5,6].filter(d=>d===day||($('planall').checked&&JSON.stringify(plan[d]||[])===was));
+ days.forEach(d=>plan[d]=rows.map(x=>[x.time,x.name]));
+ // ticks are saved by time, so move them along with their slot
+ const moved=new Map(rows.filter(x=>x.old).map(x=>[x.old,x.time])),had=new Set(before.map(x=>x[0])),ticks=load('ticks');
+ for(const k in ticks)if(days.includes(new Date(k+'T00:00').getDay()))ticks[k]=ticks[k].flatMap(v=>moved.has(v)?[moved.get(v)]:had.has(v)?[]:[v]);
+ localStorage.setItem('ticks',JSON.stringify(ticks));savePlan(plan);planMode(false);renderDay();renderReport()};
 function savePlan(p){
  if(Array.isArray(p.study)){localStorage.setItem('plan_study',JSON.stringify({list:p.study}));delete p.study}
  localStorage.setItem('schedule',JSON.stringify(p));
