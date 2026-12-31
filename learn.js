@@ -342,11 +342,29 @@ const MORE=[
 // ids: the first 25 keep 1..25, the new ones follow from 26
 L.forEach((x,i)=>x.id=i+1);
 MORE.forEach(([after,x],i)=>{x.id=26+i;L.splice(L.findIndex(y=>y.id===after)+1,0,x)});
-const get=()=>{const v=load('finlit');return {done:v.done||{},last:v.last}};
+const get=()=>{const v=load('finlit');return {done:v.done||{},last:v.last,psx:v.psx||{}}};
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
 const next=d=>L.findIndex(x=>!d[x.id]);
 let open=null;
-function view(n){open=n;if(n!==null){const s=get();keep('finlit',{done:s.done,last:L[n].id});later()}renderLearn();scrollTo(0,0)}
+// PSX's own free courses: read them on their site, mark your progress here (1 = going on, 2 = finished)
+const COURSES=[['investor-education-and-financial-literacy','Investor Education and Financial Literacy',1],['personal-finance','Personal Finance',10],['financial-planning','Financial Planning',5],
+['introduction-to-stock-markets','Introduction to Stock Markets',4],['fundamentals-of-equity-investments','Fundamentals of Equity Investments',6],['financial-market-intermediaries','Financial Market Intermediaries',3],
+['navigating-stock-markets-exchanges-and-regulations','Navigating Stock Markets: Exchanges and Regulations',4],['introduction-to-fundamental-analysis','Introduction to Fundamental Analysis',5],['technical-analysis','Technical Analysis',3],
+['portfolio-management-and-asset-allocation','Portfolio Management and Asset Allocation',2],['fundamentals-of-investment-banking-and-corporate-finance','Fundamentals of Investment Banking and Corporate Finance',3]];
+let psxOpen=false;
+function tracker(){
+ const {psx}=get(),d=el('details',undefined,'panel psx');d.id='psxbox';d.open=psxOpen;d.ontoggle=()=>psxOpen=d.open;
+ const n=v=>COURSES.filter(([id])=>(psx[id]||0)===v).length;
+ d.append(el('summary','PSX ke asli courses: '+n(2)+' / '+COURSES.length+' mukammal'+(n(1)?', '+n(1)+' jari':'')));
+ d.append(el('small','PSX ki website par parhein (English), phir yahan apni haalat chunein. Website yeh khud nahi batati.'));
+ const ul=el('ul',undefined,'lessonlist');
+ COURSES.forEach(([id,name,ch])=>{const li=el('li'),a=el('a',name+' ↗'),sel=el('select');a.href=K+'courses/'+id;a.target='_blank';a.rel='noopener';
+  ['Shuru nahi','Jari','Mukammal ✓'].forEach((t,v)=>{const o=el('option',t);o.value=v;sel.append(o)});sel.value=psx[id]||0;sel.setAttribute('aria-label',name+': haalat');
+  sel.onchange=()=>{const s=get();s.psx[id]=+sel.value;keep('finlit',s);later();if(sel.value==='2'){log('Finished PSX course: '+name);cheer()}renderLearn()};
+  li.append(a,el('small',ch+(ch===1?' chapter':' chapters')),sel);ul.append(li)});
+ const w=el('a','PSX webinars ↗');w.href=K+'webinars';w.target='_blank';w.rel='noopener';
+ d.append(ul,w);return d}
+function view(n){open=n;if(n!==null){const s=get();keep('finlit',{...s,last:L[n].id});later()}renderLearn();scrollTo(0,0)}
 function renderLearn(){
  const box=$('learnbox');if(!box)return;
  const {done,last}=get(),total=L.filter(x=>done[x.id]).length,list_=open===null;
@@ -355,7 +373,7 @@ function renderLearn(){
  if(list_){
   // continue with the lesson left half-way, otherwise the first one not finished
   const at=L.findIndex(x=>x.id===last),n=at>=0&&!done[last]?at:next(done);
-  const go=el('button',n<0?'Course mukammal ✓ (pehla sabaq dobara)':(total||last?'Jari rakhein: ':'Shuru karein: ')+'Sabaq '+(n+1)+', '+L[n][1],'full');go.type='button';go.id='learngo';go.onclick=()=>view(n<0?0:n);box.append(go);
+  const go=el('button',n<0?'Course mukammal ✓ (pehla sabaq dobara)':(total||last?'Jari rakhein: ':'Shuru karein: ')+'Sabaq '+(n+1)+', '+L[n][1],'full');go.type='button';go.id='learngo';go.onclick=()=>view(n<0?0:n);box.append(go,tracker());
   PARTS.forEach((part,p)=>{const mine=L.map((x,i)=>[x,i]).filter(([x])=>x[0]===p);
    box.append(el('h2','Hissa '+(p+1)+': '+part+' ('+mine.filter(([x])=>done[x.id]).length+'/'+mine.length+')'));
    const ul=el('ul',undefined,'lessonlist');mine.forEach(([x,i])=>{const li=el('li'),b=el('button',(done[x.id]?'✓ ':'')+(i+1)+'. '+x[1],done[x.id]?'done':'');b.type='button';b.onclick=()=>view(i);li.append(b);ul.append(li)});box.append(ul)});

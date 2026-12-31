@@ -192,6 +192,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 #zadd button.minus{background:var(--card);color:var(--late);border:1px solid var(--late)}
 :root[data-theme=dark] #nowbtn.ok,:root[data-theme=dark] #tmonth .good{color:#10160f}
 #syncwarn{border:2px solid var(--late);margin-bottom:12px}#syncwarn b,#syncwarn small{display:block}
+.psx summary{cursor:pointer;font-weight:700}.psx li a{display:block;padding:10px 0 2px;color:inherit;font-weight:600}.psx select{width:100%;margin-top:4px}.psx>a{color:inherit}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -1038,7 +1039,7 @@ $('restore').onchange=async e=>{
   if(Array.isArray(b.navorder)){keep('navorder',b.navorder);applyOrder()}
   if(b.studydone)localStorage.setItem('studydone',JSON.stringify({...load('studydone'),...b.studydone}));
   if(Array.isArray(b.habits))keep('habits',b.habits);
-  if(b.finlit&&b.finlit.done)localStorage.setItem('finlit',JSON.stringify({done:{...load('finlit').done,...b.finlit.done},last:b.finlit.last}));
+  if(b.finlit&&b.finlit.done)localStorage.setItem('finlit',JSON.stringify({done:{...load('finlit').done,...b.finlit.done},last:b.finlit.last,psx:{...load('finlit').psx,...b.finlit.psx}}));
   if(b.prayers)localStorage.setItem('prayers',JSON.stringify({...load('prayers'),...b.prayers}));
   if(b.habitdone)localStorage.setItem('habitdone',JSON.stringify({...load('habitdone'),...b.habitdone}));
   if(Array.isArray(b.sleep))keep('sleep',[...new Map([...list('sleep'),...b.sleep].map(x=>[x.date,x])).values()]);
