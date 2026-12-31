@@ -189,6 +189,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 .lesson p{margin:0 0 12px;line-height:1.65}.lesson ul{margin:6px 0 0;padding-left:20px;line-height:1.6}#learnbox .quiz{margin-bottom:12px}.quiz .opt{display:block;width:100%;text-align:left;margin:8px 0 0}.quiz .opt.yes{outline:2px solid #3fae7a;background:#3fae7a22}.quiz .opt.no{outline:2px solid #d9534f;background:#d9534f22}.quiz small{display:block;margin-top:8px}
 .linkbtn{margin:0 0 10px}.learnnav{display:flex;justify-content:space-between;gap:10px;margin:18px 0 8px}#learnbox button:disabled{opacity:.45;cursor:default}
 #learnbox .lessonlist a{display:block;padding:11px 14px;color:inherit;text-decoration:none;font-weight:600}
+#zadd button.minus{background:var(--card);color:var(--late);border:1px solid var(--late)}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -231,7 +232,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <h2>Add a habit</h2><form id="habitadd"><input class="wide-field" id="habitname" maxlength="60" placeholder="For example, walk after dinner" required><button>Add habit</button></form>
 <details id="habitmore"><summary>Show or remove my habits</summary><ul id="habitedit"></ul></details></section>
 <section id="zikr" hidden><button class="back">‹ More</button><h1>Zikr and charity</h1><small>Istighfar and Durood stay on the day you read them. Extra charity fills missed days first, then coming days.</small><h2 id="zdayline">Today</h2><div class="zikrnow"></div>
-<h2>Add a count</h2><form id="zadd"><select id="ztype" class="wide-field" aria-label="Type"></select><input type="number" id="zcount" min="1" step="1" inputmode="numeric" placeholder="How many?" aria-label="How many" required><input type="date" id="zdate" aria-label="Date" required><button>Add</button></form><p id="zsum" role="status" hidden></p>
+<h2>Add a count</h2><form id="zadd"><select id="ztype" class="wide-field" aria-label="Type"></select><input type="number" id="zcount" min="1" step="1" inputmode="numeric" placeholder="How many?" aria-label="How many" required><input type="date" id="zdate" aria-label="Date" required><button value="add">+ Add</button><button value="minus" class="minus">− Minus</button></form><small>Added by mistake? Choose the same type and date, type the number, and press Minus.</small><p id="zsum" role="status" hidden></p>
 <h2 id="ztitle">Last 7 days</h2><div id="ztable"></div><button type="button" id="zfull">Show full record</button>
 <details class="zfold"><summary>My entries (to fix a mistake)</summary><ul id="zlog"></ul><button type="button" id="zmore">Show older and coming days</button></details>
 <details class="zfold" id="ztargetbox"><summary>Change daily targets</summary><form id="ztargets"><label>Istighfar<input type="number" min="0" id="t0"></label><label>Durood Sharif<input type="number" min="0" id="t1"></label><label>Charity (Rs)<input type="number" min="0" id="t2"></label><label>Start date<input type="date" id="zstart"></label><button>Save targets</button></form></details></section>
@@ -918,12 +919,19 @@ function renderZikr(){
 }
 function addZikr(type,n,date){const before=list('zikr').filter(x=>x.type===type&&x.date===date).reduce((a,x)=>a+x.n,0),name=ZIKR.find(z=>z[0]===type)[1];
  $('zsum').hidden=false;$('zsum').textContent=name+' on '+niceDay(date)+': '+(before?num(before)+' + '+num(n)+' = '+num(before+n):num(n));keep('zikr',[...list('zikr'),{id:Date.now(),type,n,date}]);log(ZIKR.find(z=>z[0]===type)[1]+': '+num(n));cheer();renderZikr();renderReport()}
+// taking back a count added by mistake: newest entries of that type and day are reduced first, never below zero
+function minusZikr(type,n,date){const all_=list('zikr'),mine=all_.filter(x=>x.type===type&&x.date===date).sort((a,b)=>b.id-a.id),before=mine.reduce((a,x)=>a+x.n,0),name=ZIKR.find(z=>z[0]===type)[1],take=Math.min(n,before);
+ $('zsum').hidden=false;
+ if(!take){$('zsum').textContent='Nothing to remove: '+name+' on '+niceDay(date)+' is 0.';return}
+ let left=take;const cut=new Map();for(const x of mine){if(!left)break;const c=Math.min(left,x.n);cut.set(x.id,x.n-c);left-=c}
+ keep('zikr',all_.map(x=>cut.has(x.id)?{...x,n:cut.get(x.id)}:x).filter(x=>x.n>0));
+ $('zsum').textContent=name+' on '+niceDay(date)+': '+num(before)+' − '+num(take)+' = '+num(before-take);log(name+' removed: '+num(take));renderZikr();renderReport()}
 function setTargets(t,start){localStorage.setItem('ztarget',JSON.stringify({t,start:start||load('ztarget').start||today()}));renderZikr()}
 // charity is money, the other two are counts
 const zAsk=()=>{const t=$('ztype').value==='charity'?'Amount in Rs':'How many?';$('zcount').placeholder=t;$('zcount').setAttribute('aria-label',t.replace('?',''))};
 $('ztype').onchange=zAsk;zAsk();
 $('zdate').value=today();
-$('zadd').onsubmit=e=>{e.preventDefault();addZikr($('ztype').value,Math.round(+$('zcount').value),$('zdate').value);$('zcount').value=''};
+$('zadd').onsubmit=e=>{e.preventDefault();(e.submitter&&e.submitter.value==='minus'?minusZikr:addZikr)($('ztype').value,Math.round(+$('zcount').value),$('zdate').value);$('zcount').value=''};
 $('ztargets').onsubmit=e=>{e.preventDefault();setTargets([0,1,2].map(i=>Math.max(0,Math.round(+$('t'+i).value))),$('zstart').value);$('ztargetbox').open=false;$('status').textContent='Targets saved'};
 $('zikropen').onclick=()=>show('zikr');
 $('zfull').onclick=()=>{zAll=!zAll;renderZikr()};$('zmore').onclick=()=>{zOld=!zOld;$('zmore').textContent=zOld?'Show last 7 days only':'Show older and coming days';renderZikr()};
