@@ -1,7 +1,7 @@
-// Financial Literacy: a fixed course of 25 lessons (Roman Urdu) with quizzes. Progress is saved in 'finlit'.
+// Financial Literacy: a step by step course of lessons (Roman Urdu) with quizzes. Progress is saved in 'finlit'.
 (()=>{
 const K='https://knowledgecenter.psx.com.pk/';
-const C=n=>['PSX free course',K+'courses/'+n];
+const C=n=>['PSX free course: '+n.replace(/-/g,' '),K+'courses/'+n];
 const W=(label,id)=>[label,K+'webinars/'+id];
 const PARTS=['Paise ki bunyad','Sarmaya kari (investing)','Stock market','Account aur khareed o farokht','Company aur chart ka tajzia','Apna portfolio'];
 // each lesson: part, title, explanation, points to remember, quiz [question, options, correct index, why], links
@@ -207,38 +207,173 @@ const L=[
 ['Asli paisa lagane se pehle?',['Practice portfolio','Udhaar','Tip'],0,'Ghalti muft mein seekhein.']],
 [W('My Portfolio practice webinar','397e75b1-17d3-484d-9064-59e9202fc550'),['Investor ke huqooq',K+'blogs/know-your-rights-as-an-investor'],['Jama Punji (SECP)','https://www.jamapunji.pk/']]]
 ];
+// More lessons covering the topics in PSX's free courses, in our own words. Each is [show after lesson no, lesson].
+// New lessons go at the END of this list so saved progress keeps pointing at the same lesson.
+const MORE=[
+[1,[0,'Net worth aur cash flow',
+['Net worth ka matlab: aap ke paas jo kuch hai (cash, bank, sona, saman jo bik sake) minus aap par jo qarz hai.',
+'Misaal: assets Rs 1,50,000 aur qarz Rs 40,000 ho to net worth Rs 1,10,000.',
+'Cash flow paise ki aamad aur kharch hai. Mahine mein aaya zyada aur gaya kam ho to cash flow positive hai, yahi bachat net worth barhati hai.'],
+['Har 6 mahine baad net worth likhein','Negative cash flow ho to pehle kharche ya income theek karein, investing baad mein'],
+[['Assets Rs 80,000 aur qarz Rs 30,000 ho to net worth?',['Rs 1,10,000','Rs 50,000','Rs 30,000'],1,'80,000 minus 30,000.'],
+['Positive cash flow kya hai?',['Aamad kharch se zyada','Kharch aamad se zyada','Qarz barhna'],0,'Jo bach jaye wohi aage kaam aata hai.']],
+[C('personal-finance')]]],
+[2,[0,'Financial plan aur zindagi ke marhale',
+['Financial plan teen sawalon ka likha hua jawab hai: main abhi kahan hoon, mujhe kahan pohanchna hai, aur kitne waqt mein.',
+'Maqsad saaf likhein: raqam aur tareekh ke saath. Misaal: "2 saal mein course ke liye Rs 60,000", yaani mahana Rs 2,500.',
+'Kitabon mein zindagi ke marhale bataye jate hain: jama karna (naukri ke shuru ke saal), mazboot karna (beech ke saal), kharch karna (retirement) aur dene ka marhala. Har marhale mein risk lene ki gunjaish alag hoti hai.'],
+['Maqsad bina raqam aur tareekh ke sirf khwahish hai','Plan saal mein kam az kam aik dafa dobara dekhein'],
+[['2 saal mein Rs 60,000 chahiye to mahana bachat?',['Rs 2,500','Rs 5,000','Rs 1,000'],0,'60,000 taqseem 24 mahine.'],
+['Behtar likha hua maqsad kaun sa hai?',['Ameer hona','Dec 2028 tak Rs 60,000 jama karna','Zyada bachana'],1,'Is mein raqam aur tareekh dono hain.']],
+[C('financial-planning')]]],
+[9,[2,'Ordinary aur preferred shares',
+['Ordinary share aam share hai. Is ke maalik ko aam taur par vote ka haq milta hai. Dividend mil sakta hai magar lazmi nahi.',
+'Preferred share mein aksar dividend ki sharah pehle se tay hoti hai aur dividend ordinary walon se pehle diya jata hai, magar vote aam taur par nahi hota. PSX par yeh bohat kam hain.',
+'Company band ho kar bik jaye to pehle qarz wale, phir preferred, aur sab se aakhir mein ordinary shareholders ka number aata hai.'],
+['Ordinary share: vote aur barhne ka mauqa, sab se zyada risk','Preferred dividend bhi 100% guarantee nahi'],
+[['Company band ho to sab se aakhir mein kis ko milta hai?',['Ordinary shareholders','Qarz dene walon','Preferred shareholders'],0,'Is liye ordinary share mein risk zyada hai.'],
+['Vote ka haq aam taur par kis share mein hota hai?',['Preferred','Ordinary','Kisi mein nahi'],1,'Ordinary shareholder company ke faislon par vote deta hai.']],
+[C('fundamentals-of-equity-investments')]]],
+[28,[2,'Company ka capital aur paisa uthana',
+['Authorized capital woh had hai jitne tak company shares jari kar sakti hai. Issued capital woh shares hain jo jari ho chuke. Paid-up capital woh raqam hai jo shareholders ada kar chuke.',
+'Company paisa qarz se (loan, sukuk) ya shares bech kar uthati hai. Right shares mein maujooda shareholders ko tay price par naye shares khareedne ka haq milta hai; hissa na lein to aap ki ownership ka feesad kam ho jata hai.',
+'Bonus shares muft milte hain magar share ki ginti barhne se price aam taur par adjust ho jati hai. Investment bank IPO, underwriting (na bikne wale shares khareedne ki zimmedari) aur companies ke milne ya khareedne mein madad deta hai.'],
+['Bonus share milne se foran ameer nahi hote','Right issue aaye to tareekh aur price dekh kar faisla karein'],
+[['Paid-up capital kya hai?',['Jari karne ki zyada se zyada had','Jo raqam shareholders ada kar chuke','Company ka qarz'],1,'Had ko authorized capital kehte hain.'],
+['Right shares kis ko offer hote hain?',['Maujooda shareholders ko','Sirf broker ko','Sirf hukumat ko'],0,'Unhein pehla haq diya jata hai.']],
+[C('fundamentals-of-investment-banking-and-corporate-finance'),C('fundamentals-of-equity-investments')]]],
+[10,[2,'Primary aur secondary market (IPO)',
+['Primary market mein company pehli dafa naye shares bechti hai aur paisa company ko jata hai. Pehli public sale ko IPO kehte hain.',
+'Secondary market mein investors aapas mein shares khareedte bechte hain. PSX par rozana trading yahi hai; paisa company ko nahi, bechne wale ko jata hai.',
+'IPO mein apply karne se pehle prospectus parhein: company kya karti hai, paisa kahan lagayegi, aur khatre kya likhe hain. Har IPO faida nahi deta.'],
+['IPO ki price se neeche bhi share ja sakta hai','Prospectus parhe baghair apply nahi'],
+[['IPO mein paisa aam taur par kis ko jata hai?',['Company ya shares bechne wale sponsors ko','PSX ko','Aap ke dost ko'],0,'IPO primary market ka sauda hai.'],
+['Rozana PSX par khareed o farokht kaun si market hai?',['Primary','Secondary','Koi nahi'],1,'Investors aapas mein lein dein karte hain.']],
+[C('fundamentals-of-equity-investments')]]],
+[11,[2,'Index kaise banta hai aur kaun kaun se hain',
+['Index chune hue shares ka aik number hai jo market ka rukh batata hai. PSX ke bare index free-float market value par chalte hain: share price zarb woh shares jo aam trading ke liye maujood hain. Bari company ka asar zyada hota hai.',
+'KSE-100 mein har sector ki numainda aur sab se bari companies hoti hain. KSE-30 mein 30 companies. KMI-30 mein Shariah screening pass karne wali 30 companies. Sector index sirf aik sector dikhata hai.',
+'Index se aap apne portfolio ka muqabla kar sakte hain. Index barhne ka matlab yeh nahi ke har share barha.'],
+['Index 2,000 points gire to feesad dekhein, sirf points nahi','Apne results ka muqabla index se karein'],
+[['Index 1,00,000 se 98,000 ho to kitna gira?',['2%','20%','0.2%'],0,'2,000 taqseem 1,00,000.'],
+['Shariah ke mutabiq 30 companies ka index?',['KSE-100','KMI-30','KSE-30'],1,'KMI-30 screening ke baad banta hai.']],
+[C('fundamentals-of-equity-investments')]]],
+[12,[2,'Market ke darmiyani idaare',
+['Intermediaries woh idaare hain jo paisa dene walon aur lene walon ko jorte hain.',
+'Misaalein: bank (deposit leta aur qarz deta hai), broker (aap ka order market tak pohanchata hai), asset management company (mutual funds chalati hai), insurance aur takaful, aur pension funds (Pakistan mein Voluntary Pension System bhi hai).',
+'Yeh sahulat dete hain aur badle mein fees ya munafa lete hain. Paisa dene se pehle dekhein ke idaara SECP ya State Bank se licensed hai.'],
+['License check karein','Har idaare ki fees pehle poochein'],
+[['Mutual fund kaun chalata hai?',['Asset management company','Index','CNIC office'],0,'AMC fund ka paisa sambhalti hai.'],
+['Aap ka order market tak kaun pohanchata hai?',['Broker','Auditor','Insurance company'],0,'Broker ke zariye hi trade hoti hai.']],
+[C('financial-market-intermediaries')]]],
+[32,[2,'Qawaneen aur ikhlaqiyat',
+['Market tab chalti hai jab sab ko barabar aur sachi maloomat mile. SECP qanoon banata aur nigrani karta hai, PSX apne qawaid lagu karta hai.',
+'Insider trading (andar ki aisi khabar par sauda karna jo abhi public nahi) aur price ko jaan boojh kar upar neeche karna (manipulation, pump and dump) jurm hain.',
+'Masla ho to pehle broker ko likh kar shikayat karein, hal na ho to PSX aur SECP ke complaint system mein. Saari slips aur messages sambhal kar rakhein.'],
+['"Andar ki khabar" wali tip se door rahein','Har order aur payment ka record rakhein'],
+[['Andar ki khabar par share khareedna?',['Jurm hai','Aqalmandi hai','Lazmi hai'],0,'Isay insider trading kehte hain.'],
+['Broker masla hal na kare to?',['Chup rahein','PSX aur SECP ko shikayat','Password usay de dein'],1,'Complaint system isi liye hain.']],
+[C('navigating-stock-markets-exchanges-and-regulations')]]],
+[8,[1,'Investing ke andaz',
+['Growth: aisi companies jin se tez barhne ki umeed ho. Value: aise shares jo apni asal haisiyat se saste lagte hon. Income: dividend dene wale shares.',
+'Passive tareeqa: index fund ya ETF mein paisa lagana aur poori market ke saath chalna. Active tareeqa: khud companies chunna, jis mein waqt aur ilm zyada chahiye.',
+'Cost averaging: har mahine tay raqam lagana, price jo bhi ho. Is se ghalat waqt par saara paisa lagane ka risk kam hota hai, magar faide ki guarantee nahi.'],
+['Koi andaz har saal nahi jeet-ta','Naye investor ke liye saada tareeqa aksar behtar hota hai'],
+[['Dividend wali companies chunna kaun sa andaz hai?',['Income','Growth','Manipulation'],0,'Maqsad baqaida amdani hai.'],
+['Cost averaging mein kya karte hain?',['Har mahine tay raqam lagate hain','Sirf girne par sab bechte hain','Udhaar le kar lagate hain'],0,'Raqam tay, price badalti rehti hai.']],
+[C('introduction-to-stock-markets')]]],
+[15,[3,'Ready market aur futures market',
+['Ready (spot) market mein share abhi ke price par khareeda jata hai aur settlement T+1 yaani agle kaam ke din hoti hai.',
+'Futures mein aaj price tay hoti hai aur settlement aik tay tareekh par, PSX par aam taur par mahine ke hisaab se. Thori raqam (margin) de kar bara sauda ho jata hai, isay leverage kehte hain.',
+'Leverage faida aur nuqsan dono bara kar deta hai, aur aap apni lagai hui raqam se zyada bhi kho sakte hain. Naye investor ke liye ready market hi kaafi hai.'],
+['Futures seekhne ke liye hai, shuru karne ke liye nahi','Margin call aaye to aur paisa dena parta hai'],
+[['Naye investor ke liye kaun si market behtar?',['Ready market','Futures','Udhaar wali trading'],0,'Is mein leverage nahi.'],
+['Leverage kya karta hai?',['Sirf faida barhata hai','Faida aur nuqsan dono barhata hai','Risk khatam karta hai'],1,'Isi liye yeh khatarnak hai.']],
+[C('fundamentals-of-equity-investments')]]],
+[19,[4,'Accounting ke usool aur audit',
+['Accrual usool: income aur kharcha us waqt likha jata hai jab woh bane, chahe cash baad mein aaye. Is liye profit aur cash alag ho sakte hain.',
+'Going concern: hisaab is farz par banta hai ke company chalti rahegi. Consistency: har saal aik hi tareeqa, taake muqabla ho sake.',
+'Annual report mein auditor ki raaye zaroor parhein. "Qualified" raaye ya going concern par shak ka zikr khatre ki ghanti hai. Notes mein aksar ahem baatein hoti hain.'],
+['Profit ho magar cash lagataar na aaye to wajah dhoondein','Auditor report pehle parhein'],
+[['Udhaar par maal becha. Accrual mein sale kab likhi jayegi?',['Sale ke waqt','Jab cash aaye','Kabhi nahi'],0,'Accrual mein cash ka intezar nahi hota.'],
+['Auditor ki "qualified" raaye ka matlab?',['Sab behtareen','Kisi baat par aitraaz ya kami','Share sasta hai'],1,'Wajah parhna zaroori hai.']],
+[C('introduction-to-fundamental-analysis')]]],
+[20,[4,'Munafe aur qarz ke ratios',
+['Net profit margin = net profit taqseem sales. ROE = net profit taqseem equity, yaani shareholders ke paise par kitna kamaya.',
+'Debt to equity = qarz taqseem equity. Current ratio = current assets taqseem current liabilities; 1 se kam ho to chhoti muddat ke bill dene mein mushkil ho sakti hai.',
+'Interest cover = munafa (sood aur tax se pehle) taqseem sood ka kharcha. Kam ho to qarz bhaari hai. Bank jaise sectors ke ratios alag tareeqe se dekhe jate hain.'],
+['Aik ratio se faisla nahi','Muqabla usi sector ki company se karein'],
+[['Sales Rs 200 aur net profit Rs 20 ho to margin?',['10%','20%','1%'],0,'20 taqseem 200.'],
+['Current ratio 0.5 kya ishara deta hai?',['Chhoti muddat ke bill dene mein dabao','Bohat cash','Zyada dividend'],0,'Current assets liabilities se aadhe hain.']],
+[C('introduction-to-fundamental-analysis')]]],
+[37,[4,'Trend aur muqabla',
+['Aik saal ke number kuch nahi batate. Kam az kam 3 se 5 saal ki sales, profit, qarz aur cash flow saath rakh kar dekhein.',
+'Peer comparison: usi sector ki companies ka P/E, margin aur qarz aamne saamne rakhein.',
+'Market value ke ratios: market cap = price zarb total shares. P/B = price taqseem book value per share. Dividend payout = dividend taqseem earnings.'],
+['Aik dafa ki kamai (jaise zameen bechna) alag karke dekhein','Sasta P/E kabhi masle ki wajah se bhi hota hai'],
+[['Price Rs 50 aur shares 1 crore ho to market cap?',['Rs 50 crore','Rs 5 crore','Rs 500 crore'],0,'50 zarb 1 crore.'],
+['Trend dekhne ke liye kya chahiye?',['Kai saal ke number','Sirf aaj ka price','Company ka logo'],0,'Rukh waqt ke saath hi nazar aata hai.']],
+[C('introduction-to-fundamental-analysis')]]],
+[38,[4,'Practice: aik farzi company',
+['Farzi "Misaal Ltd": net profit Rs 2 crore, shares 50 lakh, share price Rs 200, equity Rs 10 crore, qarz Rs 5 crore.',
+'Hisaab: EPS = 2 crore taqseem 50 lakh = Rs 40. P/E = 200 taqseem 40 = 5. ROE = 2 taqseem 10 = 20%. Debt to equity = 5 taqseem 10 = 0.5.',
+'Ab sawal poochein: profit har saal aa raha hai? Sector mein baqi ka P/E kya hai? Cash flow positive hai? Number sirf sawal uthate hain, faisla poori tasveer se hota hai.'],
+['Kisi aik asli company par yahi hisaab khud karke dekhein, bina paisa lagaye','Numbers annual report se lein'],
+[['Misaal Ltd ka EPS?',['Rs 40','Rs 4','Rs 200'],0,'2 crore taqseem 50 lakh.'],
+['Price Rs 400 ho jaye to P/E?',['10','5','20'],0,'400 taqseem 40.']],
+[C('introduction-to-fundamental-analysis')]]],
+[22,[4,'Volume aur MACD',
+['Volume batata hai ke kitne shares ka sauda hua. Zyada volume ke saath price ka hilna us harkat ko zyada wazan deta hai.',
+'MACD do moving averages (aam taur par 12 aur 26 din ki EMA) ka farq hai, aur 9 din ki signal line ke saath dekha jata hai.',
+'Kam volume wale share mein price aasani se idhar udhar kiya ja sakta hai aur bechna bhi mushkil hota hai. Koi indicator mustaqbil nahi batata.'],
+['Indicator ishara hai, guarantee nahi','Kam volume wale share se ehtiyaat'],
+[['MACD kis cheez ka farq hai?',['Do moving averages','Do companies ke naam','Dividend aur tax'],0,'Aam taur par 12 aur 26 din ki EMA.'],
+['Kam volume ka khatra?',['Bechna mushkil aur manipulation aasan','Guaranteed faida','Koi tax nahi'],0,'Khareedar kam hote hain.']],
+[C('technical-analysis')]]],
+[23,[5,'Apna investment plan: banao, chalao, jaiza lo',
+['Aik safhe par likhein: maqsad, muddat, kitna nuqsan bardasht kar sakte hain, paisa kis mein kitna (asset allocation), aur mahana raqam.',
+'Amal: plan ke mutabiq lagayein, khabron ke shor par nahi. Kharidne se pehle wajah likhein, aur yeh bhi ke kis surat mein bechenge.',
+'Jaiza: saal mein aik ya do dafa nateeje dekhein, index se muqabla karein, aur hisse bigar gaye hon to rebalance karein yaani wapas tay taqseem par layein.'],
+['Likha hua plan ghabrahat mein kaam aata hai','Pehle bina paisa lagaye farzi (paper) portfolio se mashq karein'],
+[['Rebalance ka matlab?',['Taqseem ko tay hisson par wapas lana','Sab bech dena','Broker badalna'],0,'Kuch cheezein barh kar hissa bigaar deti hain.'],
+['Bechne ki shart kab tay karni chahiye?',['Kharidne se pehle','Girne ke baad ghabra kar','Kabhi nahi'],0,'Thande dimagh se faisla behtar hota hai.']],
+[C('portfolio-management-and-asset-allocation'),C('investor-education-and-financial-literacy')]]]
+];
+// ids: the first 25 keep 1..25, the new ones follow from 26
+L.forEach((x,i)=>x.id=i+1);
+MORE.forEach(([after,x],i)=>{x.id=26+i;L.splice(L.findIndex(y=>y.id===after)+1,0,x)});
 const get=()=>{const v=load('finlit');return {done:v.done||{},last:v.last}};
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
-const next=d=>L.findIndex((x,i)=>!d[i+1]);
+const next=d=>L.findIndex(x=>!d[x.id]);
 let open=null;
-function view(n){open=n;if(n!==null){const s=get();keep('finlit',{done:s.done,last:n+1});later()}renderLearn();scrollTo(0,0)}
+function view(n){open=n;if(n!==null){const s=get();keep('finlit',{done:s.done,last:L[n].id});later()}renderLearn();scrollTo(0,0)}
 function renderLearn(){
  const box=$('learnbox');if(!box)return;
- const {done,last}=get(),total=L.filter((x,i)=>done[i+1]).length,list_=open===null;
+ const {done,last}=get(),total=L.filter(x=>done[x.id]).length,list_=open===null;
  $('learnsum').textContent=total+' / '+L.length+' sabaq mukammal';$('learnmeter').style.width=total/L.length*100+'%';
  box.innerHTML='';
  if(list_){
   // continue with the lesson left half-way, otherwise the first one not finished
-  const n=last&&!done[last]?last-1:next(done);
+  const at=L.findIndex(x=>x.id===last),n=at>=0&&!done[last]?at:next(done);
   const go=el('button',n<0?'Course mukammal ✓ (pehla sabaq dobara)':(total||last?'Jari rakhein: ':'Shuru karein: ')+'Sabaq '+(n+1)+', '+L[n][1],'full');go.type='button';go.id='learngo';go.onclick=()=>view(n<0?0:n);box.append(go);
   PARTS.forEach((part,p)=>{const mine=L.map((x,i)=>[x,i]).filter(([x])=>x[0]===p);
-   box.append(el('h2','Hissa '+(p+1)+': '+part+' ('+mine.filter(([x,i])=>done[i+1]).length+'/'+mine.length+')'));
-   const ul=el('ul',undefined,'lessonlist');mine.forEach(([x,i])=>{const li=el('li'),b=el('button',(done[i+1]?'✓ ':'')+(i+1)+'. '+x[1],done[i+1]?'done':'');b.type='button';b.onclick=()=>view(i);li.append(b);ul.append(li)});box.append(ul)});
+   box.append(el('h2','Hissa '+(p+1)+': '+part+' ('+mine.filter(([x])=>done[x.id]).length+'/'+mine.length+')'));
+   const ul=el('ul',undefined,'lessonlist');mine.forEach(([x,i])=>{const li=el('li'),b=el('button',(done[x.id]?'✓ ':'')+(i+1)+'. '+x[1],done[x.id]?'done':'');b.type='button';b.onclick=()=>view(i);li.append(b);ul.append(li)});box.append(ul)});
   return}
- const [p,title,text,points,quiz,links]=L[open],i=open;
+ const [p,title,text,points,quiz,links]=L[open],i=open,id=L[open].id;
  const all=el('button','‹ Sab sabaq','linkbtn');all.type='button';all.onclick=()=>view(null);box.append(all);
  box.append(el('small','Hissa '+(p+1)+': '+PARTS[p]+' · Sabaq '+(i+1)+' / '+L.length));box.append(el('h2',title));
  const card=el('div',undefined,'panel lesson');text.forEach(t=>card.append(el('p',t)));card.append(el('b','Yaad rakhein'));const ul=el('ul');points.forEach(t=>ul.append(el('li',t)));card.append(ul);box.append(card);
  box.append(el('h2','Quiz'));
  const right=new Set();
- const finish=el('button',done[i+1]?'✓ Mukammal ho chuka':'Sabaq mukammal','full');finish.type='button';finish.id='learndone';finish.disabled=!done[i+1];
- const hint=el('small',done[i+1]?'':'Dono sawalon ka sahi jawab dein, phir yeh button chalega.');
+ const finish=el('button',done[id]?'✓ Mukammal ho chuka':'Sabaq mukammal','full');finish.type='button';finish.id='learndone';finish.disabled=!done[id];
+ const hint=el('small',done[id]?'':'Dono sawalon ka sahi jawab dein, phir yeh button chalega.');
  quiz.forEach(([q,opts,ok,why],qn)=>{const d=el('div',undefined,'panel quiz'),out=el('small');out.setAttribute('role','status');d.append(el('b',(qn+1)+'. '+q));
   // shown in a random order, so the right answer is not always in the same place
   opts.map((o,k)=>[o,k,Math.random()]).sort((a,b)=>a[2]-b[2]).forEach(([o,k])=>{const b=el('button',o,'opt');b.type='button';b.onclick=()=>{d.querySelectorAll('.opt').forEach(x=>x.classList.remove('yes','no'));b.classList.add(k===ok?'yes':'no');out.textContent=k===ok?'Sahi ✓ '+why:'Dobara koshish karein.';
-    if(k===ok)right.add(qn);else right.delete(qn);if(!get().done[i+1])finish.disabled=right.size<quiz.length};d.append(b)});
+    if(k===ok)right.add(qn);else right.delete(qn);if(!get().done[id])finish.disabled=right.size<quiz.length};d.append(b)});
   d.append(out);box.append(d)});
- finish.onclick=()=>{const s=get();if(!s.done[i+1]){s.done[i+1]=today();keep('finlit',s);log('Finished finance lesson '+(i+1));later();cheer()}view(i+1<L.length?i+1:null)};
+ finish.onclick=()=>{const s=get();if(!s.done[id]){s.done[id]=today();keep('finlit',s);log('Finished finance lesson '+(i+1));later();cheer()}view(i+1<L.length?i+1:null)};
  box.append(hint,finish);
  box.append(el('h2','Mazeed seekhein (PSX, English)'));const more=el('ul',undefined,'lessonlist');
  links.forEach(([label,href])=>{const li=el('li'),a=el('a',label+' ↗');a.href=href;a.target='_blank';a.rel='noopener';li.append(a);more.append(li)});box.append(more);
