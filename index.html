@@ -18,7 +18,7 @@ li{background:var(--card);border:1px solid var(--line);border-radius:14px;margin
 li label{display:flex;gap:14px;align-items:center;padding:13px 14px;cursor:pointer}
 li input{appearance:none;width:26px;height:26px;flex:none;padding:0;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center}
 li input:checked{background:var(--b);border-color:var(--b)}li input:checked::after{content:'✓';color:#fff;font-weight:800}
-li.done span{text-decoration:line-through;color:var(--dim)}li.current{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}li.late small{color:var(--late)}
+li.done:not(.lesson) span{text-decoration:line-through;color:var(--dim)}li.current{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}li.late small{color:var(--late)}
 li.empty{padding:18px;color:var(--dim);text-align:center;border-style:dashed}
 form{display:grid;grid-template-columns:1fr 1fr;gap:8px}#title,form button{grid-column:1/-1}#title,#newcat,.wide-field{grid-column:1/-1}form button,#save,#capture{background:var(--a);color:#fff;border:0;font-weight:700}#capture{border-radius:99px;padding:11px 20px}
 .full{width:100%;margin-top:8px}
@@ -123,6 +123,12 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:max(env(safe-
 #tgoals{display:flex;flex-wrap:wrap;gap:8px}#tgoals span{border:1px solid var(--line);border-radius:20px;padding:7px 12px;color:var(--dim)}#tgoals span.got{background:var(--b);border-color:var(--b);color:#fff}
 .panel ul{list-style:none;padding:0;margin:0}.tadd{display:flex;gap:8px;margin-top:8px}.tadd button{flex:none}
 #calm{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;overflow:auto}#calm[hidden]{display:none}#breath{font:600 2.2rem Georgia,serif;margin:0}#calm ul{list-style:none;padding:0}#calm li{background:var(--card);padding:10px 16px}.tips{color:var(--dim)}#calmok{min-width:200px}
+li.lesson span,li.lesson small,li.lesson em{display:block}li.lesson em{font-style:normal;font-size:.9rem}
+li.lesson input:checked+em{text-decoration:line-through;color:var(--dim)}
+#postpone{width:100%;margin-top:10px;font-size:.9rem}
+#todo:has(li.lesson) #priorities li.empty{display:none}#todo #priorities:has(li:not(.empty))+#todaystudy{border-top:1px solid var(--line);margin-top:4px}
+li.lesson{padding:4px 0}li.lesson>b{display:block;padding:10px 4px 0;color:var(--a);font-size:.8rem}li.lesson>.track{padding:8px 4px 0}li.lesson>.track+.track{border-top:1px solid var(--line);margin-top:8px}li.lesson h3{margin:0 0 4px;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+#lessons li.lesson{padding:4px 12px}.panel li.lesson.current>b,.panel li.lesson.current>.track{padding-inline:10px}.panel li.lesson.current .parts label,.panel li.lesson.current .track label{padding-inline:0}li.lesson .track label{padding:8px 0}li.lesson.done .track:first-of-type span{text-decoration:line-through}li.lesson.done .track:first-of-type span{color:var(--dim)}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -131,8 +137,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:max(env(safe-
 <div id="board"><div class="panel" id="sleeppanel"><h2>Sleep and Fajr</h2><form id="sleepadd"><label>Slept at (last night)<input type="time" id="bed" required></label><label>Woke up at<input type="time" id="wake" required></label><label class="wide-field check"><input type="checkbox" id="fajr"> Fajr prayed on time</label><button>Save</button></form><small id="sleepsum"></small></div>
 <div class="panel" id="weekpanel"><h2>Weekly review</h2><ul id="weekfacts"></ul><h2>3 main tasks for next week</h2><form id="weekadd"><input class="wide-field" id="p1" placeholder="First" required><input class="wide-field" id="p2" placeholder="Second"><input class="wide-field" id="p3" placeholder="Third"><button>Save my 3 tasks</button></form></div>
 <div class="panel" id="focuspanel"><h2>This week's focus</h2><ul id="focus"></ul></div>
-<div class="panel"><h2>Today's priorities</h2><small id="prisum"></small><div class="meter" id="prismeter"><i></i></div><ul id="priorities"></ul></div>
-<div class="panel"><h2>Today's study</h2><ul id="todaystudy"></ul></div>
+<div class="panel" id="todo"><h2>Today's to-do</h2><small id="prisum"></small><div class="meter" id="prismeter"><i></i></div><ul id="priorities"></ul><ul id="todaystudy"></ul><button type="button" id="postpone" hidden>Can't finish? Move AI/ML lesson to tomorrow</button></div>
 <div class="panel"><div class="phead"><h2>Today's plan</h2><button type="button" id="planbtn">Edit times</button></div><ul id="slots"></ul><form id="planedit" hidden><div id="planrows"></div><button type="button" id="planadd">+ Add a slot</button><label class="planall"><input type="checkbox" id="planall" checked> Also change other days that have this same plan</label><p id="planmsg" role="alert"></p><div class="planacts"><button type="submit" id="plansave">Save</button><button type="button" id="plancancel">Cancel</button></div></form></div>
 <div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul></div>
 <div class="panel"><h2>Zikr and charity</h2><div class="zikrnow"></div><small>Total till now</small><div class="ztotal"></div><button class="full" type="button" id="zikropen">Add today's count</button></div>
@@ -140,7 +145,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:max(env(safe-
 <section id="tasks" hidden><h1>Tasks</h1><h2>Add a task</h2><form id="add"><input id="title" placeholder="What do you need to do?" required><select id="cat" aria-label="Type"></select><input id="newcat" placeholder="Write the new type, for example Family" maxlength="30" hidden><span class="datebox"><input type="date" id="due" aria-label="Date"><span aria-hidden="true">Due date</span></span><select id="pri" aria-label="Priority"><option>Medium</option><option>High</option><option>Low</option></select><button>Add task</button></form>
 <h2>Your tasks</h2><ul id="list"></ul><button id="all" class="full">Show all / only today</button>
 <div class="panel" id="areapanel"><h2>Your areas</h2><div id="areas"></div></div></section>
-<section id="study" hidden><h1>AI/ML course</h1><small id="studysum"></small><div class="meter"><i id="meter"></i></div><ul id="lessons"></ul></section>
+<section id="study" hidden><h1>My study journey</h1><small>IEC bootcamp and AI/ML course, day by day.</small><small id="studysum"></small><div class="meter"><i id="meter"></i></div><ul id="lessons"></ul></section>
 <section id="calendar" hidden><h1>Calendar</h1><div class="bar"><button id="prev" aria-label="Previous month">‹</button><b id="month"></b><button id="next" aria-label="Next month">›</button></div><div id="grid"></div><h2 id="dayname"></h2><ul id="dayitems"></ul><form id="dayadd"><input id="daytitle" placeholder="Add a task for this day" required><button>Add</button></form></section>
 <section id="area" hidden><button class="back home">‹ Tasks</button><h1 id="areaname"></h1><small id="areanote"></small><div id="areastats"></div>
 <div id="sleeprec" hidden><h2>Sleep record</h2><small id="sleepavg"></small><ul id="sleeplog"></ul></div>
@@ -286,7 +291,7 @@ $('save').onclick=async()=>{
  if(gem)out.push(await check('Gemini','https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model),{'x-goog-api-key':gem}));
  if(groq)out.push(await check('Groq','https://api.groq.com/openai/v1/models',{Authorization:'Bearer '+groq}));
  $('keystate').textContent='Saved ✓ '+out.join(' ');processQueue()};
-$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget'),timer:load('timer')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
+$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),studypart:load('studypart'),iecdone:load('iecdone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget'),timer:load('timer')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
 $('backupnow').onclick=()=>$('backup').click();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
@@ -308,20 +313,45 @@ function renderDay(){
  if(!slots.length){const li=empty('Add your plan file to see your day here. ');const b=document.createElement('button');b.textContent='Open Settings';b.onclick=()=>show('settings');li.append(b);$('slots').append(li)}
  slots.forEach((x,i)=>$('slots').append(row(x[1],x[0],done.includes(x[0]),i===cur?'current':'',v=>tick(x[0],v))));
 }
+const lessonDays=d=>'Course lessons: '+String(d).replace(/(^|, )(\d+)/g,'$1day $2').replace(/\(v(\d+)-(\d+)\)/g,'(videos $1 to $2)').replace(/\(v(\d+)\)/g,'(video $1)');
+const iecText=v=>/light/i.test(v)?'Light study day':'Study '+String(v).replace(/ h\b/g,' hours').replace('+ class ','+ live class at ');
+// a lesson has two parts, ticked separately; it is done when both are
+function tickPart(x,k,v){const all_=load('studypart'),done=load('studydone'),p=done[x.date]?{v:done[x.date],p:done[x.date]}:{...all_[x.date]};
+ v?p[k]=today():delete p[k];all_[x.date]=p;if(p.v&&p.p){if(!done[x.date]){done[x.date]=today();log('Studied: '+x.topic)}}else delete done[x.date];
+ localStorage.setItem('studypart',JSON.stringify(all_));localStorage.setItem('studydone',JSON.stringify(done));if(v)cheer();renderStudy();renderReport()}
+// move every unfinished lesson forward, starting tomorrow (IEC hours stay with their date)
+function postpone(){const l=[...(load('plan_study').list||[])].sort((a,b)=>a.date<b.date?-1:1),done=load('studydone'),part=load('studypart');
+ const iec=Object.fromEntries(l.map(x=>[x.date,x.iec])),used=new Set(l.filter(x=>done[x.date]).map(x=>x.date)),moved={};
+ const step=(k,n)=>{const d=new Date(k+'T00:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+ let day=step(today(),1);
+ const next=l.map(x=>{if(done[x.date])return x;while(used.has(day))day=step(day,1);const y={...x,date:day,iec:iec[day]||iec[step(day,-7)]||x.iec};if(part[x.date])moved[day]=part[x.date];day=step(day,1);return y});
+ for(const k in part)if(done[k])moved[k]=part[k];
+ localStorage.setItem('plan_study',JSON.stringify({list:next.sort((a,b)=>a.date<b.date?-1:1)}));localStorage.setItem('studypart',JSON.stringify(moved));renderStudy();renderDay();renderReport()}
 function renderStudy(){
- const list=load('plan_study').list||[],done=load('studydone'),t=today();
- $('todaystudy').innerHTML='';$('lessons').innerHTML='';
+ const list=load('plan_study').list||[],done=load('studydone'),part=load('studypart'),t=today();
+ $('todaystudy').innerHTML='';$('lessons').innerHTML='';$('postpone').hidden=true;
  if(!list.length){const text='Load your plan file in Settings to see your lessons.';$('todaystudy').append(empty(text));$('lessons').append(empty(text));$('studysum').textContent='';$('meter').style.width='0';return}
  const nice=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
- const make=(x,head)=>row(x.topic,head+' · day '+x.day+' · '+x.practice+' · video '+x.hours+' h · IEC '+x.iec,!!done[x.date],x.date<t&&!done[x.date]?'late':x.date===t?'current':'',v=>{const s=load('studydone');v?s[x.date]=today():delete s[x.date];localStorage.setItem('studydone',JSON.stringify(s));if(v){cheer();log('Studied: '+x.topic)}renderStudy();renderReport()});
+ const iecDone=load('iecdone');
+ const make=(x,head)=>{const li=document.createElement('li'),ok=!!done[x.date];li.className='lesson '+(ok?'done':x.date<t?'late':x.date===t?'current':'');
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=text;return e};
+  const tickRow=(text,on,change)=>{const lab=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=on;c.onchange=()=>change(c.checked);lab.append(c,el('em','',text));return lab};
+  const course=el('div','track',''),boot=el('div','track','');
+  course.append(el('h3','','AI/ML course'),el('span','',x.topic),el('small','',lessonDays(x.day)),
+   tickRow('Watch the videos (about '+x.hours+' hours)',ok||!!(part[x.date]||{}).v,v=>tickPart(x,'v',v)),
+   tickRow('Practice: '+x.practice,ok||!!(part[x.date]||{}).p,v=>tickPart(x,'p',v)));
+  boot.append(el('h3','','IEC bootcamp'),tickRow(iecText(x.iec),!!iecDone[x.date],v=>{const d=load('iecdone');v?d[x.date]=today():delete d[x.date];localStorage.setItem('iecdone',JSON.stringify(d));if(v){cheer();log('IEC bootcamp study done')}renderStudy();renderReport()}));
+  li.append(el('b','when_',head),course,boot);return li};
  const late=list.filter(x=>x.date<t&&!done[x.date]),now=list.find(x=>x.date===t),count=list.filter(x=>done[x.date]).length;
- if(now)$('todaystudy').append(make(now,'Today'));
- if(late.length)$('todaystudy').append(make(late[0],'Catch up ('+late.length+' left), '+nice(late[0].date)));
+ if(now)$('todaystudy').append(make(now,'Today · '+nice(now.date)));
+ if(late.length)$('todaystudy').append(make(late[0],'Catch up · '+nice(late[0].date)+' ('+late.length+' left)'));
  if(!now&&!late.length)$('todaystudy').append(empty('No lesson today.'));
- $('studysum').textContent=count+' of '+list.length+' study days done'+(late.length?' · '+late.length+' behind':'');
+ $('postpone').hidden=!(late.length||now&&!done[now.date]);
+ $('studysum').textContent='AI/ML course: '+count+' of '+list.length+' days done · IEC bootcamp: '+Object.keys(load('iecdone')).length+' days done'+(late.length?' · '+late.length+' behind':'');
  $('meter').style.width=count*100/list.length+'%';
  list.forEach(x=>$('lessons').append(make(x,nice(x.date))));
 }
+$('postpone').onclick=()=>{if(confirm('Move all unfinished AI/ML lessons forward, starting tomorrow? Finished parts stay ticked. IEC bootcamp days do not move.'))postpone()};
 // edit today's times and activities
 function planRow(time,name,old){const r=document.createElement('div'),t=document.createElement('input'),n=document.createElement('input'),x=document.createElement('button');
  r.className='planrow';r.dataset.old=old||'';t.type='time';t.value=time;t.setAttribute('aria-label','Time');n.value=name;n.placeholder='Activity';n.setAttribute('aria-label','Activity');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Remove');x.onclick=()=>r.remove();r.append(t,n,x);$('planrows').append(r)}
@@ -367,7 +397,7 @@ async function renderReport(){
   if(jogged(k)||slots.some(x=>/jog/i.test(x[1])&&done.includes(x[0])))jog++;
   bars.unshift([d.toLocaleDateString('en-GB',{weekday:'short'}),slots.length?Math.round(c*100/slots.length):0]);
  }
- for(let n=0;n<365;n++){const k=dayKey(n).toLocaleDateString('en-CA');if((ticks[k]||[]).length||t.some(x=>x.done&&x.doneOn===k)||Object.values(load('studydone')).includes(k)||list('arealog').some(x=>x.date===k))streak++;else if(n)break}
+ for(let n=0;n<365;n++){const k=dayKey(n).toLocaleDateString('en-CA');if((ticks[k]||[]).length||t.some(x=>x.done&&x.doneOn===k)||Object.values(load('studydone')).includes(k)||Object.values(load('iecdone')).includes(k)||Object.values(load('studypart')).some(p=>Object.values(p).includes(k))||list('arealog').some(x=>x.date===k))streak++;else if(n)break}
  renderMore(t,ticks,plan);renderDash(t,streak);renderWeek();
  $('stats').innerHTML='';
  const lessons=load('plan_study').list||[],sd=load('studydone');
@@ -399,7 +429,7 @@ async function renderCalendar(){
  $('dayitems').innerHTML='';
  list('arealog').filter(x=>x.date===picked).forEach(x=>$('dayitems').append(item(x.what,x.cat+' · '+hm(x.min),[])));
  list('jobs').filter(j=>j.due===picked).forEach(j=>$('dayitems').append(item(j.name,'Job deadline · '+j.status,[])));
- lessons.filter(l=>l.date===picked).forEach(l=>$('dayitems').append(item(l.topic,'Study · day '+l.day+(done[l.date]?' · done':''),[])));
+ lessons.filter(l=>l.date===picked).forEach(l=>$('dayitems').append(item('AI/ML course: '+l.topic,lessonDays(l.day)+(done[l.date]?' · done':' · not done yet')+'. Tick it on Today or Study.',[])));
  t.filter(v=>v.due===picked).forEach(v=>$('dayitems').append(row(v.title,v.cat,v.done,'',async c=>{v.done=c;v.doneOn=c?today():null;await put('tasks',v);await render();renderCalendar()})));
  if(!$('dayitems').children.length)$('dayitems').append(empty('Nothing on this day.'));
 }
@@ -747,6 +777,8 @@ $('restore').onchange=async e=>{
   if(b.schedule)localStorage.setItem('schedule',JSON.stringify(b.schedule));
   if(b.ticks)localStorage.setItem('ticks',JSON.stringify({...load('ticks'),...b.ticks}));
   if(b.study)localStorage.setItem('plan_study',JSON.stringify({list:b.study}));
+  if(b.studypart)localStorage.setItem('studypart',JSON.stringify({...load('studypart'),...b.studypart}));
+  if(b.iecdone)localStorage.setItem('iecdone',JSON.stringify({...load('iecdone'),...b.iecdone}));
   if(b.studydone)localStorage.setItem('studydone',JSON.stringify({...load('studydone'),...b.studydone}));
   if(Array.isArray(b.habits))keep('habits',b.habits);
   if(b.habitdone)localStorage.setItem('habitdone',JSON.stringify({...load('habitdone'),...b.habitdone}));
