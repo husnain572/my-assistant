@@ -1,6 +1,6 @@
 // Sync between devices through a private GitHub repo that belongs to the user.
 // The token stays on the device (never in this code, never in the backup file).
-const SYNC_KEYS=['schedule','plan_study','ticks','studydone','studypart','iecdone','ideas','resources','activity','cats','jobs','arealog','money','journal','reviews','sleep','focus','habits','habitdone','prayers','zikr','ztarget','journey','timer','sleepgoal','navorder','boardorder'];
+const SYNC_KEYS=['schedule','plan_study','ticks','studydone','studypart','iecdone','ideas','resources','activity','cats','jobs','arealog','money','journal','reviews','sleep','focus','habits','habitdone','prayers','zikr','ztarget','journey','timer','sleepgoal','navorder','boardorder','finlit'];
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x);
 const same=(a,b)=>stable(a)===stable(b);
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -72,7 +72,7 @@ function redraw(){
  const a=document.activeElement;if(!stale||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'))return;
  stale=false;
  (load('cats').length?load('cats'):[]).forEach(c=>CATS.includes(c)||CATS.push(c));fillCats($('cat').value==='Other'?undefined:$('cat').value);
- render();renderDay();renderStudy();renderReport();renderIdeas();renderResources();renderJobs();renderMoney();renderJournal();renderSleep();renderWeek();renderHabits();renderZikr();renderTimer();applyOrder();balance();
+ render();renderDay();renderStudy();renderReport();renderIdeas();renderResources();renderJobs();renderMoney();renderJournal();renderSleep();renderWeek();renderHabits();renderZikr();renderTimer();window.renderLearn&&renderLearn();applyOrder();balance();
  if(!$('area').hidden)renderArea();if(!$('calendar').hidden)renderCalendar()}
 async function tick(){
  if(!syncConf()||document.hidden||syncing)return redraw();

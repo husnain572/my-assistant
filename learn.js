@@ -1,0 +1,247 @@
+// Financial Literacy: a fixed course of 25 lessons (Roman Urdu) with quizzes. Progress is saved in 'finlit'.
+(()=>{
+const K='https://knowledgecenter.psx.com.pk/';
+const C=n=>['PSX free course',K+'courses/'+n];
+const W=(label,id)=>[label,K+'webinars/'+id];
+const PARTS=['Paise ki bunyad','Sarmaya kari (investing)','Stock market','Account aur khareed o farokht','Company aur chart ka tajzia','Apna portfolio'];
+// each lesson: part, title, explanation, points to remember, quiz [question, options, correct index, why], links
+const L=[
+[0,'Budget: paisa kahan jata hai',
+['Investing se pehle yeh jaanna zaroori hai ke aap ke paas aata kitna hai aur jata kahan hai. Is likhe hue plan ko budget kehte hain.',
+'Aik aasan tareeqa 50-30-20 hai: 50% zarooraton par (khana, kiraya, bill), 30% khwahishat par, aur 20% bachat par.',
+'Misaal: income Rs 40,000 ho to Rs 20,000 zarooraten, Rs 12,000 khwahishat, Rs 8,000 bachat. Income kam ho to 20% mushkil ho sakti hai, 5% se bhi shuru karna theek hai.'],
+['Pehle 30 din har kharcha likhein','Bachat income aate hi alag karein, mahine ke aakhir ka intezar na karein'],
+[['Rs 40,000 mein 20% bachat kitni hai?',['Rs 4,000','Rs 8,000','Rs 12,000'],1,'40,000 ka 20% Rs 8,000 hota hai.'],
+['Bachat kab alag karni chahiye?',['Income aate hi','Mahine ke aakhir mein','Jab kuch bach jaye'],0,'Aakhir mein aksar kuch nahi bachta.']],
+[C('personal-finance'),['50-30-20 calculator',K+'tools//money-management']]],
+[0,'Emergency fund',
+['Emergency fund woh paisa hai jo sirf achanak zaroorat ke liye ho: bemari, kharab phone ya laptop, kaam ka ruk jana.',
+'Aam mashwara 3 se 6 mahine ke zaroori kharche jitni raqam ka hai. Misaal: zaroori kharcha Rs 20,000 mahana ho to Rs 60,000 se Rs 1,20,000.',
+'Yeh paisa aisi jagah rakhein jahan se foran nikal sake, jaise bank saving account. Stock market is ke liye theek nahi, kyunke zaroorat ke din price gira hua ho sakta hai.'],
+['Emergency fund pehle, stock market baad mein','Chhoti raqam se shuru karein, pehla target aik mahine ka kharcha'],
+[['Emergency fund kahan rakhna behtar hai?',['Shares mein','Jahan se foran nikal sake','Kisi dost ke karobar mein'],1,'Zaroorat achanak aati hai, paisa foran milna chahiye.'],
+['Zaroori kharcha Rs 20,000 ho to 3 mahine ka fund?',['Rs 20,000','Rs 40,000','Rs 60,000'],2,'3 x 20,000 = 60,000.']],
+[C('financial-planning')]],
+[0,'Qarz (debt)',
+['Har qarz aik jaisa nahi hota. Jo qarz aap ko kamane ke qabil banaye (jaise soch samajh kar hunar ya kaam ka saman) woh aur baat hai; mehnga qarz sirf kharche ke liye lena nuqsan deta hai.',
+'Credit card ya "buy now pay later" mein late payment par bhaari charges lag sakte hain. Sood (interest) wale qarz ke deeni hukam ke liye bhi apne aalim se rehnumai lein.',
+'Udhaar le kar ya qarz le kar shares kabhi na khareedein: share gir jaye to qarz phir bhi poora wapas karna padta hai.'],
+['Qarz lene se pehle total wapsi ki raqam dekhein, sirf qist nahi','Qarz le kar investing nahi'],
+[['Shares khareedne ke liye udhaar lena kaisa hai?',['Theek, agar market barh rahi ho','Bohat risky','Lazmi'],1,'Price gir sakta hai, qarz wohi rehta hai.'],
+['Qist wali cheez mein kya dekhna zaroori hai?',['Sirf mahana qist','Total kitna wapas dena hoga','Rang'],1,'Chhoti qist ke peeche total bohat zyada ho sakta hai.']],
+[['Loan calculator',K+'tools//loan-calculator']]],
+[0,'Mehngai aur compounding',
+['Mehngai (inflation) ka matlab hai ke wohi cheez waqt ke saath mehngi ho jati hai. Ghar mein rakha paisa ginti mein utna hi rehta hai, magar khareed kam karta hai.',
+'Compounding ka matlab hai munafe par bhi munafa. Misaal (sirf samjhane ke liye): Rs 10,000 par har saal 10% mile to pehle saal Rs 11,000, doosre saal Rs 12,100, sirf Rs 12,000 nahi.',
+'Rule of 72: 72 ko saalana return se taqseem karein to andaza milta hai ke paisa kitne saal mein dugna hoga. 72 / 12 = taqreeban 6 saal. Koi bhi return guaranteed nahi hota jab tak product khud likh kar na de.'],
+['Asal faida = return minus mehngai','Jaldi shuru karne se compounding ko waqt milta hai'],
+[['Return 8% aur mehngai 10% ho to?',['Aap ki khareed ki taqat barhi','Khareed ki taqat ghati','Kuch nahi badla'],1,'Paisa mehngai se peeche reh gaya.'],
+['Rs 10,000 par 10% compounding, 2 saal baad?',['Rs 12,000','Rs 12,100','Rs 11,000'],1,'11,000 ka 10% 1,100 hai.']],
+[['Future value calculator',K+'tools//future-value-calculator']]],
+[1,'Bachat aur investing mein farq',
+['Bachat (saving) paisa mehfooz rakhna hai. Investing paisa aisi cheez mein lagana hai jo barh sakti hai, magar gir bhi sakti hai.',
+'Pakistan mein aam raaste: bank saving ya term deposit, National Savings ki schemes, mutual funds, ETFs, shares, sukuk, sona aur property.',
+'Faisla is se hota hai ke paisa kab chahiye. 1 saal ke andar chahiye to shares theek jagah nahi. Kai saal (aam taur par 5 ya zyada) ke liye ho to shares par ghaur ho sakta hai.'],
+['Pehle maqsad aur muddat, phir product','Zyada return ka waada aam taur par zyada risk hota hai'],
+[['6 mahine baad fees deni hai. Woh paisa?',['Shares mein','Mehfooz bachat mein','Sona futures mein'],1,'Muddat kam hai.'],
+['Investing mein kya mumkin hai?',['Sirf faida','Faida ya nuqsan','Kabhi kuch nahi badalta'],1,'Price dono taraf ja sakta hai.']],
+[C('investor-education-and-financial-literacy')]],
+[1,'Risk aur return',
+['Risk ka matlab hai ke nateeja aap ki umeed se mukhtalif ho, khaas taur par nuqsan.',
+'Qisamein: market risk (poori market gire), company risk (aik company mushkil mein), liquidity risk (khareedar na mile), mehngai ka risk.',
+'Apni bardasht jaanne ka sawal: Rs 50,000 lagaye aur aik mahine mein Rs 40,000 reh gaye to aap kya karenge? Agar neend ur jaye to shares mein hissa kam rakhein.'],
+['Sirf woh paisa lagayein jis ka girna bardasht ho','Guaranteed bhaari munafa = khatre ki ghanti'],
+[['Sirf aik company mein sara paisa lagana kaunsa risk barhata hai?',['Company risk','Koi nahi','Mehngai'],0,'Aik company ki kharabi sab kuch le doobegi.'],
+['Kisi share ka khareedar na milna?',['Liquidity risk','Faida','Dividend'],0,'Bechna mushkil ho jata hai.']],
+[C('financial-planning')]],
+[1,'Mutual funds aur ETF',
+['Mutual fund mein bohat log paisa jama karte hain aur aik Asset Management Company (AMC) ka professional manager usay invest karta hai. Aap ko units milte hain, unit ki qeemat NAV kehlati hai.',
+'ETF (Exchange Traded Fund) shares ki aik tokri hai jo stock exchange par share ki tarah khareedi aur bechi jati hai.',
+'Dono mein aik saath kai companies mil jati hain, is liye aik share ke muqable mein risk bat jata hai. Fees (management fee waghera) zaroor parhein. Funds ka data MUFAP ki website par milta hai.'],
+['Seekhne wale ke liye fund ya ETF aasan shuruaat ho sakti hai','Pichla return aage ki guarantee nahi'],
+[['NAV kya hai?',['Fund ke aik unit ki qeemat','Broker ki fees','Tax'],0,'Net Asset Value per unit.'],
+['ETF kahan khareeda jata hai?',['Stock exchange par','Sirf sabzi mandi','Sirf FBR se'],0,'Share ki tarah trade hota hai.']],
+[W('ETF webinar','39cd04d9-f73a-4d32-8559-8772a44f474e'),['ETF par PSX blog',K+'blogs/investing-in-etfs']]],
+[1,'Shariah ke mutabiq investing',
+['PSX par Shariah-compliant shares ki alag list aur index hain, jaise KMI-30 aur KMI All Share. In mein company ka karobar aur maali hisab muqarrara Shariah shartein dekh kar shamil kiya jata hai.',
+'Islamic mutual funds, Islamic ETFs aur sukuk bhi maujood hain.',
+'Kabhi kisi company ki income mein chhota na-jaiz hissa hota hai jis ko "purify" (sadqa) karna bataya jata hai. List waqt ke saath badalti hai, is liye taza list dekhein aur shak ho to aalim se poochein.'],
+['Halal option chahiye to KMI list se shuru karein','List har kuch mahine baad update hoti hai'],
+[['KMI-30 kya hai?',['Shariah-compliant shares ka index','Aik bank','Tax ka naam'],0,'Is mein 30 Shariah-compliant shares hote hain.'],
+['Kya aik dafa halal company hamesha list mein rehti hai?',['Haan','Nahi, list badal sakti hai','Sirf budget tak'],1,'Screening dobara hoti rehti hai.']],
+[W('Shariah investing webinar','c9de8118-f660-49eb-abaa-09a03cb8c660'),['PSX blog',K+'blogs/shariah-compliant-investing-a-faith-based-approach-to-financial-growth']]],
+[2,'Share kya hota hai',
+['Share company ki milkiyat (ownership) ka aik chhota hissa hai. Share khareed kar aap us company ke hissedar (shareholder) ban jate hain.',
+'Kamai do tarah se: (1) capital gain, yani mehnge daam par bechna; (2) dividend, yani company apne munafe ka hissa de. Dono guaranteed nahi.',
+'Misaal: aik share Rs 100 ka liya, Rs 115 par becha to Rs 15 capital gain (fees aur tax se pehle). Is dauran Rs 5 dividend mila to woh alag. Company kabhi bonus shares ya right shares bhi deti hai.'],
+['Share = karobar ka hissa, lottery ticket nahi','Nuqsan bhi ho sakta hai, company band ho to sab bhi ja sakta hai'],
+[['Dividend kya hai?',['Company ke munafe ka hissa','Broker ki fees','Qarz'],0,'Shareholders mein baanta gaya munafa.'],
+['Rs 100 ka share Rs 90 par becha. Kya hua?',['Rs 10 capital loss','Rs 10 dividend','Rs 90 faida'],0,'Khareed se kam par becha.']],
+[C('introduction-to-stock-markets')]],
+[2,'PSX kya hai',
+['Pakistan Stock Exchange (PSX) woh market hai jahan listed companies ke shares khareede aur beche jate hain. Aap seedha PSX se nahi, licensed broker ke zariye trade karte hain.',
+'Primary market: company pehli dafa shares bechti hai, isay IPO kehte hain (PSX ka e-IPO system bhi hai). Secondary market: investors aapas mein khareed o farokht karte hain.',
+'Price demand aur supply se banta hai: khareedar zyada to upar, bechne wale zyada to neeche. Market ke auqat aur chhuttiyan PSX website par dekhein.'],
+['IPO = company ka pehli dafa public ko share dena','Trading sirf broker ke zariye'],
+[['IPO kya hai?',['Pehli dafa public ko shares bechna','Share ka tax','Broker ka naam'],0,'Initial Public Offering.'],
+['Share ka price kis se banta hai?',['Demand aur supply','Broker ki marzi','Qur\'a andazi'],0,'Khareedne aur bechne wale tay karte hain.']],
+[C('navigating-stock-markets-exchanges-and-regulations'),W('PSX website aur data portal guide','cfd3b4bb-8f44-4388-96fe-95d8f901ddb5')]],
+[2,'Index: KSE-100',
+['Index market ka thermometer hai: kuch shares ko mila kar aik number banaya jata hai jis se pata chalta hai ke market umooman upar gayi ya neeche.',
+'KSE-100 mein 100 companies hoti hain (mukhtalif sectors ki badi companies). Badi company ka asar index par zyada hota hai. KSE-30 aur KMI-30 bhi mashhoor index hain.',
+'Index upar ho to zaroori nahi ke aap ka share bhi upar ho.'],
+['Apne return ko index se compare karein','Aik din ki harkat se ghabrayein nahi'],
+[['KSE-100 mein kitni companies hoti hain?',['30','100','1000'],1,'Naam hi 100 batata hai.'],
+['Index upar gaya to?',['Har share upar gaya','Market umooman upar gayi, har share nahi','Tax khatam'],1,'Kuch shares phir bhi gir sakte hain.']],
+[C('introduction-to-stock-markets')]],
+[2,'Kaun kya karta hai: SECP, CDC, NCCPL',
+['SECP: hukoomati regulator, brokers aur market par nigrani. PSX: exchange jahan trade hota hai.',
+'CDC (Central Depository Company): aap ke shares electronic shakal mein aap ke naam par rakhta hai. NCCPL: trade ka hisab nipatata (clearing) hai, aap ka UIN number banata hai aur capital gain tax ka hisab karta hai.',
+'Ahem baat: aap ke shares broker ki jaib mein nahi, CDC mein aap ke account mein hone chahiyen. CDC SMS/email alerts on rakhein taake har harkat ka pata chale.'],
+['CDC se apne shares khud check karein','Koi bhi company ya shakhs ho, SECP license zaroor tasdeeq karein'],
+[['Shares kahan rakhe jate hain?',['CDC mein','FBR mein','Sirf kaghaz par ghar mein'],0,'CDC central depository hai.'],
+['Market ka regulator kaun hai?',['SECP','CDC','Aap ka broker'],0,'Securities and Exchange Commission of Pakistan.']],
+[C('financial-market-intermediaries')]],
+[3,'Broker chunna',
+['Sirf TREC holder, SECP-licensed broker ke saath account kholein. PSX website par "brokerage firms" ki list se naam tasdeeq karein.',
+'Poochein aur muqabla karein: commission (aur minimum), CDC/NCCPL charges, koi saalana fees, online app, paisa nikalne ka waqt, customer support.',
+'Tariff sheet likhi hui maangein. Commission par sales tax bhi lagta hai, aur chhoti raqam par minimum fees ka asar zyada hota hai.'],
+['Paisa hamesha broker company ke account mein, kisi fard ke account mein nahi','Apna password, PIN ya OTP broker ke mulazim ko bhi na dein'],
+[['Broker ke agent ne apne zaati account mein paise mangwaye. Aap?',['Bhej dein','Na bhejein','Aadhe bhejein'],1,'Sirf company ke official account mein.'],
+['Broker ki tasdeeq kahan se?',['PSX/SECP ki official list','WhatsApp group','TikTok'],0,'Official list hi bharosemand hai.']],
+[W('Broker kaise chunein','62648205-a474-4b72-9181-c408e7d2d209')]],
+[3,'Account kholna (Sahulat ya regular)',
+['Chahiye: CNIC, apne naam ka bank account (IBAN), apne naam ka mobile aur email. Regular account mein income ka saboot bhi maanga ja sakta hai.',
+'Sahulat account: aasan account, sirf CNIC se. March 2026 se is ki had Rs 30 lakh ki khareed hai, aur har broker ke saath aik Sahulat account ho sakta hai. Yeh sirf aam (ready) market ke liye hai.',
+'Qadam: broker chunein, online form bharein, tasdeeq (biometric/video/OTP) karein, phir CDC account aur UIN bante hain, login milta hai, bank se paisa bhejein. Overseas Pakistani Roshan Digital Account use kar sakte hain.'],
+['Form mein mobile, email, CNIC apne aur durust hon','Had aur shartein badal sakti hain, broker se taza tasdeeq karein'],
+[['Sahulat account ki khareed ki had (2026)?',['Rs 1 lakh','Rs 30 lakh','Koi had nahi'],1,'SECP ne March 2026 mein Rs 30 lakh ki.'],
+['Form mein broker ke mulazim ka mobile number likhna?',['Theek hai','Ghalat, apna number likhein'],1,'Alerts aur OTP aap ko milne chahiyen.']],
+[W('Sahulat account kaise kholein','202a9c63-b5e3-4da0-b3e0-fd16f135448d'),W('Online account opening','0a408cab-bf1b-48ea-aabb-74f6cd14e602')]],
+[3,'Order lagana',
+['Broker ki app mein company ka symbol chunein, Buy ya Sell, kitne shares, aur price.',
+'Market order: jo abhi price mil raha hai us par foran. Limit order: aap ki batai hui price ya us se behtar par; na mile to order poora nahi hota.',
+'Bid = khareedar ki price, Ask = bechne wale ki price. Pakistan mein 9 February 2026 se settlement T+1 hai: trade ke agle karobari din shares aur paisa pohnchta hai.'],
+['Naye ho to limit order use karein','Order bhejne se pehle symbol, quantity aur price dobara parhein'],
+[['Apni marzi ki price tay karni ho to?',['Market order','Limit order'],1,'Limit order price ki had lagata hai.'],
+['T+1 ka matlab?',['1 hafte baad','Trade ke agle karobari din settlement','Foran cash haath mein'],1,'Trade day + 1 karobari din.']],
+[C('introduction-to-stock-markets'),W('My Portfolio se practice','397e75b1-17d3-484d-9064-59e9202fc550')]],
+[3,'Fees aur kharche',
+['Har khareed aur farokht par kharcha hai: broker commission, us par sales tax, aur CDC/NCCPL/PSX ke chhote charges.',
+'Misaal (farzi rate): 0.15% commission par Rs 20,000 ki khareed = Rs 30, aur bechte waqt phir. Asli rate aur minimum apne broker ki tariff sheet se dekhein.',
+'Baar baar khareed o farokht se kharche jama ho kar munafa kha jate hain.'],
+['Break-even = khareed price + aane jane ke kharche','Contract note / statement har trade ke baad check karein'],
+[['Rs 20,000 par 0.15% kitna?',['Rs 30','Rs 300','Rs 3'],0,'20,000 x 0.0015 = 30.'],
+['Zyada trading se aam taur par?',['Kharche barhte hain','Fees maaf hoti hai'],0,'Har trade par charges hain.']],
+[C('financial-market-intermediaries')]],
+[3,'Tax',
+['Capital gain tax (CGT): 1 July 2024 ke baad khareede shares par filer ke liye 15% of munafa. Non-filer ke liye zyada. NCCPL hisab karta hai aur broker ke zariye kaat-ta hai.',
+'Dividend tax: aam taur par filer 15%, non-filer 30%; company pehle hi kaat leti hai. Bonus shares par bhi tax hai (filer 10%).',
+'Yeh tax saal 2026-27 ke rates hain; har budget mein badal sakte hain. Income tax return file karein aur ATL (Active Taxpayers List) par rahein. Apni surat-e-haal ke liye tax adviser se poochein.'],
+['Filer hona tax kam karta hai','Faida ginte waqt fees aur tax dono nikalein'],
+[['Filer ka Rs 1,000 capital gain (naye shares), CGT?',['Rs 150','Rs 15','Rs 500'],0,'15% of 1,000.'],
+['Aam dividend par non-filer tax?',['15%','30%','0%'],1,'Filer se dugna.']],
+[W('Tax implications webinar','ac49e3c3-a5f2-42f4-b416-fef2de024b90'),W('Tax return kaise file karein','0110ed33-ae12-4166-8a75-36255aedd3e5')]],
+[4,'Company ko samajhna (fundamental analysis)',
+['Fundamental analysis ka sawal: karobar acha hai ya nahi, aur price us ke muqable mein munasib hai ya nahi.',
+'Pehle poochein: company kya bechti hai, paisa kaise kamati hai, sales aur munafa kai saal se barh raha hai ya nahi, qarz kitna hai, dividend deti hai ya nahi.',
+'Yeh maloomat company ki annual aur quarterly reports aur PSX Data Portal par milti hai.'],
+['Jis karobar ko aik jumle mein na samjha sakein, usay na khareedein','Kam price wala share zaroori nahi sasta ho'],
+[['Rs 5 ka share Rs 500 wale se lazmi sasta hai?',['Haan','Nahi'],1,'Sasta hona kamai aur qeemat ke nisbat se hai.'],
+['Company ki maali halat kahan dekhein?',['Annual report','Forward message','Afwah'],0,'Audited reports.']],
+[C('introduction-to-fundamental-analysis')]],
+[4,'Teen statements',
+['Income statement: aik muddat mein sales, kharche aur munafa. Balance sheet: aik din par company ke paas kya hai (assets), kya dena hai (liabilities), aur maalikon ka hissa (equity).',
+'Cash flow statement: asal cash aaya ya gaya. Kaghaz par munafa ho magar cash na aaye to sawal banta hai.',
+'Assets = Liabilities + Equity. Auditor ki report mein koi aitraz (qualification) likha ho to ghaur se parhein.'],
+['Aik saal nahi, 3 se 5 saal dekhein','Munafa aur cash dono dekhein'],
+[['Assets 100, liabilities 60, to equity?',['160','40','60'],1,'100 - 60 = 40.'],
+['Asal cash ki aamad kahan dikhti hai?',['Cash flow statement','Logo','Share certificate'],0,'Naam se zahir hai.']],
+[C('introduction-to-fundamental-analysis')]],
+[4,'Ratios: EPS, P/E, dividend yield',
+['EPS (earnings per share) = munafa ÷ shares ki tadaad. P/E = share price ÷ EPS: aik rupaye kamai ke liye aap kitne rupaye de rahe hain.',
+'Dividend yield = saalana dividend ÷ price. Misaal: price Rs 100, EPS Rs 20, dividend Rs 8: P/E 5, yield 8%.',
+'P/B = price ÷ book value per share. ROE = munafa ÷ equity. Debt-to-equity = qarz ÷ equity. Ratios ka muqabla aik hi sector ki companies mein karein.'],
+['Kam P/E sasta bhi ho sakta hai aur masle ki alamat bhi','Koi aik ratio akela faisla nahi karta'],
+[['Price 100, EPS 20, P/E?',['5','20','80'],0,'100 ÷ 20 = 5.'],
+['Price 100, dividend 8, yield?',['8%','0.8%','12.5%'],0,'8 ÷ 100 = 8%.']],
+[C('fundamentals-of-equity-investments'),W('Data portal se analysis','e8701680-269a-4951-b967-57c2742b963d')]],
+[4,'Charts: candle, trend, support',
+['Technical analysis price aur volume ke purane data se rujhan parhne ki koshish hai. Yeh andaza hai, guarantee nahi.',
+'Candlestick aik muddat ke 4 price dikhati hai: open, high, low, close. Trend: oonche highs aur oonche lows = uptrend; neeche = downtrend.',
+'Support woh level jahan girta price pehle ruka, resistance jahan barhta price pehle ruka. Volume batata hai kitne shares trade hue.'],
+['Chart se maloom nahi hota ke kal kya hoga','Pehle company dekhein, phir chart se waqt par ghaur'],
+[['Candle mein kaunse 4 price hote hain?',['Open, high, low, close','Buy, sell, tax, fee'],0,'OHLC.'],
+['Oonche highs aur oonche lows?',['Uptrend','Downtrend','Koi trend nahi'],0,'Price barhne ka rujhan.']],
+[C('technical-analysis'),W('Market trends webinar','45f8afc6-cb0e-49bf-9e7c-e0efc8de2e92')]],
+[4,'Indicators: moving average, RSI',
+['Moving average pichle kuch dinon ke prices ka ausat hai (jaise 50 din), jo shor kam kar ke rujhan dikhata hai.',
+'RSI 0 se 100 tak hota hai. Aam taur par 70 se upar "overbought", 30 se neeche "oversold" kaha jata hai, magar price is ke baad bhi usi taraf chal sakta hai.',
+'Stop-loss: pehle se tay karna ke kis level par ghalti maan kar nikalna hai. Zyada indicators lagane se faisla behtar nahi hota.'],
+['Indicator ishara hai, hukum nahi','Plan khareedne se pehle likhein'],
+[['RSI 80 ko aam taur par kya kehte hain?',['Overbought','Oversold','Band market'],0,'70 se upar.'],
+['Moving average kya hai?',['Kuch dinon ke prices ka ausat','Broker ki fees'],0,'Average jo har din aage barhta hai.']],
+[C('technical-analysis')]],
+[5,'Diversification aur taqseem',
+['Sare ande aik tokri mein na rakhein. Paisa mukhtalif sectors (bank, cement, fertilizer, energy, technology waghera) aur asset types mein baantein.',
+'Misaal: Rs 30,000 aik hi share mein ho aur woh 40% gire to Rs 12,000 nuqsan. Wohi paisa 6 companies mein barabar ho to aik ke 40% girne se Rs 2,000.',
+'Har mahine aik muqarrara raqam lagana (rupee cost averaging) market ka "sahi waqt" pakarne ki fikar kam karta hai. Nuqsan phir bhi ho sakta hai.'],
+['Aik hi sector ke 6 shares asal diversification nahi','Saal mein aik do dafa apni taqseem dekhein'],
+[['6 barabar hisson mein se aik (Rs 5,000) 40% gire, nuqsan?',['Rs 2,000','Rs 12,000','Rs 5,000'],0,'5,000 ka 40%.'],
+['Har mahine muqarrara raqam lagana kehlata hai?',['Rupee cost averaging','IPO','Dividend'],0,'Mehnge mein kam, saste mein zyada shares milte hain.']],
+[C('portfolio-management-and-asset-allocation'),['Market timing par blog',K+'blogs/why-you-shouldn-t-try-to-time-the-market']]],
+[5,'Aam ghaltiyan',
+['Tip ya WhatsApp group par khareedna. Price bhaagta dekh kar kood parna (FOMO). Girte hi ghabra kar bechna.',
+'Nuqsan poora karne ke liye aur bara risk lena. Baar baar trading. Udhaar ka paisa lagana. Emergency fund ke baghair shuru karna.',
+'Ilaj: khareedne se pehle 3 lines likhein: kyun khareed raha hoon, kitni muddat ke liye, kis surat mein bechunga. Is app ke Journal mein bhi likh sakte hain.'],
+['Jazbat nahi, likha hua plan','Pehle 6 mahine chhoti raqam aur seekhna'],
+[['Group mein tip aayi "kal double". Aap?',['Foran khareedein','Ignore karein aur khud tehqeeq karein'],1,'Aisi tips aksar phansane ke liye hoti hain.'],
+['Khareedne se pehle kya likhein?',['Wajah, muddat aur bechne ki shart','Sirf price'],0,'Baad mein jazbati faisle se bachata hai.']],
+[['PSX blog: market corrections',K+'blogs/investing-in-the-market-and-market-corrections']]],
+[5,'Fraud se bachao aur aap ka action plan',
+['Khatre ki nishaniyan: guaranteed ya mahana bhaari munafa, jaldi karne ka dabao, naye log lane par commission, zaati account mein paisa, password/OTP maangna, bina license "adviser".',
+'Masla ho to pehle broker ko likh kar shikayat karein, phir PSX investor complaints aur SECP (Service Desk) se rabta karein. SECP ki Jama Punji website par bhi agahi ka mawad hai.',
+'Action plan: (1) budget, (2) emergency fund, (3) maqsad aur muddat, (4) PSX "My Portfolio" par farzi practice, (5) broker tasdeeq aur account, (6) chhoti raqam, (7) har teen mahine review. Mubarak ho, course mukammal!'],
+['Jo samajh na aaye us mein paisa na lagayein','Har saal fees, tax aur hadein dobara check karein'],
+[['"Mahana 10% pakka munafa" ka waada?',['Acha mauqa','Fraud ki alamat'],1,'Market mein pakka bhaari return nahi hota.'],
+['Asli paisa lagane se pehle?',['Practice portfolio','Udhaar','Tip'],0,'Ghalti muft mein seekhein.']],
+[W('My Portfolio practice webinar','397e75b1-17d3-484d-9064-59e9202fc550'),['Investor ke huqooq',K+'blogs/know-your-rights-as-an-investor'],['Jama Punji (SECP)','https://www.jamapunji.pk/']]]
+];
+const get=()=>{const v=load('finlit');return {done:v.done||{},last:v.last}};
+const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
+const next=d=>L.findIndex((x,i)=>!d[i+1]);
+let open=null;
+function view(n){open=n;if(n!==null){const s=get();keep('finlit',{done:s.done,last:n+1});later()}renderLearn();scrollTo(0,0)}
+function renderLearn(){
+ const box=$('learnbox');if(!box)return;
+ const {done,last}=get(),total=L.filter((x,i)=>done[i+1]).length,list_=open===null;
+ $('learnsum').textContent=total+' / '+L.length+' sabaq mukammal';$('learnmeter').style.width=total/L.length*100+'%';
+ box.innerHTML='';
+ if(list_){
+  // continue with the lesson left half-way, otherwise the first one not finished
+  const n=last&&!done[last]?last-1:next(done);
+  const go=el('button',n<0?'Course mukammal ✓ (pehla sabaq dobara)':(total||last?'Jari rakhein: ':'Shuru karein: ')+'Sabaq '+(n+1)+', '+L[n][1],'full');go.type='button';go.id='learngo';go.onclick=()=>view(n<0?0:n);box.append(go);
+  PARTS.forEach((part,p)=>{const mine=L.map((x,i)=>[x,i]).filter(([x])=>x[0]===p);
+   box.append(el('h2','Hissa '+(p+1)+': '+part+' ('+mine.filter(([x,i])=>done[i+1]).length+'/'+mine.length+')'));
+   const ul=el('ul',undefined,'lessonlist');mine.forEach(([x,i])=>{const li=el('li'),b=el('button',(done[i+1]?'✓ ':'')+(i+1)+'. '+x[1],done[i+1]?'done':'');b.type='button';b.onclick=()=>view(i);li.append(b);ul.append(li)});box.append(ul)});
+  return}
+ const [p,title,text,points,quiz,links]=L[open],i=open;
+ const all=el('button','‹ Sab sabaq','linkbtn');all.type='button';all.onclick=()=>view(null);box.append(all);
+ box.append(el('small','Hissa '+(p+1)+': '+PARTS[p]+' · Sabaq '+(i+1)+' / '+L.length));box.append(el('h2',title));
+ const card=el('div',undefined,'panel lesson');text.forEach(t=>card.append(el('p',t)));card.append(el('b','Yaad rakhein'));const ul=el('ul');points.forEach(t=>ul.append(el('li',t)));card.append(ul);box.append(card);
+ box.append(el('h2','Quiz'));
+ const right=new Set();
+ const finish=el('button',done[i+1]?'✓ Mukammal ho chuka':'Sabaq mukammal','full');finish.type='button';finish.id='learndone';finish.disabled=!done[i+1];
+ const hint=el('small',done[i+1]?'':'Dono sawalon ka sahi jawab dein, phir yeh button chalega.');
+ quiz.forEach(([q,opts,ok,why],qn)=>{const d=el('div',undefined,'panel quiz'),out=el('small');out.setAttribute('role','status');d.append(el('b',(qn+1)+'. '+q));
+  // shown in a random order, so the right answer is not always in the same place
+  opts.map((o,k)=>[o,k,Math.random()]).sort((a,b)=>a[2]-b[2]).forEach(([o,k])=>{const b=el('button',o,'opt');b.type='button';b.onclick=()=>{d.querySelectorAll('.opt').forEach(x=>x.classList.remove('yes','no'));b.classList.add(k===ok?'yes':'no');out.textContent=k===ok?'Sahi ✓ '+why:'Dobara koshish karein.';
+    if(k===ok)right.add(qn);else right.delete(qn);if(!get().done[i+1])finish.disabled=right.size<quiz.length};d.append(b)});
+  d.append(out);box.append(d)});
+ finish.onclick=()=>{const s=get();if(!s.done[i+1]){s.done[i+1]=today();keep('finlit',s);log('Finished finance lesson '+(i+1));later();cheer()}view(i+1<L.length?i+1:null)};
+ box.append(hint,finish);
+ box.append(el('h2','Mazeed seekhein (PSX, English)'));const more=el('ul',undefined,'lessonlist');
+ links.forEach(([label,href])=>{const li=el('li'),a=el('a',label+' ↗');a.href=href;a.target='_blank';a.rel='noopener';li.append(a);more.append(li)});box.append(more);
+ const nav=el('div',undefined,'learnnav');[[i-1,'‹ Pichla sabaq'],[i+1,'Agla sabaq ›']].forEach(([n,label])=>{const b=el('button',label);b.type='button';b.disabled=n<0||n>=L.length;b.onclick=()=>view(n);nav.append(b)});box.append(nav)}
+window.renderLearn=renderLearn;window.learnHome=()=>{open=null;renderLearn()};window.LESSONS=L;
+})();
