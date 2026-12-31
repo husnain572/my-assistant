@@ -57,7 +57,7 @@ async function syncNow(tries=0){
   // anything changed on this device while we were online is kept
   const now=await localData(),next=merge3(mine,now,merged);
   if(!same(next,now)){await applyData(next);stale=true}
-  localStorage.setItem('syncbase',JSON.stringify(merged));
+  localStorage.setItem('syncbase',JSON.stringify(merged));localStorage.setItem('syncok',Date.now());
   lastPull=Date.now();syncSay('Synced at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
  }catch(e){
   if((e.status===409||e.status===422)&&tries<3){syncing=false;return syncNow(tries+1)}
@@ -66,7 +66,14 @@ async function syncNow(tries=0){
  redraw()}
 
 let lastPull=0;
-function syncSay(text){const el=document.getElementById('syncstate');el.textContent=syncConf()?text:'Sync is off';document.getElementById('syncoff').hidden=!syncConf()}
+function syncSay(text){const el=document.getElementById('syncstate');el.textContent=syncConf()?text:'Sync is off';document.getElementById('syncoff').hidden=!syncConf();syncCheck()}
+// a clear warning on Today whenever there is no recent copy of the data online
+const SYNC_LATE=12*3600000;
+function syncCheck(){
+ const on=syncConf(),ok=+localStorage.getItem('syncok'),late=on&&ok&&Date.now()-ok>SYNC_LATE,failed=on&&$('syncstate').textContent.startsWith('Not synced:')&&!$('syncstate').textContent.endsWith('no connection');
+ $('syncwarn').hidden=!!on&&!late&&!failed;
+ $('syncwarnhead').textContent=!on?'Your data has no online copy':'Your data is not backed up online';
+ $('syncwarntext').textContent=!on?'Sync is off on this device. Turn it on in Settings. If your data has disappeared, this also brings it back.':failed?$('syncstate').textContent+'. Open Settings and fix the token.':'Last copy saved '+new Date(ok).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'. Connect to the internet and keep the app open for a minute.'}
 // redraw after new data arrives, but never while the user is typing
 function redraw(){
  const a=document.activeElement;if(!stale||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'))return;
@@ -80,6 +87,9 @@ async function tick(){
  if(Date.now()-lastPull>30000||(db&&(!base||!same(await localData(),JSON.parse(base))))){if(Date.now()-lastPull>4000)await syncNow()}
  redraw()}
 function startSync(){
+ // ask the browser not to clear this app's data on its own when space runs low
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ $('syncfix').onclick=()=>show('settings');
  const conf=syncConf();if(conf)$('syncrepo').value=conf.repo;
  $('syncon').onclick=async()=>{
   const repo=$('syncrepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/*$/,''),token=$('synctoken').value.trim()||(syncConf()||{}).token;
@@ -90,9 +100,9 @@ function startSync(){
    const before=syncConf();if(!before||before.repo!==repo)localStorage.removeItem('syncbase');
    localStorage.setItem('sync',JSON.stringify({repo,token}));$('synctoken').value='';stale=true;await syncNow()
   }catch(e){$('syncstate').textContent=e.status?e.message:'No connection'}};
- $('syncoff').onclick=()=>{localStorage.removeItem('sync');localStorage.removeItem('syncbase');syncSay('')};
+ $('syncoff').onclick=()=>{localStorage.removeItem('sync');localStorage.removeItem('syncbase');localStorage.removeItem('syncok');syncSay('')};
  syncSay('Waiting to sync');
- setInterval(tick,3000);
+ setInterval(tick,3000);setInterval(syncCheck,60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastPull=0;tick()}else syncNow()});
  addEventListener('online',()=>{lastPull=0;tick()})}
 startSync();

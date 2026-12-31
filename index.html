@@ -191,10 +191,12 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 #learnbox .lessonlist a{display:block;padding:11px 14px;color:inherit;text-decoration:none;font-weight:600}
 #zadd button.minus{background:var(--card);color:var(--late);border:1px solid var(--late)}
 :root[data-theme=dark] #nowbtn.ok,:root[data-theme=dark] #tmonth .good{color:#10160f}
+#syncwarn{border:2px solid var(--late);margin-bottom:12px}#syncwarn b,#syncwarn small{display:block}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
 <div id="backupnote" class="panel" hidden><b>Back up your data</b><small>Keep a copy of your data in a file.</small><button type="button" class="full" id="backupnow">Download backup</button></div>
+<div id="syncwarn" class="panel" hidden><b id="syncwarnhead"></b><small id="syncwarntext"></small><button type="button" class="full" id="syncfix">Open Settings</button></div>
 <div id="now" hidden><small id="nowlabel"></small><div id="nowtext"></div><small id="nowtime"></small><button id="nowbtn"></button></div>
 <div id="board"><div class="panel" id="sleeppanel"><h2>Prayers and sleep</h2><small id="praysum"></small><div id="praychips"></div><form id="sleepadd"><label>Slept at (last night)<input type="time" id="bed" required></label><label>Woke up at<input type="time" id="wake" required></label><button>Save</button></form><div id="sleepdone" hidden><ul id="sleepticks"></ul><button type="button" class="full" id="sleepchange">Change sleep or wake time</button></div><small id="sleepsum"></small></div>
 <div class="panel" id="focuspanel"><h2>This week's focus</h2><ul id="focus"></ul></div>
