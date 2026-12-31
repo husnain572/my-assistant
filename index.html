@@ -463,20 +463,19 @@ function item(main,sub,buttons){
 let shownMonth=new Date(),picked=today();
 async function renderCalendar(){
  if(!db)return;
- const t=await all('tasks'),lessons=load('plan_study').list||[],done=load('studydone'),y=shownMonth.getFullYear(),m=shownMonth.getMonth();
+ const t=await all('tasks'),y=shownMonth.getFullYear(),m=shownMonth.getMonth();
  $('month').textContent=shownMonth.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
  $('grid').innerHTML='';
  ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(v=>{const x=document.createElement('small');x.textContent=v;$('grid').append(x)});
  for(let i=0;i<(new Date(y,m,1).getDay()+6)%7;i++)$('grid').append(document.createElement('span'));
  for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
   const k=new Date(y,m,n).toLocaleDateString('en-CA'),x=document.createElement('button'),marks=document.createElement('i');
-  x.type='button';x.textContent=n;marks.textContent=(list('jobs').some(j=>j.due===k&&j.status==='To apply')?'💼':'')+(lessons.some(l=>l.date===k)?'📚':'')+(t.some(v=>v.due===k)?'•':'');x.append(marks);
+  x.type='button';x.textContent=n;marks.textContent=(list('jobs').some(j=>j.due===k&&j.status==='To apply')?'💼':'')+(t.some(v=>v.due===k)?'•':'');x.append(marks);
   x.className=(k===picked?'pick ':'')+(k===today()?'today':'');x.onclick=()=>{picked=k;renderCalendar()};$('grid').append(x)}
  $('dayname').textContent=new Date(picked+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
  $('dayitems').innerHTML='';
  list('arealog').filter(x=>x.date===picked).forEach(x=>$('dayitems').append(item(x.what,x.cat+' · '+hm(x.min),[])));
  list('jobs').filter(j=>j.due===picked).forEach(j=>$('dayitems').append(item(j.name,'Job deadline · '+j.status,[])));
- lessons.filter(l=>l.date===picked).forEach(l=>$('dayitems').append(item('AI/ML course: '+l.topic,lessonDays(l.day)+(done[l.date]?' · done':' · not done yet')+'. Tick it on Today or Study.',[])));
  t.filter(v=>v.due===picked).forEach(v=>$('dayitems').append(row(v.title,v.cat,v.done,'',async c=>{v.done=c;v.doneOn=c?today():null;await put('tasks',v);await render();renderCalendar()})));
  if(!$('dayitems').children.length)$('dayitems').append(empty('Nothing on this day.'));
 }
