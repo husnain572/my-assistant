@@ -120,7 +120,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:max(env(safe-
 .tcard{text-align:center}#tdays{font:600 3.2rem Georgia,serif;margin:6px 0 0}#tclock{font-size:1.6rem;font-variant-numeric:tabular-nums;margin:0 0 6px;color:var(--a)}
 .tmain{width:100%;background:var(--a);border-color:var(--a);color:#fff;font-weight:700}#tcalm{margin-top:12px;padding:16px}.tacts{display:flex;gap:8px;margin-top:10px}.tacts button{flex:1}.terr{color:var(--late)}
 .tstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}.tstats b{display:block;font:600 1.5rem Georgia,serif}
-#tgoals{display:flex;flex-wrap:wrap;gap:8px}#tgoals span{border:1px solid var(--line);border-radius:20px;padding:7px 12px;color:var(--dim)}#tgoals span.got{background:var(--b);border-color:var(--b);color:#fff}
+#tgoals{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#tgoals button{border:1px solid var(--line);border-radius:20px;padding:7px 12px;color:var(--dim)}#tgoals button.got{background:var(--b);border-color:var(--b);color:#fff}
 .panel ul{list-style:none;padding:0;margin:0}.tadd{display:flex;gap:8px;margin-top:8px}.tadd button{flex:none}
 #calm{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;overflow:auto}#calm[hidden]{display:none}#breath{font:600 2.2rem Georgia,serif;margin:0}#calm ul{list-style:none;padding:0}#calm li{background:var(--card);padding:10px 16px}.tips{color:var(--dim)}#calmok{min-width:200px}
 li.lesson span,li.lesson small,li.lesson em{display:block}li.lesson em{font-style:normal;font-size:.9rem}
@@ -145,10 +145,11 @@ li.lesson{padding:4px 0}li.lesson>b{display:block;padding:10px 4px 0;color:var(-
 .tgrid,.tcol{min-width:0}.tcol>.panel{margin:12px 0 0}.tstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.tstats .panel{margin:0;padding:12px 6px}.tstats b{font-size:1.15rem;white-space:nowrap}
 #tmonth{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#tmonth span{aspect-ratio:1;max-height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--line);color:var(--dim);font-size:.8rem}#tmonth .good,.tkey i.good{background:var(--b);border-color:var(--b);color:#fff}#tmonth .fell,.tkey i.fell{background:var(--late);border-color:var(--late);color:#fff}#tmonth .today{outline:2px solid var(--a);outline-offset:1px}
 .tkey{display:block;margin-top:10px}.tkey i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--line);margin:0 4px 0 10px}.tkey i:first-child{margin-left:0}
-#tgoals{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}#tgoals span{text-align:center;border-radius:12px}#tgoals span.got::before{content:"✓ "}#tgoals span.next{border-color:var(--a);color:var(--a);font-weight:700}#tpast summary{cursor:pointer;font-weight:700}#tpast ul{margin-top:10px}
+#tgoals{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}#tgoals button{text-align:center;border-radius:12px}#tgoals button.got::before{content:"✓ "}#tgoals button.next{border-color:var(--a);color:var(--a);font-weight:700}#tpast summary{cursor:pointer;font-weight:700}#tpast ul{margin-top:10px}
 @media(min-width:900px){.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}}
 nav button,.tiles .tile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.dragging{outline:2px dashed var(--a)!important;opacity:.7;cursor:grabbing}
 #goaladd label{display:block;font-size:.85rem;color:var(--dim)}#sleepbars .late i{background:var(--dim)!important;opacity:.6}
+#tgoals button{cursor:pointer;background:none;padding:9px 6px}#tgoals button.got{background:var(--b)}#tgoals button.chosen{border:2px solid var(--a);font-weight:700}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -202,7 +203,7 @@ nav button,.tiles .tile{-webkit-user-select:none;user-select:none;-webkit-touch-
 <div class="tstats"><div class="panel"><b id="tbest">0</b><small>best streak</small></div><div class="panel"><b id="ttotal">0</b><small>good days in total</small></div><div class="panel"><b id="trestarts">0</b><small>restarts</small></div></div>
 </div><div class="tcol">
 <div class="panel"><h2>Last 28 days</h2><div id="tmonth"></div><small class="tkey"><i class="good"></i>Counted <i class="fell"></i>Restarted <i></i>Not tracked</small><p id="tinsight" hidden></p></div>
-<div class="panel"><h2>Goals</h2><div id="tgoals"></div></div>
+<div class="panel"><h2>Goals</h2><small>Tap a goal to make it your target.</small><div id="tgoals"></div></div>
 <div class="panel"><h2>My reasons</h2><ul id="treasons"></ul><div class="tadd"><input id="treason" placeholder="Why am I doing this?" aria-label="New reason"><button type="button" id="taddbtn">Add</button></div></div>
 <details class="panel" id="tpast"><summary>Past streaks</summary><ul id="thistory"></ul></details>
 </div></div></section>
@@ -811,15 +812,15 @@ function timerTick(){const t=load('timer'),run=!!t.start,ms=run?Math.max(0,Date.
  $('tidle').hidden=run;$('trun').hidden=!run;$('tedit').textContent=run?'Change start time':'I started earlier';$('treset').hidden=!run;
  const best=Math.max(ms,...(t.history||[]).map(x=>x.at-x.from));$('tbest').textContent=best?span(best):'0';
  $('ttotal').textContent=Math.floor((ms+(t.history||[]).reduce((n,x)=>n+Math.max(0,x.at-x.from),0))/DAY);
- [...$('tgoals').children].forEach((c,i)=>{c.className=best>=GOALS[i]*DAY?'got':run&&GOALS.find(g=>g*DAY>ms)===GOALS[i]?'next':''});
+ [...$('tgoals').children].forEach((c,i)=>{const g=GOALS[i],aim=t.goal||(run&&GOALS.find(v=>v*DAY>ms));c.className=(best>=g*DAY?'got':'')+(g===aim&&!(run&&ms>=g*DAY)?' next':'')+(g===t.goal?' chosen':'');c.setAttribute('aria-pressed',g===t.goal)});
  drawMonth(t);
  if(!run)return;
  const unit=document.createElement('span');unit.textContent=d===1?' day':' days';$('tdays').replaceChildren(String(d),unit);$('tclock').textContent=two(ms%DAY/3600000)+':'+two(ms%3600000/60000)+':'+two(ms%60000/1000);$('tsince').textContent='since '+when(t.start);
- const next=GOALS.find(g=>g*DAY>ms);
- $('tbar').style.strokeDashoffset=628.3*(1-(next?ms/(next*DAY):1));
- $('tdate').textContent=next?'You reach it on '+when(t.start+next*DAY):'';
+ const next=t.goal||GOALS.find(g=>g*DAY>ms),reached=next&&ms>=next*DAY;
+ $('tbar').style.strokeDashoffset=628.3*(1-(next&&!reached?ms/(next*DAY):1));
+ $('tdate').textContent=next&&!reached?'You reach it on '+when(t.start+next*DAY):'';
  const why=t.reasons||[];$('twhy').textContent=why.length?'“'+why[Math.floor(Date.now()/DAY)%why.length]+'”':'';
- $('tnext').textContent=next?'Next goal: '+next+(next===1?' day':' days')+' · '+span(next*DAY-ms)+' to go':'All goals reached. Keep going.'}
+ $('tnext').textContent=reached?'✓ You reached your '+next+' day target. Tap a bigger goal.':next?(t.goal?'Your target: ':'Next goal: ')+next+(next===1?' day':' days')+' · '+span(next*DAY-ms)+' to go':'All goals reached. Keep going.'}
 function drawMonth(t){const box=$('tmonth'),now=Date.now(),streaks=[...(t.history||[]).map(x=>[x.from,x.at]),...(t.start?[[t.start,now]]:[])],cells=[];
  for(let n=27;n>=0;n--){const a=new Date();a.setHours(0,0,0,0);a.setDate(a.getDate()-n);const from=a.getTime(),to=from+DAY-1;
   cells.push([a.getDate(),(t.history||[]).some(x=>x.at>=from&&x.at<=to)?'fell':streaks.some(([f,e])=>f<=to&&e>=from)?'good':'',n===0])}
@@ -837,7 +838,7 @@ function renderTimer(){const t=load('timer'),why=t.reasons||[],past=[...(t.histo
  const top=Object.entries(parts).sort((a,b)=>b[1]-a[1])[0];
  $('tinsight').hidden=past.length<3;$('tinsight').textContent=past.length<3?'':'Most of your restarts were '+top[0]+' ('+top[1]+' of '+past.length+'). Plan something for that time.';
  timerTick()}
-GOALS.forEach(g=>{const c=document.createElement('span');c.textContent=g+(g===1?' day':' days');$('tgoals').append(c)});
+GOALS.forEach(g=>{const c=document.createElement('button');c.type='button';c.textContent=g+(g===1?' day':' days');c.onclick=()=>{const t=load('timer');timerSave({...t,goal:t.goal===g?0:g})};$('tgoals').append(c)});
 const localStamp=ms=>new Date(ms-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
 $('tstart').onclick=()=>timerSave({...load('timer'),start:Date.now()});
 $('tedit').onclick=()=>{$('twhen').value=localStamp(load('timer').start||Date.now());$('twhen').max=localStamp(Date.now());$('terr').textContent='';$('tresetbox').hidden=true;$('teditbox').hidden=false};
