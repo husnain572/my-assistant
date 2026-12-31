@@ -182,12 +182,14 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 #board .habitlist{max-height:17.4rem;overflow-y:auto;overscroll-behavior:contain}
 .tiles4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}.tiles4 .panel{margin:0;padding:12px 6px;text-align:center}.tiles4 b,.tiles4 small{display:block}.tiles4 b{font-size:1.15rem}
 #sleepbox h3{font-size:.95rem;margin:16px 0 8px}#sleepbox>.zfold,#logbox{margin-top:12px}
+#praychips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 14px}#praychips button{padding:12px 2px;font-size:.76rem;border-radius:12px;background:none;border:1px solid var(--line);color:inherit;white-space:pre-line;line-height:1.5}#praychips button.on{background:var(--b);border-color:var(--b);color:#111;font-weight:700}
+#sleepticks li{display:block;margin-bottom:8px;font-size:.9rem}#praystats li{display:block;padding:12px 14px}#praystats p{display:flex;justify-content:space-between;margin:0 0 8px}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
 <div id="backupnote" class="panel" hidden><b>Back up your data</b><small>Keep a copy of your data in a file.</small><button type="button" class="full" id="backupnow">Download backup</button></div>
 <div id="now" hidden><small id="nowlabel"></small><div id="nowtext"></div><small id="nowtime"></small><button id="nowbtn"></button></div>
-<div id="board"><div class="panel" id="sleeppanel"><h2>Sleep and Fajr</h2><form id="sleepadd"><label>Slept at (last night)<input type="time" id="bed" required></label><label>Woke up at<input type="time" id="wake" required></label><label class="wide-field check"><input type="checkbox" id="fajr"> Fajr prayed on time</label><button>Save</button></form><div id="sleepdone" hidden><ul id="sleepticks"></ul><button type="button" class="full" id="sleepchange">Change sleep or wake time</button></div><small id="sleepsum"></small></div>
+<div id="board"><div class="panel" id="sleeppanel"><h2>Prayers and sleep</h2><small id="praysum"></small><div id="praychips"></div><form id="sleepadd"><label>Slept at (last night)<input type="time" id="bed" required></label><label>Woke up at<input type="time" id="wake" required></label><button>Save</button></form><div id="sleepdone" hidden><ul id="sleepticks"></ul><button type="button" class="full" id="sleepchange">Change sleep or wake time</button></div><small id="sleepsum"></small></div>
 <div class="panel" id="focuspanel"><h2>This week's focus</h2><ul id="focus"></ul></div>
 <div class="panel" id="todo"><h2>Today's to-do</h2><small id="prisum"></small><div class="meter" id="prismeter"><i></i></div><ul id="priorities"></ul><ul id="todaystudy"></ul><button type="button" id="postpone" hidden>Can't finish? Move unfinished to tomorrow</button></div>
 <div class="panel"><div class="phead"><h2>Today's plan</h2><button type="button" id="planbtn">Edit times</button></div><ul id="slots"></ul><form id="planedit" hidden><div id="planrows"></div><button type="button" id="planadd">+ Add a slot</button><label class="planall"><input type="checkbox" id="planall" checked> Also change other days that have this same plan</label><p id="planmsg" role="alert"></p><div class="planacts"><button type="submit" id="plansave">Save</button><button type="button" id="plancancel">Cancel</button></div></form></div>
@@ -204,8 +206,9 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <div id="kmbox" hidden><h2>Walking and jogging totals</h2><div id="kmtabs"><button type="button" data-p="week">Weekly</button><button type="button" data-p="month">Monthly</button><button type="button" data-p="year">Yearly</button></div><ul id="kmtotals"></ul><h2 id="kmhead">This week (km)</h2><div id="kmbars" class="chart"></div></div>
 <h2 id="minhead">Last 7 days (minutes)</h2><div id="areabars" class="chart"></div>
 <details id="logbox" class="zfold"><summary id="logsum">Records</summary><small id="lognote"></small><ul id="logs"></ul></details>
+<div id="praybox" hidden><h2 id="prayhead">My prayers</h2><small>Prayed on time, last 28 days. Green: yes. Red: missed.</small><ul id="praystats"></ul></div>
 <div id="sleepbox" hidden><h2 id="sleephead">My sleep</h2><small id="sleepscore"></small><div id="sleeptiles" class="tiles4"></div>
-<h3>In bed on time (last 28 days)</h3><div id="sleepdots" class="hdots"></div><h3>Fajr on time (last 28 days)</h3><div id="fajrdots" class="hdots"></div><small>Green: yes. Red: no. Empty: not filled.</small>
+<h3>In bed on time (last 28 days)</h3><div id="sleepdots" class="hdots"></div><small>Green: yes. Red: no. Empty: not filled.</small>
 <h3>Last 7 days (hours slept)</h3><div id="sleepbars" class="chart"></div>
 <details id="nights" class="zfold"><summary id="nightsum">All nights</summary><ul id="sleeplog"></ul></details>
 <details class="zfold"><summary>Change my sleep goal</summary><form id="goaladd"><label>Go to bed by<input type="time" id="goalbed" required></label><label>Hours of sleep<input type="number" id="goalhours" min="4" max="12" step="0.5" inputmode="decimal" required></label><button>Save goal</button></form></details></div>
@@ -359,7 +362,7 @@ $('save').onclick=async()=>{
  if(gem)out.push(await check('Gemini','https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model),{'x-goog-api-key':gem}));
  if(groq)out.push(await check('Groq','https://api.groq.com/openai/v1/models',{Authorization:'Bearer '+groq}));
  $('keystate').textContent='Saved ✓ '+out.join(' ');processQueue()};
-$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),studypart:load('studypart'),iecdone:load('iecdone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),sleepgoal:load('sleepgoal'),navorder:list('navorder'),boardorder:load('boardorder'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget'),journey:load('journey'),timer:load('timer')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
+$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),studypart:load('studypart'),iecdone:load('iecdone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),sleepgoal:load('sleepgoal'),navorder:list('navorder'),boardorder:load('boardorder'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),prayers:load('prayers'),zikr:list('zikr'),ztarget:load('ztarget'),journey:load('journey'),timer:load('timer')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
 $('backupnow').onclick=()=>$('backup').click();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
@@ -492,8 +495,8 @@ async function renderReport(){
  zikrData().forEach(z=>{if(!z.target)return;const got=sum(z.days.filter(x=>days.includes(x.date)),x=>x.got),all_=z.target*days.length;add(z.name,got,all_,num(got)+' of '+num(all_))});
  const jd=days.filter(jog).length,km=+sum(list('arealog').filter(x=>days.includes(x.date)),x=>x.km||0).toFixed(2);add('Jogging',jd,days.length,jd+' of '+days.length+' days'+(km?' · '+km+' km':''));
  const doneT=t.filter(x=>x.done&&days.includes(x.doneOn)).length,openT=t.filter(x=>!x.done&&(!x.due||x.due<=today())).length;add('Tasks',doneT,doneT+openT,doneT+openT?doneT+' done · '+openT+' still open':'No tasks added');
- const sl=list('sleep').filter(x=>days.includes(x.date)),fj=sl.filter(x=>x.fajr).length;const ot=sl.filter(onTime).length;add('Sleep on time',ot,sl.length,sl.length?ot+' of '+sl.length+' nights in bed by '+sleepGoal().bed:'Sleep not filled yet');
- add('Fajr on time',fj,sl.length,sl.length?fj+' of '+sl.length+' mornings · average sleep '+hm(Math.round(sum(sl,sleptMin)/sl.length)):'Sleep not filled yet');
+ const sl=list('sleep').filter(x=>days.includes(x.date));const ot=sl.filter(onTime).length;add('Sleep on time',ot,sl.length,sl.length?ot+' of '+sl.length+' nights in bed by '+sleepGoal().bed:'Sleep not filled yet');
+ const pr=sum(days,k=>prayed(k).length);add('Prayers on time',pr,days.length*5,pr+' of '+days.length*5+(sl.length?' · average sleep '+hm(Math.round(sum(sl,sleptMin)/sl.length)):''));
  const first=days.length===1,word=p=>p===null?'No data':p>=80?'Good':first?'In progress':p>=50?'Fair':'Needs work';
  $('report').innerHTML='';
  rows.forEach(r=>{const d=document.createElement('div'),h=document.createElement('p'),n=document.createElement('b'),w=document.createElement('span'),m=document.createElement('div'),i=document.createElement('i'),c=document.createElement('small');
@@ -633,7 +636,7 @@ const hm=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const dayText=n=>dayKey(n).toLocaleDateString('en-CA');
 const logsOf=c=>list('arealog').filter(x=>x.cat===c);
 function weekMin(c){const from=dayText(6);return logsOf(c).filter(x=>x.date>=from&&x.date<=today()).reduce((n,x)=>n+x.min,0)}
-function openArea(c){area=c;$('what').value=c==='Health'?'Jogging':'';$('what').placeholder=c==='Health'?'What did you do?':'What did you do? For example, SQL practice';$('mins').value=c==='Health'?60:'';$('logdate').value=today();$('km').value='';$('km').hidden=$('kmbox').hidden=c!=='Health';$('areatodo').hidden=c==='Health';$('sleepbox').hidden=c!=='Health';$('logbox').open=c!=='Health';$('nights').open=false;document.querySelector('.back.home').textContent=c==='Health'?'‹ More':'‹ Tasks';show('area');if(c==='Health')document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='health'||x.dataset.tab==='more'));renderArea()}
+function openArea(c){area=c;$('what').value=c==='Health'?'Jogging':'';$('what').placeholder=c==='Health'?'What did you do?':'What did you do? For example, SQL practice';$('mins').value=c==='Health'?60:'';$('logdate').value=today();$('km').value='';$('km').hidden=$('kmbox').hidden=c!=='Health';$('areatodo').hidden=c==='Health';$('sleepbox').hidden=$('praybox').hidden=c!=='Health';$('logbox').open=c!=='Health';$('nights').open=false;document.querySelector('.back.home').textContent=c==='Health'?'‹ More':'‹ Tasks';show('area');if(c==='Health')document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='health'||x.dataset.tab==='more'));renderArea()}
 // walking and jogging added up by week (Monday to Sunday), month and year
 let kmPeriod='week';
 function renderKmTotals(){
@@ -762,16 +765,32 @@ $('goaladd').onsubmit=e=>{e.preventDefault();localStorage.setItem('sleepgoal',JS
 const clock=v=>new Date('2027-01-01T'+v).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 function renderSleepLog(){
  const all_=list('sleep'),rows=[...all_].sort((a,b)=>a.date<b.date?1:-1),goal=sleepGoal(),by=Object.fromEntries(all_.map(x=>[x.date,x]));
- const month=rows.filter(x=>x.date>=dayText(29)&&x.date<=today()),good=month.filter(onTime).length,fj=month.filter(x=>x.fajr).length;
+ const month=rows.filter(x=>x.date>=dayText(29)&&x.date<=today()),good=month.filter(onTime).length;
  let streak=0;for(let i=by[today()]?0:1;i<400&&by[dayText(i)]&&onTime(by[dayText(i)]);i++)streak++;
- $('sleeptiles').replaceChildren(...[[month.length?good+' of '+month.length:'–','nights on time'],[month.length?hm(Math.round(month.reduce((n,x)=>n+sleptMin(x),0)/month.length)):'–','average sleep'],[month.length?fj+' of '+month.length:'–','Fajr on time'],[streak,'on-time streak']].map(([v,t])=>{const d=document.createElement('div'),b=document.createElement('b'),c=document.createElement('small');d.className='panel';b.textContent=v;c.textContent=t;d.append(b,c);return d}));
+ $('sleeptiles').replaceChildren(...[[month.length?good+' of '+month.length:'–','nights on time'],[month.length?hm(Math.round(month.reduce((n,x)=>n+sleptMin(x),0)/month.length)):'–','average sleep'],[streak,'on-time streak']].map(([v,t])=>{const d=document.createElement('div'),b=document.createElement('b'),c=document.createElement('small');d.className='panel';b.textContent=v;c.textContent=t;d.append(b,c);return d}));
  $('sleepscore').textContent='Your goal: in bed by '+clock(goal.bed)+' and '+goal.hours+' hours of sleep. Numbers are for the last 30 days.';
- for(const[id,yes]of[['sleepdots',onTime],['fajrdots',x=>x.fajr]])$(id).replaceChildren(...Array.from({length:28},(_,n)=>{const k=dayText(27-n),i=document.createElement('i'),x=by[k];if(x)i.className=yes(x)?'y':'n';i.title=niceDay(k);return i}));
+ for(const[id,yes]of[['sleepdots',onTime]])$(id).replaceChildren(...Array.from({length:28},(_,n)=>{const k=dayText(27-n),i=document.createElement('i'),x=by[k];if(x)i.className=yes(x)?'y':'n';i.title=niceDay(k);return i}));
  $('nightsum').textContent='All nights ('+rows.length+')';
- $('sleeplog').replaceChildren(...rows.slice(0,30).map(x=>timerItem(new Date(x.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+hm(sleptMin(x)),clock(x.bed)+' to '+clock(x.wake)+' · '+(onTime(x)?'✓ on time':'✗ late')+' · '+(x.fajr?'✓':'✗')+' Fajr')));
+ $('sleeplog').replaceChildren(...rows.slice(0,30).map(x=>timerItem(new Date(x.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+hm(sleptMin(x)),clock(x.bed)+' to '+clock(x.wake)+' · '+(onTime(x)?'✓ on time':'✗ late'))));
  if(!rows.length)$('sleeplog').append(empty('No sleep recorded yet. Fill the Sleep box on Today in the morning.'));
 }
 
+// the five prayers, ticked when prayed on time; older records kept Fajr with the sleep entry
+const PRAYERS=['Fajr','Zuhr','Asr','Maghrib','Isha'];
+function prayed(k){return load('prayers')[k]||(list('sleep').some(x=>x.date===k&&x.fajr)?['Fajr']:[])}
+function renderPrayers(){
+ const mine=prayed(today()),el=(t,text,cls)=>{const x=document.createElement(t);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
+ $('praysum').textContent=mine.length+' of 5 prayed on time today';
+ $('praychips').replaceChildren(...PRAYERS.map(n=>{const on=mine.includes(n),x=el('button',(on?'✓':'○')+'\n'+n,on?'on':'');x.type='button';x.setAttribute('aria-pressed',on);
+  x.onclick=()=>{const d=load('prayers'),set=new Set(prayed(today()));on?set.delete(n):set.add(n);d[today()]=PRAYERS.filter(p=>set.has(p));localStorage.setItem('prayers',JSON.stringify(d));if(!on)cheer();renderPrayers();renderPrayerStats();renderReport()};return x}));
+ renderPrayerStats();
+}
+function renderPrayerStats(){
+ const recorded=[...Object.keys(load('prayers')),...list('sleep').map(x=>x.date)].sort(),first=recorded[0]||today(),el=(t,text,cls)=>{const x=document.createElement(t);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
+ $('praystats').replaceChildren(...PRAYERS.map(n=>{let days=0,hit=0;const dots=el('div',undefined,'hdots');
+  for(let i=27;i>=0;i--){const k=dayText(i),ok=prayed(k).includes(n),counts=ok||(i>0&&k>=first);if(counts)days++;if(ok)hit++;const dot=el('i',undefined,ok?'y':counts?'n':'');dot.title=niceDay(k);dots.append(dot)}
+  const li=el('li'),p=el('p');p.append(el('b',n),el('span',days?hit+' of '+days+' days':'–'));li.append(p,dots);return li}));
+}
 let sleepEdit=false;
 function renderSleep(){
  renderSleepLog();
@@ -779,9 +798,10 @@ function renderSleep(){
  // the box stays on Today all day: after saving, the Fajr tick stays in view
  $('sleeppanel').hidden=false;$('sleepadd').hidden=!!now&&!sleepEdit;$('sleepdone').hidden=!$('sleepadd').hidden;
  $('sleepticks').innerHTML='';
- if(now)$('sleepticks').append(row('Fajr prayed on time','Slept '+hm(sleptMin(now))+' ('+clock(now.bed)+' to '+clock(now.wake)+') · '+(onTime(now)?'on time':'late, goal '+clock(sleepGoal().bed)),!!now.fajr,'',v=>{keep('sleep',list('sleep').map(x=>x.date===today()?{...x,fajr:v}:x));if(v)cheer();renderSleep();renderReport()}));
- if(now){$('bed').value=now.bed;$('wake').value=now.wake;$('fajr').checked=now.fajr}
- $('sleepsum').textContent=week.length?'Last 7 days: slept on time '+week.filter(onTime).length+' of '+week.length+' · Fajr '+week.filter(x=>x.fajr).length+' of '+week.length+' recorded days':'Fill this each morning.';
+ if(now){const d=document.createElement('li');d.textContent='Slept '+hm(sleptMin(now))+' ('+clock(now.bed)+' to '+clock(now.wake)+') · '+(onTime(now)?'on time':'late, goal '+clock(sleepGoal().bed));$('sleepticks').append(d)}
+ renderPrayers();
+ if(now){$('bed').value=now.bed;$('wake').value=now.wake}
+ $('sleepsum').textContent=week.length?'Last 7 days: slept on time '+week.filter(onTime).length+' of '+week.length+' recorded nights':'Fill your sleep time each morning.';
 }
 async function renderWeek(){
  const saved=load('focus');
@@ -789,7 +809,7 @@ async function renderWeek(){
  $('focus').innerHTML='';(saved.items||[]).forEach((t,i)=>$('focus').append(row(t,'Set '+niceDay(saved.date),!!(saved.done||[])[i],'',v=>{const f=load('focus');(f.done=f.done||[])[i]=v;localStorage.setItem('focus',JSON.stringify(f));if(v){cheer();log('Completed: '+t)}renderWeek()})));
 }
 $('sleepchange').onclick=()=>{sleepEdit=true;renderSleep()};
-$('sleepadd').onsubmit=e=>{e.preventDefault();keep('sleep',[...list('sleep').filter(x=>x.date!==today()),{date:today(),bed:$('bed').value,wake:$('wake').value,fajr:$('fajr').checked}].slice(-400));sleepEdit=false;cheer();renderSleep();renderReport()};
+$('sleepadd').onsubmit=e=>{e.preventDefault();keep('sleep',[...list('sleep').filter(x=>x.date!==today()),{date:today(),bed:$('bed').value,wake:$('wake').value}].slice(-400));sleepEdit=false;cheer();renderSleep();renderReport()};
 $('weekadd').onsubmit=e=>{e.preventDefault();localStorage.setItem('focus',JSON.stringify({date:today(),items:['p1','p2','p3'].map(i=>$(i).value.trim()).filter(Boolean)}));e.target.reset();cheer();renderWeek()};
 renderSleep();renderWeek();
 function habits(){return localStorage.getItem('habits')?list('habits'):[{id:1,name:'Drink at least 12 glasses of water'},{id:2,name:'Quran recitation'},{id:3,name:'Read for 20 minutes'},{id:4,name:'Phone away before sleep'},{id:5,name:'1 hour jogging and walk'}]}
@@ -1000,6 +1020,7 @@ $('restore').onchange=async e=>{
   if(Array.isArray(b.navorder)){keep('navorder',b.navorder);applyOrder()}
   if(b.studydone)localStorage.setItem('studydone',JSON.stringify({...load('studydone'),...b.studydone}));
   if(Array.isArray(b.habits))keep('habits',b.habits);
+  if(b.prayers)localStorage.setItem('prayers',JSON.stringify({...load('prayers'),...b.prayers}));
   if(b.habitdone)localStorage.setItem('habitdone',JSON.stringify({...load('habitdone'),...b.habitdone}));
   if(Array.isArray(b.sleep))keep('sleep',[...new Map([...list('sleep'),...b.sleep].map(x=>[x.date,x])).values()]);
   if(b.focus&&b.focus.items)localStorage.setItem('focus',JSON.stringify(b.focus));
@@ -1051,7 +1072,7 @@ let shownDay=today();
 function newDay(){const now=today();if(now===shownDay)return;
  for(const id of ['jdate','zdate','mdate','logdate'])if($(id).value===shownDay)$(id).value=now;
  if($('jdate').value===now&&!load('jdraft').text)$('jtext').value='';
- $('bed').value=$('wake').value='';$('fajr').checked=false;picked=now;shownDay=now;
+ $('bed').value=$('wake').value='';picked=now;shownDay=now;
  renderDay();renderStudy();renderHabits();renderZikr();renderSleep();render()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)newDay()});setInterval(()=>db&&newDay(),60000);
 const panels=[...$('board').children],wide=matchMedia('(min-width:900px)');
