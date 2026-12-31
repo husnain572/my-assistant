@@ -178,6 +178,8 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 #kmtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}#kmtabs button{background:var(--card);border:1px solid var(--line);color:inherit}#kmtabs button.on{background:var(--b);border-color:var(--b);color:#111}
 #kmtotals li{display:block;padding:14px}#kmtotals p{display:flex;justify-content:space-between;gap:10px;margin:0 0 6px}#kmtotals .meter{margin:0 0 6px}
 .chart.many{gap:3px;padding-left:8px;padding-right:8px}.chart.many>div{min-width:0}.chart.many small{font-size:.62rem;white-space:nowrap}
+/* the Today box stays one height however many habits there are */
+#board .habitlist{max-height:17.4rem;overflow-y:auto;overscroll-behavior:contain}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -187,7 +189,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <div class="panel" id="focuspanel"><h2>This week's focus</h2><ul id="focus"></ul></div>
 <div class="panel" id="todo"><h2>Today's to-do</h2><small id="prisum"></small><div class="meter" id="prismeter"><i></i></div><ul id="priorities"></ul><ul id="todaystudy"></ul><button type="button" id="postpone" hidden>Can't finish? Move unfinished to tomorrow</button></div>
 <div class="panel"><div class="phead"><h2>Today's plan</h2><button type="button" id="planbtn">Edit times</button></div><ul id="slots"></ul><form id="planedit" hidden><div id="planrows"></div><button type="button" id="planadd">+ Add a slot</button><label class="planall"><input type="checkbox" id="planall" checked> Also change other days that have this same plan</label><p id="planmsg" role="alert"></p><div class="planacts"><button type="submit" id="plansave">Save</button><button type="button" id="plancancel">Cancel</button></div></form></div>
-<div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul><button type="button" class="full" id="habitsee">See habit analysis</button></div>
+<div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul><small id="habitscroll" hidden>Scroll inside the list to see all habits.</small><button type="button" class="full" id="habitsee">See habit analysis</button></div>
 <div class="panel"><h2>Zikr and charity</h2><div class="zikrnow"></div><small>Total till now</small><div class="ztotal"></div><button class="full" type="button" id="zikropen">Add today's count</button></div>
 </div></section>
 <section id="tasks" hidden><h1>Tasks</h1><h2>Add a task</h2><form id="add"><input id="title" placeholder="What do you need to do?" required><select id="cat" aria-label="Type"></select><input id="newcat" placeholder="Write the new type, for example Family" maxlength="30" hidden><span class="datebox"><input type="date" id="due" aria-label="Date"><span aria-hidden="true">Due date</span></span><select id="pri" aria-label="Priority"><option>Medium</option><option>High</option><option>Low</option></select><button>Add task</button></form>
@@ -789,7 +791,7 @@ function renderHabits(){
  const streak=id=>{let c=0;for(let i=mine.includes(id)?0:1;i<365&&(done[dayText(i)]||[]).includes(id);i++)c++;return c};
  document.querySelectorAll('.habitsum').forEach(x=>x.textContent=all_.length?n+' of '+all_.length+' done today':'Add your first habit in Habits.');
  document.querySelectorAll('.habitmeter i').forEach(x=>x.style.width=(all_.length?n*100/all_.length:0)+'%');
- document.querySelectorAll('.habitlist').forEach(ul=>{ul.innerHTML='';all_.forEach(h=>{const c=streak(h.id);ul.append(row(h.name,c?'🔥 '+c+(c===1?' day':' days')+' in a row':'Not started yet',mine.includes(h.id),'',v=>{const d=load('habitdone'),set=new Set(d[today()]||[]);v?set.add(h.id):set.delete(h.id);d[today()]=[...set];localStorage.setItem('habitdone',JSON.stringify(d));if(/jog|walk/i.test(h.name)){linkJog('plan',v);renderDay()}if(v)cheer();renderHabits();renderReport()}))})});
+ $('habitscroll').hidden=all_.length<=4;document.querySelectorAll('.habitlist').forEach(ul=>{const at=ul.scrollTop;setTimeout(()=>ul.scrollTop=at);ul.innerHTML='';all_.forEach(h=>{const c=streak(h.id);ul.append(row(h.name,c?'🔥 '+c+(c===1?' day':' days')+' in a row':'Not started yet',mine.includes(h.id),'',v=>{const d=load('habitdone'),set=new Set(d[today()]||[]);v?set.add(h.id):set.delete(h.id);d[today()]=[...set];localStorage.setItem('habitdone',JSON.stringify(d));if(/jog|walk/i.test(h.name)){linkJog('plan',v);renderDay()}if(v)cheer();renderHabits();renderReport()}))})});
  renderHabitStats(all_,done);
  $('habitedit').innerHTML='';
  all_.forEach(h=>$('habitedit').append(item(h.name,'',[['✕','Delete',()=>{if(confirm('Remove "'+h.name+'"?')){keep('habits',habits().filter(x=>x.id!==h.id));renderHabits()}}]])));
