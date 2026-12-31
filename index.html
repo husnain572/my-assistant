@@ -134,15 +134,20 @@ li.lesson{padding:4px 0}li.lesson>b{display:block;padding:10px 4px 0;color:var(-
 #zikr .zikrnow .z{display:grid;grid-template-columns:minmax(0,1fr) 7.6rem;gap:12px;align-items:center}.ztot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:center}.ztot b{display:block;font:600 1.1rem Georgia,serif;overflow-wrap:anywhere}
 #zfull,#zmore{width:100%;margin-top:10px}.zfold{margin-top:14px}.zfold summary{cursor:pointer;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600}.zfold form{margin-top:10px}
 #zlog{list-style:none;padding:0}#zlog li.zday{padding:10px 12px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{padding:6px 10px;font-size:.85rem}
+#verdict{font-weight:700;margin:0 0 8px}.rrow{padding:10px 0;border-top:1px solid var(--line)}.rrow p{display:flex;justify-content:space-between;gap:8px;margin:0}.rrow .meter{margin:6px 0 4px}.rrow span{color:var(--dim)}.rrow span.good{color:var(--b);font-weight:700}.rrow span.fair{color:var(--a)}.rrow span.low{color:var(--late);font-weight:700}
+#repdaily{overflow-x:auto}#repdaily table{width:100%;border-collapse:collapse;font-size:.85rem}#repdaily th,#repdaily td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}#jstart{margin-top:8px}
+@media(min-width:900px){#board .panel.span{grid-column:1/-1}.panel.span .zikrnow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.panel.span #slots,.panel.span .habitlist{columns:2;column-gap:18px}.panel.span #slots li,.panel.span .habitlist li{break-inside:avoid}}
+@media(min-width:900px){#board .col>.fill{display:flex;flex-direction:column}
+#board .col>.fill>ul#slots,#board .col>.fill>ul.habitlist{flex:1;display:flex;flex-direction:column}#board .col>.fill>ul#slots>li,#board .col>.fill>ul.habitlist>li{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+#board .col>.fill>.zikrnow{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}#board .col>.fill>button:last-child{margin-top:auto}}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
 <div id="backupnote" class="panel" hidden><b>Back up your data</b><small>Keep a copy of your data in a file.</small><button type="button" class="full" id="backupnow">Download backup</button></div>
 <div id="now" hidden><small id="nowlabel"></small><div id="nowtext"></div><small id="nowtime"></small><button id="nowbtn"></button></div>
 <div id="board"><div class="panel" id="sleeppanel"><h2>Sleep and Fajr</h2><form id="sleepadd"><label>Slept at (last night)<input type="time" id="bed" required></label><label>Woke up at<input type="time" id="wake" required></label><label class="wide-field check"><input type="checkbox" id="fajr"> Fajr prayed on time</label><button>Save</button></form><small id="sleepsum"></small></div>
-<div class="panel" id="weekpanel"><h2>Weekly review</h2><ul id="weekfacts"></ul><h2>3 main tasks for next week</h2><form id="weekadd"><input class="wide-field" id="p1" placeholder="First" required><input class="wide-field" id="p2" placeholder="Second"><input class="wide-field" id="p3" placeholder="Third"><button>Save my 3 tasks</button></form></div>
 <div class="panel" id="focuspanel"><h2>This week's focus</h2><ul id="focus"></ul></div>
-<div class="panel" id="todo"><h2>Today's to-do</h2><small id="prisum"></small><div class="meter" id="prismeter"><i></i></div><ul id="priorities"></ul><ul id="todaystudy"></ul><button type="button" id="postpone" hidden>Can't finish? Move AI/ML lesson to tomorrow</button></div>
+<div class="panel" id="todo"><h2>Today's to-do</h2><small id="prisum"></small><div class="meter" id="prismeter"><i></i></div><ul id="priorities"></ul><ul id="todaystudy"></ul><button type="button" id="postpone" hidden>Can't finish? Move unfinished to tomorrow</button></div>
 <div class="panel"><div class="phead"><h2>Today's plan</h2><button type="button" id="planbtn">Edit times</button></div><ul id="slots"></ul><form id="planedit" hidden><div id="planrows"></div><button type="button" id="planadd">+ Add a slot</button><label class="planall"><input type="checkbox" id="planall" checked> Also change other days that have this same plan</label><p id="planmsg" role="alert"></p><div class="planacts"><button type="submit" id="plansave">Save</button><button type="button" id="plancancel">Cancel</button></div></form></div>
 <div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul></div>
 <div class="panel"><h2>Zikr and charity</h2><div class="zikrnow"></div><small>Total till now</small><div class="ztotal"></div><button class="full" type="button" id="zikropen">Add today's count</button></div>
@@ -189,8 +194,11 @@ li.lesson{padding:4px 0}li.lesson>b{display:block;padding:10px 4px 0;color:var(-
 <div class="panel"><h2>Past streaks</h2><ul id="thistory"></ul></div></section>
 <div id="calm" hidden role="dialog" aria-label="Take a minute"><p id="breath" aria-live="polite"></p><p>This feeling will pass.</p><ul id="calmreasons"></ul><p class="tips">Stand up and leave the room · Make wudu · Drink water · Walk for 10 minutes · Put the phone away</p><button type="button" id="calmok">I am okay now</button></div>
 <section id="more" hidden><h1>More</h1><div class="tiles"><button class="tile" id="healthtile"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M3 12h4l2-6 4 13 2-7h6"/></svg>Health</button><button class="tile" data-go="timer"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timer</button><button class="tile" data-go="jobs"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Jobs</button><button class="tile" data-go="money"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.500" r="2.500"/><path d="M6 10v5M18 10v5"/></svg>Money</button><button class="tile" data-go="journal"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5"/></svg>Journal</button><button class="tile" data-go="habits"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Habits</button><button class="tile" data-go="zikr"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M12 21s-8-5-8-11a4.500 4.500 0 0 1 8-3 4.500 4.500 0 0 1 8 3c0 6-8 11-8 11z"/></svg>Zikr and charity</button><button class="tile" data-go="ideas"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11c.6.500 1 1.200 1 2h5c0-.800.4-1.500 1-2A6 6 0 0 0 12 3z"/></svg>Ideas pipeline</button><button class="tile" data-go="resources"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Resources</button><button class="tile" data-go="progress"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button><button class="tile" data-go="settings"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:10px"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button></div></section>
-<section id="progress" hidden><button class="back">‹ More</button><h1>Analytics</h1><button id="weekbtn" class="full" type="button">Open weekly review</button><h2>This week</h2><div id="stats"></div><h2>Plan done each day</h2><div id="bars"></div><h2>Study hours, last 7 days</h2><ul id="hours"></ul><h2>Tasks by type</h2><ul id="types"></ul><h2>Ideas by stage</h2><ul id="stages"></ul>
-<div class="panel"><h2>Recent activity</h2><ul id="activity"></ul></div></section>
+<section id="progress" hidden><button class="back">‹ More</button><h1>Weekly report</h1><small id="repdays"></small>
+<div class="panel"><p id="verdict"></p><div id="report"></div></div>
+<div class="panel"><h2>Day by day</h2><div id="repdaily"></div></div>
+<div class="panel"><h2>3 main tasks for next week</h2><form id="weekadd"><input class="wide-field" id="p1" placeholder="First" required><input class="wide-field" id="p2" placeholder="Second"><input class="wide-field" id="p3" placeholder="Third"><button>Save my 3 tasks</button></form></div>
+<details class="zfold"><summary>Change the date I started</summary><input type="date" id="jstart" aria-label="Start date"></details></section>
 <section id="settings" hidden><button class="back">‹ More</button><h1>Settings</h1>
 <h2>Look</h2><select id="theme" aria-label="Theme"><option value="auto">Same as phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
 <h2>My schedule</h2><label>Load plan file <input id="plan" type="file" accept=".json"></label><button id="ics" class="full">Add reminders to phone calendar</button>
@@ -298,7 +306,7 @@ $('save').onclick=async()=>{
  if(gem)out.push(await check('Gemini','https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model),{'x-goog-api-key':gem}));
  if(groq)out.push(await check('Groq','https://api.groq.com/openai/v1/models',{Authorization:'Bearer '+groq}));
  $('keystate').textContent='Saved ✓ '+out.join(' ');processQueue()};
-$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),studypart:load('studypart'),iecdone:load('iecdone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget'),timer:load('timer')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
+$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),studypart:load('studypart'),iecdone:load('iecdone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget'),journey:load('journey'),timer:load('timer')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
 $('backupnow').onclick=()=>$('backup').click();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
@@ -336,7 +344,7 @@ function postpone(){const l=[...(load('plan_study').list||[])].sort((a,b)=>a.dat
  localStorage.setItem('plan_study',JSON.stringify({list:next.sort((a,b)=>a.date<b.date?-1:1)}));localStorage.setItem('studypart',JSON.stringify(moved));renderStudy();renderDay();renderReport()}
 function renderStudy(){
  const list=load('plan_study').list||[],done=load('studydone'),part=load('studypart'),t=today();
- $('todaystudy').innerHTML='';$('lessons').innerHTML='';$('postpone').hidden=true;
+ $('todaystudy').innerHTML='';$('lessons').innerHTML='';updatePostpone();
  if(!list.length){const text='Load your plan file in Settings to see your lessons.';$('todaystudy').append(empty(text));$('lessons').append(empty(text));$('studysum').textContent='';$('meter').style.width='0';return}
  const nice=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
  const iecDone=load('iecdone');
@@ -353,12 +361,28 @@ function renderStudy(){
  if(now)$('todaystudy').append(make(now,'Today · '+nice(now.date)));
  if(late.length)$('todaystudy').append(make(late[0],'Catch up · '+nice(late[0].date)+' ('+late.length+' left)'));
  if(!now&&!late.length)$('todaystudy').append(empty('No lesson today.'));
- $('postpone').hidden=!(late.length||now&&!done[now.date]);
+ updatePostpone();
  $('studysum').textContent='AI/ML course: '+count+' of '+list.length+' days done · IEC bootcamp: '+Object.keys(load('iecdone')).length+' days done'+(late.length?' · '+late.length+' behind':'');
  $('meter').style.width=count*100/list.length+'%';
  list.forEach(x=>$('lessons').append(make(x,nice(x.date))));
 }
-$('postpone').onclick=()=>{if(confirm('Move all unfinished AI/ML lessons forward, starting tomorrow? Finished parts stay ticked. IEC bootcamp days do not move.'))postpone()};
+// what is still unfinished today: AI/ML lessons, tasks, and today's bootcamp study
+async function unfinished(){
+ const t=today(),l=load('plan_study').list||[],done=load('studydone'),tasks=db?await all('tasks'):[],next=dayKey(-1).toLocaleDateString('en-CA');
+ const lessons=l.filter(x=>x.date<=t&&!done[x.date]),open_=tasks.filter(x=>!x.done&&(!x.due||x.due<=t)),now=l.find(x=>x.date===t);
+ let boot=null;
+ if(now&&!load('iecdone')[t]){const title='IEC bootcamp catch-up: '+iecText(now.iec).toLowerCase()+' (from '+niceDay(t)+')';if(!tasks.some(x=>x.title===title))boot={title,cat:'AI/ML',due:next,pri:'High',done:false}}
+ return{lessons,open_,boot,next}}
+async function updatePostpone(){if(!db)return;const u=await unfinished();$('postpone').hidden=!(u.lessons.length||u.open_.length||u.boot)}
+$('postpone').onclick=async()=>{const u=await unfinished(),what=[];
+ if(u.lessons.length)what.push('AI/ML course: '+u.lessons.length+(u.lessons.length===1?' lesson':' lessons'));
+ if(u.boot)what.push("IEC bootcamp: today's study, added as a catch-up task");
+ if(u.open_.length)what.push('Tasks: '+u.open_.length);
+ if(!what.length||!confirm('Move these to tomorrow?\n\n'+what.join('\n')+'\n\nYour day plan and habits repeat every day, so they stay as they are.'))return;
+ for(const x of u.open_)await put('tasks',{...x,due:u.next});
+ if(u.boot)await put('tasks',u.boot);
+ if(u.lessons.length)postpone();
+ log('Moved unfinished work to tomorrow');await render();renderStudy();renderReport()};
 // edit today's times and activities
 function planRow(time,name,old){const r=document.createElement('div'),t=document.createElement('input'),n=document.createElement('input'),x=document.createElement('button');
  r.className='planrow';r.dataset.old=old||'';t.type='time';t.value=time;t.setAttribute('aria-label','Time');n.value=name;n.placeholder='Activity';n.setAttribute('aria-label','Activity');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Remove');x.onclick=()=>r.remove();r.append(t,n,x);$('planrows').append(r)}
@@ -392,26 +416,42 @@ $('plan').onchange=async e=>{
 };
 renderDay();renderStudy();setInterval(()=>{renderDay();renderStudy()},60000);
 function dayKey(n){const d=new Date();d.setDate(d.getDate()-n);return d}
+const journeyStart=()=>{let k=load('journey').start;if(!k){k=today();localStorage.setItem('journey',JSON.stringify({start:k}))}return k>today()?today():k};
 async function renderReport(){
  if(!db)return;
- const t=await all('tasks'),ticks=load('ticks'),plan=load('schedule');
- const open_=t.filter(x=>!x.done),late=open_.filter(x=>x.due&&x.due<today()).length;
- let tasks=0,jog=0,streak=0;const bars=[];
- for(let n=0;n<7;n++){
-  const d=dayKey(n),k=d.toLocaleDateString('en-CA'),slots=plan[d.getDay()]||[],done=ticks[k]||[];
-  const c=slots.filter(x=>done.includes(x[0])).length;
-  tasks+=t.filter(x=>x.done&&x.doneOn===k).length;
-  if(jogged(k)||slots.some(x=>/jog/i.test(x[1])&&done.includes(x[0])))jog++;
-  bars.unshift([d.toLocaleDateString('en-GB',{weekday:'short'}),slots.length?Math.round(c*100/slots.length):0]);
- }
- for(let n=0;n<365;n++){const k=dayKey(n).toLocaleDateString('en-CA');if((ticks[k]||[]).length||t.some(x=>x.done&&x.doneOn===k)||Object.values(load('studydone')).includes(k)||Object.values(load('iecdone')).includes(k)||Object.values(load('studypart')).some(p=>Object.values(p).includes(k))||list('arealog').some(x=>x.date===k))streak++;else if(n)break}
- renderMore(t,ticks,plan);renderDash(t,streak);renderWeek();
- $('stats').innerHTML='';
- const lessons=load('plan_study').list||[],sd=load('studydone');
- [['📚',lessons.filter(x=>sd[x.date]).length+'/'+lessons.length,'study days done'],['🔥',streak,'day streak'],['✅',tasks,'tasks done, 7 days'],['🏃',jog,'jog days, 7 days'],['📝',open_.length,'tasks left'+(late?' ('+late+' late)':'')]].forEach(([i,n,l])=>{
-  const d=document.createElement('div'),a=document.createElement('b'),c=document.createElement('small');a.textContent=i+' '+n;c.textContent=l;d.append(a,c);$('stats').append(d)});
- $('bars').innerHTML='';
- bars.forEach(([day,p])=>{const d=document.createElement('div'),i=document.createElement('i'),a=document.createElement('small');i.style.height=Math.max(p,3)+'px';i.title=p+'%';a.textContent=day;d.append(i,a);$('bars').append(d)});
+ const t=await all('tasks'),ticks=load('ticks'),plan=load('schedule'),start=journeyStart();
+ let streak=0;
+ for(let n=0;n<365;n++){const k=dayText(n);if(k<start)break;if((ticks[k]||[]).length||t.some(x=>x.done&&x.doneOn===k)||Object.values(load('studydone')).includes(k)||Object.values(load('iecdone')).includes(k)||Object.values(load('studypart')).some(p=>Object.values(p).includes(k))||list('arealog').some(x=>x.date===k))streak++;else if(n)break}
+ renderDash(t,streak);renderWeek();
+ // the last 7 days, but never before the day you started
+ const days=[];for(let n=0;n<7;n++){const k=dayText(n);if(k>=start)days.push(k)}
+ const lessons=load('plan_study').list||[],sd=load('studydone'),part=load('studypart'),iec=load('iecdone'),hd=load('habitdone'),hb=habits(),sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
+ const slotsOn=k=>plan[new Date(k+'T00:00').getDay()]||[],ticked=k=>slotsOn(k).filter(x=>(ticks[k]||[]).includes(x[0])).length;
+ const jog=k=>jogged(k)||slotsOn(k).some(x=>/jog/i.test(x[1])&&(ticks[k]||[]).includes(x[0]))||list('arealog').some(x=>x.date===k&&/jog|walk|run/i.test(x.what));
+ const mine=lessons.filter(x=>days.includes(x.date)),partsOn=x=>sd[x.date]?2:Object.keys(part[x.date]||{}).length;
+ const rows=[];
+ const add=(name,got,total,text)=>rows.push({name,pct:total?Math.min(100,Math.round(got*100/total)):null,text});
+ const planGot=sum(days,ticked),planAll=sum(days,k=>slotsOn(k).length);
+ add('Day plan',planGot,planAll,planGot+' of '+planAll+' slots done');
+ const pg=sum(mine,partsOn);add('AI/ML course',pg,mine.length*2,pg+' of '+mine.length*2+' parts done (videos and practice)');
+ const ig=days.filter(k=>iec[k]).length;add('IEC bootcamp',ig,days.length,ig+' of '+days.length+' days studied');
+ const hg=sum(days,k=>hb.filter(h=>(hd[k]||[]).includes(h.id)).length);add('Habits',hg,hb.length*days.length,hg+' of '+hb.length*days.length+' ticks');
+ zikrData().forEach(z=>{if(!z.target)return;const got=sum(z.days.filter(x=>days.includes(x.date)),x=>x.got),all_=z.target*days.length;add(z.name,got,all_,num(got)+' of '+num(all_))});
+ const jd=days.filter(jog).length,km=+sum(list('arealog').filter(x=>days.includes(x.date)),x=>x.km||0).toFixed(2);add('Jogging',jd,days.length,jd+' of '+days.length+' days'+(km?' · '+km+' km':''));
+ const doneT=t.filter(x=>x.done&&days.includes(x.doneOn)).length,openT=t.filter(x=>!x.done&&(!x.due||x.due<=today())).length;add('Tasks',doneT,doneT+openT,doneT+openT?doneT+' done · '+openT+' still open':'No tasks added');
+ const sl=list('sleep').filter(x=>days.includes(x.date)),fj=sl.filter(x=>x.fajr).length;add('Fajr on time',fj,sl.length,sl.length?fj+' of '+sl.length+' mornings · average sleep '+hm(Math.round(sum(sl,sleptMin)/sl.length)):'Sleep not filled yet');
+ const first=days.length===1,word=p=>p===null?'No data':p>=80?'Good':first?'In progress':p>=50?'Fair':'Needs work';
+ $('report').innerHTML='';
+ rows.forEach(r=>{const d=document.createElement('div'),h=document.createElement('p'),n=document.createElement('b'),w=document.createElement('span'),m=document.createElement('div'),i=document.createElement('i'),c=document.createElement('small');
+  d.className='rrow';n.textContent=r.name;w.textContent=r.pct===null?word(null):r.pct+'% · '+word(r.pct);w.className=r.pct===null?'':r.pct>=80?'good':first?'':r.pct>=50?'fair':'low';m.className='meter';i.style.width=(r.pct||0)+'%';m.append(i);c.textContent=r.text;h.append(n,w);d.append(h,m,c);$('report').append(d)});
+ const good=rows.filter(r=>r.pct>=80).map(r=>r.name),low=rows.filter(r=>r.pct!==null&&r.pct<50).map(r=>r.name);
+ $('verdict').textContent=first?'Day 1. This report fills up as you tick things today.':(good.length?'Going well: '+good.join(', ')+'. ':'')+(low.length?'Needs work: '+low.join(', ')+'.':'Nothing is far behind.');
+ $('repdays').textContent=niceDay(days[days.length-1])+' to '+niceDay(today())+' ('+days.length+(days.length===1?' day':' days')+') · streak '+streak+' · course '+lessons.filter(x=>sd[x.date]).length+' of '+lessons.length+' days overall';
+ const table=document.createElement('table'),head=table.insertRow();['Date','Plan','Course','IEC','Habits','Jog'].forEach(x=>{const h=document.createElement('th');h.textContent=x;head.append(h)});
+ days.forEach(k=>{const r=table.insertRow(),l=lessons.find(x=>x.date===k),n=slotsOn(k).length;
+  [niceDay(k),n?Math.round(ticked(k)*100/n)+'%':'-',l?partsOn(l)+'/2':'-',iec[k]?'✓':'✗',hb.filter(h=>(hd[k]||[]).includes(h.id)).length+'/'+hb.length,jog(k)?'✓':'✗'].forEach(v=>r.insertCell().textContent=v)});
+ $('repdaily').innerHTML='';$('repdaily').append(table);
+ if(document.activeElement!==$('jstart')){$('jstart').value=start;$('jstart').max=today()}
 }
 function list(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}}
 const keep=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
@@ -469,19 +509,11 @@ $('resadd').onsubmit=e=>{e.preventDefault();keep('resources',[...list('resources
 document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>show(x.dataset.go));
 document.querySelectorAll('.back:not(.home)').forEach(x=>x.onclick=()=>show('more'));
 renderIdeas();renderResources();
-function renderMore(t,ticks,plan){
- const sum={IEC:0,Prime:0},mins=v=>+v.slice(0,2)*60+ +v.slice(3);
- for(let n=0;n<7;n++){const d=dayKey(n),done=ticks[d.toLocaleDateString('en-CA')]||[],slots=plan[d.getDay()]||[];
-  slots.forEach((x,i)=>{const k=/IEC/.test(x[1])?'IEC':/^Prime/.test(x[1])?'Prime':'';if(k&&slots[i+1]&&done.includes(x[0]))sum[k]+=(mins(slots[i+1][0])-mins(x[0]))/60})}
- const fill=(id,rows,none)=>{$(id).innerHTML='';rows.forEach(([a,b])=>$(id).append(item(a,b,[])));if(!rows.length)$(id).append(empty(none))};
- fill('hours',Object.entries(sum).map(([k,v])=>[k,v.toFixed(1)+' hours']),'');
- fill('types',CATS.map(c=>[c,t.filter(x=>x.cat===c)]).filter(x=>x[1].length).map(([c,a])=>[c,a.filter(x=>x.done).length+' of '+a.length+' done']),'No tasks yet.');
- fill('stages',STAGES.map((v,n)=>[v,String(list('ideas').filter(x=>x.stage===n).length)]),'');
-}
 const rank=x=>({High:0,Medium:1,Low:2})[x.pri||'Medium'];
 function log(text){keep('activity',[{text,at:Date.now()},...list('activity')].slice(0,30))}
 function chip(name,color){const x=document.createElement('span');x.className='chip';x.style.setProperty('--c',color);x.innerHTML=document.querySelector('nav [data-tab="'+name+'"] svg').outerHTML;return x}
 function renderDash(t,streak){
+ updatePostpone();
  const now=today(),lessons=load('plan_study').list||[],sd=load('studydone'),ideas=list('ideas');
  const left=t.filter(x=>!x.done),late=left.filter(x=>x.due&&x.due<now).length,done=lessons.filter(x=>sd[x.date]).length;
  const mine=t.filter(x=>(!x.done&&(!x.due||x.due<=now))||x.doneOn===now).sort((a,b)=>a.done-b.done||rank(a)-rank(b)||(a.due||'9').localeCompare(b.due||'9'));
@@ -495,9 +527,6 @@ function renderDash(t,streak){
  CATS.forEach(c=>{const all_=t.filter(x=>x.cat===c),b=document.createElement('button'),d=document.createElement('span'),a=document.createElement('b'),v=document.createElement('small');a.textContent=c;const week=weekMin(c);v.textContent=(c==='Health'?'':all_.filter(x=>!x.done).length+' open · ')+(week?hm(week)+' this week':'no time recorded yet');d.append(a,v);const k=CATS.indexOf(c);b.append(chip(['tasks','progress','ideas','resources','study','home'][k%6],['#5b7aa6','#7a5c99','#b08a3e','#3f8a86','#c2503a','#4f7d55'][k%6]),d);b.onclick=()=>openArea(c);$('areas').append(b)});
  const used=list('activity'),since=+localStorage.getItem('lastbackup')||(used.length?used[used.length-1].at:Date.now());
  $('backupnote').hidden=!used.length||Date.now()-since<7*864e5;
- $('activity').innerHTML='';
- list('activity').slice(0,6).forEach(x=>$('activity').append(item(x.text,new Date(x.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),[])));
- if(!list('activity').length)$('activity').append(empty('What you do shows up here.'));
 }
 const STATUS=['To apply','Applied','Interview','Offer','Rejected'];
 const niceDay=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
@@ -631,22 +660,12 @@ function renderSleep(){
  $('sleepsum').textContent=week.length?'Last 7 days: average sleep '+hm(Math.round(week.reduce((n,x)=>n+sleptMin(x),0)/week.length))+' · Fajr '+week.filter(x=>x.fajr).length+' of '+week.length+' recorded days':'Fill this each morning.';
 }
 async function renderWeek(){
- const friday=new Date().getDay()===5,saved=load('focus');
- $('weekpanel').hidden=!friday&&!weekOpen;
+ const saved=load('focus');
  $('focuspanel').hidden=!(saved.items&&saved.items.length);
  $('focus').innerHTML='';(saved.items||[]).forEach((t,i)=>$('focus').append(row(t,'Set '+niceDay(saved.date),!!(saved.done||[])[i],'',v=>{const f=load('focus');(f.done=f.done||[])[i]=v;localStorage.setItem('focus',JSON.stringify(f));if(v){cheer();log('Completed: '+t)}renderWeek()})));
- if(!db)return;
- const t=await all('tasks'),plan=load('schedule'),ticks=load('ticks'),sd=load('studydone'),from=dayText(6),logs=list('arealog').filter(x=>x.date>=from&&x.date<=today()),sleep=list('sleep').filter(x=>x.date>=from&&x.date<=today());
- let study=0,jog=0;
- for(let n=0;n<7;n++){const k=dayText(n),done=ticks[k]||[],slots=plan[dayKey(n).getDay()]||[];let j=logs.some(x=>x.date===k&&/jog|walk|run/i.test(x.what))||jogged(k);
-  slots.forEach((x,i)=>{if(!done.includes(x[0]))return;if(/IEC|^Prime/.test(x[1])&&slots[i+1])study+=mins_(slots[i+1][0])-mins_(x[0]);if(/jog/i.test(x[1]))j=true});if(j)jog++}
- const rows=[['Study time ticked in day plan',hm(study)],['Other time recorded',hm(logs.reduce((n,x)=>n+x.min,0))],['Course study days done',String(Object.values(sd).filter(d=>d>=from).length)],['Jogging days',jog+' of 7'],['Tasks done',String(t.filter(x=>x.done&&x.doneOn>=from).length)],['Average sleep',sleep.length?hm(Math.round(sleep.reduce((n,x)=>n+sleptMin(x),0)/sleep.length)):'not recorded'],['Fajr on time',sleep.filter(x=>x.fajr).length+' of '+sleep.length+' recorded']];
- $('weekfacts').innerHTML='';rows.forEach(([a,b])=>$('weekfacts').append(item(a,b,[])));
 }
-let weekOpen=false;
-$('sleepadd').onsubmit=e=>{e.preventDefault();keep('sleep',[...list('sleep').filter(x=>x.date!==today()),{date:today(),bed:$('bed').value,wake:$('wake').value,fajr:$('fajr').checked}].slice(-400));cheer();renderSleep();renderWeek()};
-$('weekadd').onsubmit=e=>{e.preventDefault();localStorage.setItem('focus',JSON.stringify({date:today(),items:['p1','p2','p3'].map(i=>$(i).value.trim()).filter(Boolean)}));e.target.reset();weekOpen=false;cheer();renderWeek()};
-$('weekbtn').onclick=()=>{weekOpen=true;show('home');renderWeek();$('weekpanel').scrollIntoView()};
+$('sleepadd').onsubmit=e=>{e.preventDefault();keep('sleep',[...list('sleep').filter(x=>x.date!==today()),{date:today(),bed:$('bed').value,wake:$('wake').value,fajr:$('fajr').checked}].slice(-400));cheer();renderSleep();renderReport()};
+$('weekadd').onsubmit=e=>{e.preventDefault();localStorage.setItem('focus',JSON.stringify({date:today(),items:['p1','p2','p3'].map(i=>$(i).value.trim()).filter(Boolean)}));e.target.reset();cheer();renderWeek()};
 renderSleep();renderWeek();
 function habits(){return localStorage.getItem('habits')?list('habits'):[{id:1,name:'Drink at least 12 glasses of water'},{id:2,name:'Quran recitation'},{id:3,name:'Read for 20 minutes'},{id:4,name:'Phone away before sleep'},{id:5,name:'1 hour jogging and walk'}]}
 // bring a list saved earlier up to date, once
@@ -668,7 +687,7 @@ function renderHabits(){
 }
 // last 30 days per habit; today only counts once it is ticked
 function renderHabitStats(all_,done){
- const start=Object.keys(done).filter(k=>done[k].length).sort()[0]||today();
+ const start=journeyStart();
  const rows=all_.map(h=>{const from=h.id>1e12?new Date(h.id).toLocaleDateString('en-CA'):start;let days=0,hit=0;const dots=[];
   for(let i=0;i<30;i++){const k=dayText(i),ok=(done[k]||[]).includes(h.id);if(ok){hit++;days++}else if(i&&k>=from&&k>=start)days++;if(i<7)dots.unshift(ok?'●':'○')}
   return{h,hit,days,pct:days?Math.round(hit*100/days):0,dots:dots.join(' ')}}).sort((a,b)=>a.pct-b.pct);
@@ -736,6 +755,7 @@ $('ztargets').onsubmit=e=>{e.preventDefault();setTargets([0,1,2].map(i=>Math.max
 $('zikropen').onclick=()=>show('zikr');
 $('zfull').onclick=()=>{zAll=!zAll;renderZikr()};$('zmore').onclick=()=>{zOld=!zOld;$('zmore').textContent=zOld?'Show last 7 days only':'Show older and coming days';renderZikr()};
 renderZikr();setInterval(renderZikr,60000);
+$('jstart').onchange=()=>{if(!$('jstart').value)return;localStorage.setItem('journey',JSON.stringify({start:$('jstart').value}));renderReport();renderHabits()};
 $('ztargetbox').open=!load('ztarget').t;
 // streak timer
 const GOALS=[1,3,7,14,30,60,90,180,365],DAY=86400000;
@@ -813,6 +833,7 @@ $('restore').onchange=async e=>{
   if(b.study)localStorage.setItem('plan_study',JSON.stringify({list:b.study}));
   if(b.studypart)localStorage.setItem('studypart',JSON.stringify({...load('studypart'),...b.studypart}));
   if(b.iecdone)localStorage.setItem('iecdone',JSON.stringify({...load('iecdone'),...b.iecdone}));
+  if(b.journey&&b.journey.start)localStorage.setItem('journey',JSON.stringify(b.journey));
   if(b.studydone)localStorage.setItem('studydone',JSON.stringify({...load('studydone'),...b.studydone}));
   if(Array.isArray(b.habits))keep('habits',b.habits);
   if(b.habitdone)localStorage.setItem('habitdone',JSON.stringify({...load('habitdone'),...b.habitdone}));
@@ -863,13 +884,22 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)newDay
 const panels=[...$('board').children],wide=matchMedia('(min-width:900px)');
 // On a wide screen each panel goes to the shorter column, so no big gap is left.
 function balance(){const board=$('board'),two=wide.matches;
- if(!two){if(board.classList.contains('two')){board.classList.remove('two');panels.forEach(p=>{p.classList.remove('fill');board.append(p)});board.querySelectorAll('.col').forEach(c=>c.remove())}return}
+ if(!two){if(board.classList.contains('two')){board.classList.remove('two');panels.forEach(p=>{p.classList.remove('fill','span');board.append(p)});board.querySelectorAll('.col').forEach(c=>c.remove())}return}
  if($('home').hidden)return;
  if(!board.classList.contains('two')){board.classList.add('two');for(let n=0;n<2;n++){const c=document.createElement('div');c.className='col';board.append(c)}panels.forEach((p,i)=>board.querySelectorAll('.col')[i%2].append(p))}
- const cols=[...board.querySelectorAll('.col')],h=[0,0],want=[[],[]];panels.forEach(p=>p.classList.remove('fill'));
- panels.forEach(p=>{if(!p.offsetHeight)return;const n=h[0]<=h[1]?0:1;want[n].push(p);h[n]+=p.offsetHeight+14});
- want.forEach((list_,n)=>{const have=[...cols[n].children].filter(p=>p.offsetHeight);if(have.length!==list_.length||have.some((p,i)=>p!==list_[i])){const at=document.activeElement;list_.forEach(p=>cols[n].append(p));if(at&&at!==document.activeElement&&at.isConnected)at.focus()}
-  if(list_.length)list_[list_.length-1].classList.add('fill')})}
+ if(!$('planedit').hidden)return;
+ const cols=[...board.querySelectorAll('.col')];panels.forEach(p=>{p.classList.remove('fill');if(p.offsetHeight&&!p.classList.contains('span'))p.dataset.h=p.offsetHeight});
+ const seen=panels.filter(p=>p.offsetHeight),size=p=>+p.dataset.h||p.offsetHeight;
+ let best=null;
+ for(const wide_ of [null,...seen.filter(p=>p.id!=='todo'&&p.id!=='sleeppanel')]){const rest=seen.filter(p=>p!==wide_);
+  for(let mask=0;mask<1<<Math.max(0,rest.length-1);mask++){const want=[[],[]],h=[0,0];rest.forEach((p,i)=>{const n=i?(mask>>(i-1))&1:0;want[n].push(p);h[n]+=size(p)+14});
+   const score=Math.abs(h[0]-h[1])+(wide_?60:0);if(!best||score<best.score)best={score,want,wide_}}}
+ if(!best)return;
+ const at=document.activeElement;
+ panels.forEach(p=>{const span=p===best.wide_;if(span){if(p.parentElement!==board)board.append(p)}else if(p.parentElement===board)cols[0].append(p);p.classList.toggle('span',span)});
+ best.want.forEach((list_,n)=>{const have=[...cols[n].children].filter(p=>p.offsetHeight);if(have.length!==list_.length||have.some((p,i)=>p!==list_[i]))list_.forEach(p=>cols[n].append(p));
+  if(list_.length)list_[list_.length-1].classList.add('fill')});
+ if(at&&at!==document.activeElement&&at.isConnected)at.focus()}
 let queued=0;const later=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;balance()})};
 const watch=new ResizeObserver(later);panels.forEach(p=>watch.observe(p));wide.addEventListener('change',later);
 const dueHint=()=>$('due').parentElement.classList.toggle('has',!!$('due').value);

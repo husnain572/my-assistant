@@ -1,6 +1,6 @@
 // Sync between devices through a private GitHub repo that belongs to the user.
 // The token stays on the device (never in this code, never in the backup file).
-const SYNC_KEYS=['schedule','plan_study','ticks','studydone','studypart','iecdone','ideas','resources','activity','cats','jobs','arealog','money','journal','reviews','sleep','focus','habits','habitdone','zikr','ztarget','timer'];
+const SYNC_KEYS=['schedule','plan_study','ticks','studydone','studypart','iecdone','ideas','resources','activity','cats','jobs','arealog','money','journal','reviews','sleep','focus','habits','habitdone','zikr','ztarget','journey','timer'];
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x);
 const same=(a,b)=>stable(a)===stable(b);
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
