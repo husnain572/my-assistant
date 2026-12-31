@@ -332,7 +332,7 @@ function renderDay(){
  $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
  const done=load('ticks')[today()]||[],count=slots.filter(x=>done.includes(x[0])).length,pct=slots.length?Math.round(count*100/slots.length):0;
  $('ring').style.setProperty('--p',pct);$('pct').textContent=pct+'%';
- $('sum').textContent=slots.length?count+' of '+slots.length+' done today':'No schedule yet';
+ $('sum').textContent=slots.length?'Day plan: '+count+' of '+slots.length+' done':'No schedule yet';
  const tick=(time,v)=>{const t=load('ticks'),set=new Set(t[today()]||[]);v?set.add(time):set.delete(time);t[today()]=[...set];localStorage.setItem('ticks',JSON.stringify(t));if(slots.some(x=>x[0]===time&&/jog/i.test(x[1]))){linkJog('habit',v);renderHabits()}if(v)cheer();renderDay();renderReport()};
  let cur=-1;slots.forEach((x,i)=>{if(x[0]<=now)cur=i});
  const focus=cur<0?slots[0]:slots[cur],ok=focus&&done.includes(focus[0]);
@@ -558,7 +558,7 @@ function renderDash(t,streak){
  $('prisum').textContent=mine.length?mine.filter(x=>x.done).length+' of '+mine.length+' done':'';
  $('priorities').innerHTML='';
  $('prismeter').hidden=!mine.length;$('prismeter').firstChild.style.width=mine.length?mine.filter(x=>x.done).length*100/mine.length+'%':0;
- const open_=mine.filter(x=>!x.done).length;$('lead').textContent=open_?'You have '+open_+(open_===1?' task':' tasks')+' on today\'s list.':mine.length?'Everything on today\'s list is done.':'Your list is clear today.';
+ const open_=mine.filter(x=>!x.done).length;$('lead').textContent=open_?'You have '+open_+(open_===1?' task':' tasks')+' on today\'s list.':mine.length?'Everything on today\'s list is done.':'No tasks added for today.';
  mine.slice(0,7).forEach(x=>$('priorities').append(row(x.title,x.cat+' · '+(x.pri||'Medium')+(!x.done&&x.due&&x.due<now?' · late':''),x.done,!x.done&&x.due&&x.due<now?'late':'',async v=>{x.done=v;x.doneOn=v?today():null;await put('tasks',x);if(v){cheer();log('Completed: '+x.title)}render()})));
  if(!mine.length)$('priorities').append(empty('No tasks for today. Add one in Tasks.'));
  $('areas').innerHTML='';
