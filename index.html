@@ -147,6 +147,8 @@ li.lesson{padding:4px 0}li.lesson>b{display:block;padding:10px 4px 0;color:var(-
 .tkey{display:block;margin-top:10px}.tkey i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--line);margin:0 4px 0 10px}.tkey i:first-child{margin-left:0}
 #tgoals{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}#tgoals span{text-align:center;border-radius:12px}#tgoals span.got::before{content:"✓ "}#tgoals span.next{border-color:var(--a);color:var(--a);font-weight:700}#tpast summary{cursor:pointer;font-weight:700}#tpast ul{margin-top:10px}
 @media(min-width:900px){.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}}
+nav button,.tiles .tile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.dragging{outline:2px dashed var(--a)!important;opacity:.7;cursor:grabbing}
+#goaladd label{display:block;font-size:.85rem;color:var(--dim)}#sleepbars .late i{background:var(--dim)!important;opacity:.6}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -168,7 +170,7 @@ li.lesson{padding:4px 0}li.lesson>b{display:block;padding:10px 4px 0;color:var(-
 <h2>Record what you did</h2><form id="logadd"><input id="what" class="wide-field" required><input id="mins" type="number" min="1" max="1440" inputmode="numeric" placeholder="Minutes" aria-label="Minutes" required><input type="date" id="logdate" aria-label="Date" required><input id="km" class="wide-field" type="number" min="0" max="200" step="0.01" inputmode="decimal" placeholder="Kilometres (optional)" aria-label="Kilometres" hidden><button>Save record</button></form>
 <div id="kmbox" hidden><h2>Last 7 days (km)</h2><div id="kmbars" class="chart"></div></div>
 <h2>Last 7 days (minutes)</h2><div id="areabars" class="chart"></div>
-<div id="sleepbox" hidden><h2>Last 7 days (sleep hours)</h2><div id="sleepbars" class="chart"></div></div><h2>Records</h2><ul id="logs"></ul>
+<div id="sleepbox" hidden><h2>My sleep goal</h2><form id="goaladd"><label>Go to bed by<input type="time" id="goalbed" required></label><label>Hours of sleep<input type="number" id="goalhours" min="4" max="12" step="0.5" inputmode="decimal" required></label><button>Save goal</button></form><h2>Last 7 days (sleep hours)</h2><small id="sleepscore"></small><div id="sleepbars" class="chart"></div></div><h2>Records</h2><ul id="logs"></ul>
 <div id="sleeprec" hidden><h2>Sleep record</h2><small id="sleepavg"></small><ul id="sleeplog"></ul></div>
 <div id="areatodo"><h2>Tasks</h2><ul id="areatasks"></ul><form id="areaadd"><input id="areatitle" class="wide-field" placeholder="New task in this area" required><button>Add task</button></form></div></section>
 <section id="jobs" hidden><button class="back">‹ More</button><h1>Jobs</h1><small id="jobsum"></small>
@@ -219,6 +221,7 @@ li.lesson{padding:4px 0}li.lesson>b{display:block;padding:10px 4px 0;color:var(-
 <p><a href="https://github.com/new" target="_blank" rel="noopener">1. Create a private repo named husnain-data</a></p>
 <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">2. Make a fine-grained token: only that repo, Contents: Read and write</a></p>
 <small>3. Paste it here.</small><input id="syncrepo" aria-label="Private repo" value="husnain572/husnain-data" autocapitalize="none"><p><input id="synctoken" type="password" placeholder="GitHub token" autocomplete="off"></p><button type="button" id="syncon" class="full">Turn on sync</button><p><small id="syncstate"></small></p><button type="button" id="syncoff" class="full" hidden>Turn off sync on this device</button>
+<h2>Tab order</h2><small>Drag a tab to move it. On a phone, press and hold first.</small><button type="button" class="full" id="orderreset">Put tabs back to normal</button>
 <h2>Backup</h2><button id="backup" class="full">Download backup</button><p><label>Restore backup <input id="restore" type="file" accept=".json"></label></p></section>
 <p id="status" role="status"></p><div id="toast" aria-live="polite"></div>
 <button id="mic" aria-label="Speak a task">🎤</button>
@@ -318,7 +321,7 @@ $('save').onclick=async()=>{
  if(gem)out.push(await check('Gemini','https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model),{'x-goog-api-key':gem}));
  if(groq)out.push(await check('Groq','https://api.groq.com/openai/v1/models',{Authorization:'Bearer '+groq}));
  $('keystate').textContent='Saved ✓ '+out.join(' ');processQueue()};
-$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),studypart:load('studypart'),iecdone:load('iecdone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget'),journey:load('journey'),timer:load('timer')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
+$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),studypart:load('studypart'),iecdone:load('iecdone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),sleepgoal:load('sleepgoal'),navorder:list('navorder'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget'),journey:load('journey'),timer:load('timer')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
 $('backupnow').onclick=()=>$('backup').click();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
@@ -451,7 +454,8 @@ async function renderReport(){
  zikrData().forEach(z=>{if(!z.target)return;const got=sum(z.days.filter(x=>days.includes(x.date)),x=>x.got),all_=z.target*days.length;add(z.name,got,all_,num(got)+' of '+num(all_))});
  const jd=days.filter(jog).length,km=+sum(list('arealog').filter(x=>days.includes(x.date)),x=>x.km||0).toFixed(2);add('Jogging',jd,days.length,jd+' of '+days.length+' days'+(km?' · '+km+' km':''));
  const doneT=t.filter(x=>x.done&&days.includes(x.doneOn)).length,openT=t.filter(x=>!x.done&&(!x.due||x.due<=today())).length;add('Tasks',doneT,doneT+openT,doneT+openT?doneT+' done · '+openT+' still open':'No tasks added');
- const sl=list('sleep').filter(x=>days.includes(x.date)),fj=sl.filter(x=>x.fajr).length;add('Fajr on time',fj,sl.length,sl.length?fj+' of '+sl.length+' mornings · average sleep '+hm(Math.round(sum(sl,sleptMin)/sl.length)):'Sleep not filled yet');
+ const sl=list('sleep').filter(x=>days.includes(x.date)),fj=sl.filter(x=>x.fajr).length;const ot=sl.filter(onTime).length;add('Sleep on time',ot,sl.length,sl.length?ot+' of '+sl.length+' nights in bed by '+sleepGoal().bed:'Sleep not filled yet');
+ add('Fajr on time',fj,sl.length,sl.length?fj+' of '+sl.length+' mornings · average sleep '+hm(Math.round(sum(sl,sleptMin)/sl.length)):'Sleep not filled yet');
  const first=days.length===1,word=p=>p===null?'No data':p>=80?'Good':first?'In progress':p>=50?'Fair':'Needs work';
  $('report').innerHTML='';
  rows.forEach(r=>{const d=document.createElement('div'),h=document.createElement('p'),n=document.createElement('b'),w=document.createElement('span'),m=document.createElement('div'),i=document.createElement('i'),c=document.createElement('small');
@@ -518,6 +522,28 @@ function renderResources(){
 }
 $('resadd').onsubmit=e=>{e.preventDefault();keep('resources',[...list('resources'),{id:Date.now(),name:$('resname').value.trim(),link:$('reslink').value.trim()}]);log('Saved link: '+$('resname').value.trim());e.target.reset();renderResources()};
 document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>show(x.dataset.go));
+// drag and drop: the same saved order is used for the side bar, the bottom bar and the More tiles
+const tabId=x=>x.dataset.tab||x.dataset.go||'health';
+const tabBoxes=()=>[[document.querySelector('nav'),'button'],[document.querySelector('.tiles'),'.tile']];
+const startOrder=tabBoxes().map(([box,sel])=>[...box.querySelectorAll(sel)]);
+function applyOrder(){const saved=list('navorder');tabBoxes().forEach(([box],n)=>{const at=x=>{const i=saved.indexOf(tabId(x));return i<0?999:i};[...startOrder[n]].sort((a,b)=>at(a)-at(b)).forEach(x=>box.append(x))})}
+function saveOrder(box,sel){const moved=[...box.querySelectorAll(sel)].map(tabId),all_=[...new Set([...list('navorder'),...startOrder.flat().map(tabId)])];let i=0;
+ keep('navorder',all_.map(id=>moved.includes(id)?moved[i++]:id));applyOrder()}
+tabBoxes().forEach(([box,sel])=>{let item,held,drag,sx,sy,timer;
+ const stop=()=>{clearTimeout(timer);if(drag){item.classList.remove('dragging');saveOrder(box,sel);box.dataset.dragged=Date.now()}item=drag=held=null};
+ box.addEventListener('pointerdown',e=>{if(e.button)return;item=e.target.closest(sel);if(!item)return;sx=e.clientX;sy=e.clientY;held=e.pointerType==='mouse';clearTimeout(timer);
+  if(!held)timer=setTimeout(()=>{held=drag=true;item.classList.add('dragging');navigator.vibrate&&navigator.vibrate(15)},400)});
+ addEventListener('pointermove',e=>{if(!item)return;const far=Math.hypot(e.clientX-sx,e.clientY-sy)>8;
+  if(!drag){if(far){if(!held){clearTimeout(timer);item=null;return}drag=true;item.classList.add('dragging')}else return}
+  const over=document.elementFromPoint(e.clientX,e.clientY),to=over&&over.closest(sel);if(!to||to===item||to.parentElement!==box)return;
+  const all_=[...box.querySelectorAll(sel)];box.insertBefore(item,all_.indexOf(item)<all_.indexOf(to)?to.nextSibling:to)});
+ addEventListener('pointerup',stop);addEventListener('pointercancel',stop);
+ box.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+ box.addEventListener('contextmenu',e=>e.preventDefault());
+ // letting go after a drag must not open the tab
+ box.addEventListener('click',e=>{if(Date.now()-(box.dataset.dragged||0)<300){e.stopPropagation();e.preventDefault()}},true)});
+$('orderreset').onclick=()=>{keep('navorder',[]);applyOrder();cheer()};
+applyOrder();
 document.querySelectorAll('.back:not(.home)').forEach(x=>x.onclick=()=>show('more'));
 renderIdeas();renderResources();
 const rank=x=>({High:0,Medium:1,Low:2})[x.pri||'Medium'];
@@ -588,7 +614,10 @@ async function renderArea(){
  const draw=(box,rows,max)=>rows.forEach(([day,m])=>{const d=document.createElement('div'),v=document.createElement('small'),i=document.createElement('i'),a=document.createElement('small');v.textContent=m||'';i.style.height=Math.max(m*90/max,3)+'px';a.textContent=day;d.append(v,i,a);box.append(d)});
  draw($('areabars'),bars,top);$('kmbars').innerHTML='';
  const kms=[6,5,4,3,2,1,0].map(n=>[dayKey(n).toLocaleDateString('en-GB',{weekday:'short'}),kmOn(dayText(n))]);draw($('kmbars'),kms,Math.max(3,...kms.map(x=>x[1])));$('sleepbars').innerHTML='';if(health)renderSleepLog();
- const naps=list('sleep'),hours=[6,5,4,3,2,1,0].map(n=>{const x=naps.find(v=>v.date===dayText(n));return[dayKey(n).toLocaleDateString('en-GB',{weekday:'short'}),x?+(sleptMin(x)/60).toFixed(1):0]});draw($('sleepbars'),hours,Math.max(8,...hours.map(x=>x[1])));
+ const naps=list('sleep'),nights=[6,5,4,3,2,1,0].map(n=>naps.find(v=>v.date===dayText(n))),hours=nights.map((x,i)=>[dayKey(6-i).toLocaleDateString('en-GB',{weekday:'short'}),x?+(sleptMin(x)/60).toFixed(1):0]);draw($('sleepbars'),hours,Math.max(8,...hours.map(x=>x[1])));
+ nights.forEach((x,i)=>{if(x&&!onTime(x))$('sleepbars').children[i].className='late'});
+ const goal=sleepGoal(),have=nights.filter(Boolean);if(document.activeElement!==$('goalbed'))$('goalbed').value=goal.bed;if(document.activeElement!==$('goalhours'))$('goalhours').value=goal.hours;
+ $('sleepscore').textContent='Slept on time: '+have.filter(onTime).length+' of '+have.length+' recorded nights. Grey bars are late nights and are not counted.';
  $('logs').innerHTML='';
  logs.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,30).forEach(x=>$('logs').append(item(x.what,(x.km?x.km+' km · ':'')+hm(x.min)+' · '+niceDay(x.date),[['✕','Delete',()=>{if(confirm('Delete this record?')){keep('arealog',list('arealog').filter(v=>v.id!==x.id));renderArea();renderReport()}}]])));
  if(!logs.length)$('logs').append(empty('No records yet. Save your first one above.'));
@@ -659,9 +688,13 @@ $('jreview').onclick=async()=>{
 renderJournal();
 const mins_=v=>+v.slice(0,2)*60+ +v.slice(3);
 const sleptMin=x=>(mins_(x.wake)-mins_(x.bed)+1440)%1440;
+const sleepGoal=()=>({bed:'22:00',hours:7.5,...load('sleepgoal')});
+// a night counts only if you went to bed by your goal time (evenings from 6 pm; the day runs noon to noon)
+function onTime(x){const at=v=>(mins_(v)+720)%1440,b=at(x.bed);return b>=360&&b<=at(sleepGoal().bed)}
+$('goaladd').onsubmit=e=>{e.preventDefault();localStorage.setItem('sleepgoal',JSON.stringify({bed:$('goalbed').value,hours:+$('goalhours').value}));renderSleep();renderArea();renderReport();cheer()};
 function renderSleepLog(){
  const rows=[...list('sleep')].sort((a,b)=>a.date<b.date?1:-1);
- $('sleeplog').innerHTML='';rows.slice(0,30).forEach(x=>$('sleeplog').append(timerItem(new Date(x.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+hm(sleptMin(x)),'Slept '+x.bed+', woke '+x.wake+' · Fajr '+(x.fajr?'on time':'not on time'))));
+ $('sleeplog').innerHTML='';rows.slice(0,30).forEach(x=>$('sleeplog').append(timerItem(new Date(x.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+hm(sleptMin(x)),(onTime(x)?'✓ On time':'✗ Late, not counted')+(sleptMin(x)<sleepGoal().hours*60?' · less than '+sleepGoal().hours+' h':'')+' · Slept '+x.bed+', woke '+x.wake+' · Fajr '+(x.fajr?'on time':'not on time'))));
  if(!rows.length)$('sleeplog').append(empty('No sleep recorded yet. Fill the Sleep box on Today in the morning.'));
  $('sleepavg').textContent=rows.length?rows.length+(rows.length===1?' night':' nights')+' recorded':''}
 function renderSleep(){
@@ -669,7 +702,7 @@ function renderSleep(){
  const all_=list('sleep'),now=all_.find(x=>x.date===today()),from=dayText(6),week=all_.filter(x=>x.date>=from&&x.date<=today());
  $('sleeppanel').hidden=!!now||new Date().getHours()>=15;
  if(now){$('bed').value=now.bed;$('wake').value=now.wake;$('fajr').checked=now.fajr}
- $('sleepsum').textContent=week.length?'Last 7 days: average sleep '+hm(Math.round(week.reduce((n,x)=>n+sleptMin(x),0)/week.length))+' · Fajr '+week.filter(x=>x.fajr).length+' of '+week.length+' recorded days':'Fill this each morning.';
+ $('sleepsum').textContent=week.length?'Last 7 days: slept on time '+week.filter(onTime).length+' of '+week.length+' · Fajr '+week.filter(x=>x.fajr).length+' of '+week.length+' recorded days':'Fill this each morning.';
 }
 async function renderWeek(){
  const saved=load('focus');
@@ -860,6 +893,8 @@ $('restore').onchange=async e=>{
   if(b.studypart)localStorage.setItem('studypart',JSON.stringify({...load('studypart'),...b.studypart}));
   if(b.iecdone)localStorage.setItem('iecdone',JSON.stringify({...load('iecdone'),...b.iecdone}));
   if(b.journey&&b.journey.start)localStorage.setItem('journey',JSON.stringify(b.journey));
+  if(b.sleepgoal&&b.sleepgoal.bed)localStorage.setItem('sleepgoal',JSON.stringify(b.sleepgoal));
+  if(Array.isArray(b.navorder)){keep('navorder',b.navorder);applyOrder()}
   if(b.studydone)localStorage.setItem('studydone',JSON.stringify({...load('studydone'),...b.studydone}));
   if(Array.isArray(b.habits))keep('habits',b.habits);
   if(b.habitdone)localStorage.setItem('habitdone',JSON.stringify({...load('habitdone'),...b.habitdone}));
