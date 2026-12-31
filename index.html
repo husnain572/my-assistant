@@ -180,6 +180,8 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 .chart.many{gap:3px;padding-left:8px;padding-right:8px}.chart.many>div{min-width:0}.chart.many small{font-size:.62rem;white-space:nowrap}
 /* the Today box stays one height however many habits there are */
 #board .habitlist{max-height:17.4rem;overflow-y:auto;overscroll-behavior:contain}
+.tiles4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}.tiles4 .panel{margin:0;padding:12px 6px;text-align:center}.tiles4 b,.tiles4 small{display:block}.tiles4 b{font-size:1.15rem}
+#sleepbox h3{font-size:.95rem;margin:16px 0 8px}#sleepbox>.zfold,#logbox{margin-top:12px}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -201,8 +203,12 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <h2>Record what you did</h2><form id="logadd"><input id="what" class="wide-field" required><input id="mins" type="number" min="1" max="1440" inputmode="numeric" placeholder="Minutes" aria-label="Minutes" required><input type="date" id="logdate" aria-label="Date" required><input id="km" class="wide-field" type="number" min="0" max="200" step="0.01" inputmode="decimal" placeholder="Kilometres (optional)" aria-label="Kilometres" hidden><button>Save record</button></form>
 <div id="kmbox" hidden><h2>Walking and jogging totals</h2><div id="kmtabs"><button type="button" data-p="week">Weekly</button><button type="button" data-p="month">Monthly</button><button type="button" data-p="year">Yearly</button></div><ul id="kmtotals"></ul><h2 id="kmhead">This week (km)</h2><div id="kmbars" class="chart"></div></div>
 <h2 id="minhead">Last 7 days (minutes)</h2><div id="areabars" class="chart"></div>
-<div id="sleepbox" hidden><h2>My sleep goal</h2><form id="goaladd"><label>Go to bed by<input type="time" id="goalbed" required></label><label>Hours of sleep<input type="number" id="goalhours" min="4" max="12" step="0.5" inputmode="decimal" required></label><button>Save goal</button></form><h2>Last 7 days (sleep hours)</h2><small id="sleepscore"></small><div id="sleepbars" class="chart"></div></div><h2>Records</h2><ul id="logs"></ul>
-<div id="sleeprec" hidden><h2>Sleep record</h2><small id="sleepavg"></small><ul id="sleeplog"></ul></div>
+<details id="logbox" class="zfold"><summary id="logsum">Records</summary><small id="lognote"></small><ul id="logs"></ul></details>
+<div id="sleepbox" hidden><h2 id="sleephead">My sleep</h2><small id="sleepscore"></small><div id="sleeptiles" class="tiles4"></div>
+<h3>In bed on time (last 28 days)</h3><div id="sleepdots" class="hdots"></div><h3>Fajr on time (last 28 days)</h3><div id="fajrdots" class="hdots"></div><small>Green: yes. Red: no. Empty: not filled.</small>
+<h3>Last 7 days (hours slept)</h3><div id="sleepbars" class="chart"></div>
+<details id="nights" class="zfold"><summary id="nightsum">All nights</summary><ul id="sleeplog"></ul></details>
+<details class="zfold"><summary>Change my sleep goal</summary><form id="goaladd"><label>Go to bed by<input type="time" id="goalbed" required></label><label>Hours of sleep<input type="number" id="goalhours" min="4" max="12" step="0.5" inputmode="decimal" required></label><button>Save goal</button></form></details></div>
 <div id="areatodo"><h2>Tasks</h2><ul id="areatasks"></ul><form id="areaadd"><input id="areatitle" class="wide-field" placeholder="New task in this area" required><button>Add task</button></form></div></section>
 <section id="jobs" hidden><button class="back">‹ More</button><h1>Jobs</h1><small id="jobsum"></small>
 <form id="jobadd"><input id="jobname" class="wide-field" placeholder="Job and company, for example Data Analyst, Systems Ltd" required><input id="joblink" class="wide-field" placeholder="Link (optional)"><label>Deadline (optional)<input type="date" id="jobdue"></label><label>Status<select id="jobstatus"></select></label><button>Save job</button></form><div id="joblist"></div></section>
@@ -627,7 +633,7 @@ const hm=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const dayText=n=>dayKey(n).toLocaleDateString('en-CA');
 const logsOf=c=>list('arealog').filter(x=>x.cat===c);
 function weekMin(c){const from=dayText(6);return logsOf(c).filter(x=>x.date>=from&&x.date<=today()).reduce((n,x)=>n+x.min,0)}
-function openArea(c){area=c;$('what').value=c==='Health'?'Jogging':'';$('what').placeholder=c==='Health'?'What did you do?':'What did you do? For example, SQL practice';$('mins').value=c==='Health'?60:'';$('logdate').value=today();$('km').value='';$('km').hidden=$('kmbox').hidden=c!=='Health';$('areatodo').hidden=c==='Health';$('sleeprec').hidden=$('sleepbox').hidden=c!=='Health';document.querySelector('.back.home').textContent=c==='Health'?'‹ More':'‹ Tasks';show('area');if(c==='Health')document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='health'||x.dataset.tab==='more'));renderArea()}
+function openArea(c){area=c;$('what').value=c==='Health'?'Jogging':'';$('what').placeholder=c==='Health'?'What did you do?':'What did you do? For example, SQL practice';$('mins').value=c==='Health'?60:'';$('logdate').value=today();$('km').value='';$('km').hidden=$('kmbox').hidden=c!=='Health';$('areatodo').hidden=c==='Health';$('sleepbox').hidden=c!=='Health';$('logbox').open=c!=='Health';$('nights').open=false;document.querySelector('.back.home').textContent=c==='Health'?'‹ More':'‹ Tasks';show('area');if(c==='Health')document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='health'||x.dataset.tab==='more'));renderArea()}
 // walking and jogging added up by week (Monday to Sunday), month and year
 let kmPeriod='week';
 function renderKmTotals(){
@@ -677,8 +683,8 @@ async function renderArea(){
  $('minhead').textContent='Last 7 days (minutes)';$('areabars').classList.remove('many');if(!health)draw($('areabars'),bars,top);$('sleepbars').innerHTML='';if(health){renderSleepLog();renderKmTotals()}
  const naps=list('sleep'),nights=[6,5,4,3,2,1,0].map(n=>naps.find(v=>v.date===dayText(n))),hours=nights.map((x,i)=>[dayKey(6-i).toLocaleDateString('en-GB',{weekday:'short'}),x?+(sleptMin(x)/60).toFixed(1):0]);draw($('sleepbars'),hours,Math.max(8,...hours.map(x=>x[1])));
  nights.forEach((x,i)=>{if(x&&!onTime(x))$('sleepbars').children[i].className='late'});
- const goal=sleepGoal(),have=nights.filter(Boolean);if(document.activeElement!==$('goalbed'))$('goalbed').value=goal.bed;if(document.activeElement!==$('goalhours'))$('goalhours').value=goal.hours;
- $('sleepscore').textContent='Slept on time: '+have.filter(onTime).length+' of '+have.length+' recorded nights. Grey bars are late nights and are not counted.';
+ const goal=sleepGoal();if(document.activeElement!==$('goalbed'))$('goalbed').value=goal.bed;if(document.activeElement!==$('goalhours'))$('goalhours').value=goal.hours;
+ $('logsum').textContent=health?'See or delete my entries ('+logs.length+')':'Records';$('lognote').textContent=health?'These single entries add up to the totals above.':'';
  $('logs').innerHTML='';
  logs.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,30).forEach(x=>$('logs').append(item(x.what,(x.km?x.km+' km · ':'')+hm(x.min)+' · '+niceDay(x.date),[['✕','Delete',()=>{if(confirm('Delete this record?')){keep('arealog',list('arealog').filter(v=>v.id!==x.id));renderArea();renderReport()}}]])));
  if(!logs.length)$('logs').append(empty('No records yet. Save your first one above.'));
@@ -753,11 +759,19 @@ const sleepGoal=()=>({bed:'22:00',hours:7.5,...load('sleepgoal')});
 // a night counts only if you went to bed by your goal time (evenings from 6 pm; the day runs noon to noon)
 function onTime(x){const at=v=>(mins_(v)+720)%1440,b=at(x.bed);return b>=360&&b<=at(sleepGoal().bed)}
 $('goaladd').onsubmit=e=>{e.preventDefault();localStorage.setItem('sleepgoal',JSON.stringify({bed:$('goalbed').value,hours:+$('goalhours').value}));renderSleep();renderArea();renderReport();cheer()};
+const clock=v=>new Date('2027-01-01T'+v).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 function renderSleepLog(){
- const rows=[...list('sleep')].sort((a,b)=>a.date<b.date?1:-1);
- $('sleeplog').innerHTML='';rows.slice(0,30).forEach(x=>$('sleeplog').append(timerItem(new Date(x.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+hm(sleptMin(x)),(onTime(x)?'✓ On time':'✗ Late, not counted')+(sleptMin(x)<sleepGoal().hours*60?' · less than '+sleepGoal().hours+' h':'')+' · Slept '+x.bed+', woke '+x.wake+' · Fajr '+(x.fajr?'on time':'not on time'))));
+ const all_=list('sleep'),rows=[...all_].sort((a,b)=>a.date<b.date?1:-1),goal=sleepGoal(),by=Object.fromEntries(all_.map(x=>[x.date,x]));
+ const month=rows.filter(x=>x.date>=dayText(29)&&x.date<=today()),good=month.filter(onTime).length,fj=month.filter(x=>x.fajr).length;
+ let streak=0;for(let i=by[today()]?0:1;i<400&&by[dayText(i)]&&onTime(by[dayText(i)]);i++)streak++;
+ $('sleeptiles').replaceChildren(...[[month.length?good+' of '+month.length:'–','nights on time'],[month.length?hm(Math.round(month.reduce((n,x)=>n+sleptMin(x),0)/month.length)):'–','average sleep'],[month.length?fj+' of '+month.length:'–','Fajr on time'],[streak,'on-time streak']].map(([v,t])=>{const d=document.createElement('div'),b=document.createElement('b'),c=document.createElement('small');d.className='panel';b.textContent=v;c.textContent=t;d.append(b,c);return d}));
+ $('sleepscore').textContent='Your goal: in bed by '+clock(goal.bed)+' and '+goal.hours+' hours of sleep. Numbers are for the last 30 days.';
+ for(const[id,yes]of[['sleepdots',onTime],['fajrdots',x=>x.fajr]])$(id).replaceChildren(...Array.from({length:28},(_,n)=>{const k=dayText(27-n),i=document.createElement('i'),x=by[k];if(x)i.className=yes(x)?'y':'n';i.title=niceDay(k);return i}));
+ $('nightsum').textContent='All nights ('+rows.length+')';
+ $('sleeplog').replaceChildren(...rows.slice(0,30).map(x=>timerItem(new Date(x.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+hm(sleptMin(x)),clock(x.bed)+' to '+clock(x.wake)+' · '+(onTime(x)?'✓ on time':'✗ late')+' · '+(x.fajr?'✓':'✗')+' Fajr')));
  if(!rows.length)$('sleeplog').append(empty('No sleep recorded yet. Fill the Sleep box on Today in the morning.'));
- $('sleepavg').textContent=rows.length?rows.length+(rows.length===1?' night':' nights')+' recorded':''}
+}
+
 let sleepEdit=false;
 function renderSleep(){
  renderSleepLog();
@@ -765,7 +779,7 @@ function renderSleep(){
  // the box stays on Today all day: after saving, the Fajr tick stays in view
  $('sleeppanel').hidden=false;$('sleepadd').hidden=!!now&&!sleepEdit;$('sleepdone').hidden=!$('sleepadd').hidden;
  $('sleepticks').innerHTML='';
- if(now)$('sleepticks').append(row('Fajr prayed on time','Woke up at '+now.wake+' · slept at '+now.bed,!!now.fajr,'',v=>{keep('sleep',list('sleep').map(x=>x.date===today()?{...x,fajr:v}:x));if(v)cheer();renderSleep();renderReport()}));
+ if(now)$('sleepticks').append(row('Fajr prayed on time','Slept '+hm(sleptMin(now))+' ('+clock(now.bed)+' to '+clock(now.wake)+') · '+(onTime(now)?'on time':'late, goal '+clock(sleepGoal().bed)),!!now.fajr,'',v=>{keep('sleep',list('sleep').map(x=>x.date===today()?{...x,fajr:v}:x));if(v)cheer();renderSleep();renderReport()}));
  if(now){$('bed').value=now.bed;$('wake').value=now.wake;$('fajr').checked=now.fajr}
  $('sleepsum').textContent=week.length?'Last 7 days: slept on time '+week.filter(onTime).length+' of '+week.length+' · Fajr '+week.filter(x=>x.fajr).length+' of '+week.length+' recorded days':'Fill this each morning.';
 }
