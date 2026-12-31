@@ -187,7 +187,7 @@ nav button,.tiles .tile{-webkit-user-select:none;user-select:none;-webkit-touch-
 <h2>Add a habit</h2><form id="habitadd"><input class="wide-field" id="habitname" maxlength="60" placeholder="For example, walk after dinner" required><button>Add habit</button></form><h2>Your habit record</h2><small id="habitweak"></small><ul id="habitstats"></ul>
 <details id="habitmore"><summary>Show or remove my habits</summary><ul id="habitedit"></ul></details></section>
 <section id="zikr" hidden><button class="back">‹ More</button><h1>Zikr and charity</h1><small>Istighfar and Durood stay on the day you read them. Extra charity fills missed days first, then coming days.</small><h2 id="zdayline">Today</h2><div class="zikrnow"></div>
-<h2>Add a count</h2><form id="zadd"><select id="ztype" class="wide-field" aria-label="Type"></select><input type="number" id="zcount" min="1" step="1" inputmode="numeric" placeholder="How many / Rs" aria-label="Count" required><input type="date" id="zdate" aria-label="Date" required><button>Add</button></form><p id="zsum" role="status" hidden></p>
+<h2>Add a count</h2><form id="zadd"><select id="ztype" class="wide-field" aria-label="Type"></select><input type="number" id="zcount" min="1" step="1" inputmode="numeric" placeholder="How many?" aria-label="How many" required><input type="date" id="zdate" aria-label="Date" required><button>Add</button></form><p id="zsum" role="status" hidden></p>
 <h2 id="ztitle">Last 7 days</h2><div id="ztable"></div><button type="button" id="zfull">Show full record</button>
 <details class="zfold"><summary>My entries (to fix a mistake)</summary><ul id="zlog"></ul><button type="button" id="zmore">Show older and coming days</button></details>
 <details class="zfold" id="ztargetbox"><summary>Change daily targets</summary><form id="ztargets"><label>Istighfar<input type="number" min="0" id="t0"></label><label>Durood Sharif<input type="number" min="0" id="t1"></label><label>Charity (Rs)<input type="number" min="0" id="t2"></label><label>Start date<input type="date" id="zstart"></label><button>Save targets</button></form></details></section>
@@ -797,6 +797,9 @@ function renderZikr(){
 function addZikr(type,n,date){const before=list('zikr').filter(x=>x.type===type&&x.date===date).reduce((a,x)=>a+x.n,0),name=ZIKR.find(z=>z[0]===type)[1];
  $('zsum').hidden=false;$('zsum').textContent=name+' on '+niceDay(date)+': '+(before?num(before)+' + '+num(n)+' = '+num(before+n):num(n));keep('zikr',[...list('zikr'),{id:Date.now(),type,n,date}]);log(ZIKR.find(z=>z[0]===type)[1]+': '+num(n));cheer();renderZikr();renderReport()}
 function setTargets(t,start){localStorage.setItem('ztarget',JSON.stringify({t,start:start||load('ztarget').start||today()}));renderZikr()}
+// charity is money, the other two are counts
+const zAsk=()=>{const t=$('ztype').value==='charity'?'Amount in Rs':'How many?';$('zcount').placeholder=t;$('zcount').setAttribute('aria-label',t.replace('?',''))};
+$('ztype').onchange=zAsk;zAsk();
 $('zdate').value=today();
 $('zadd').onsubmit=e=>{e.preventDefault();addZikr($('ztype').value,Math.round(+$('zcount').value),$('zdate').value);$('zcount').value=''};
 $('ztargets').onsubmit=e=>{e.preventDefault();setTargets([0,1,2].map(i=>Math.max(0,Math.round(+$('t'+i).value))),$('zstart').value);$('ztargetbox').open=false;$('status').textContent='Targets saved'};
