@@ -158,10 +158,11 @@ li.lesson{padding:4px 0}li.lesson>b{display:block;padding:10px 4px 0;color:var(-
 <section id="study" hidden><h1>My study journey</h1><small>IEC bootcamp and AI/ML course, day by day.</small><small id="studysum"></small><div class="meter"><i id="meter"></i></div><ul id="lessons"></ul></section>
 <section id="calendar" hidden><h1>Calendar</h1><div class="bar"><button id="prev" aria-label="Previous month">‹</button><b id="month"></b><button id="next" aria-label="Next month">›</button></div><div id="grid"></div><h2 id="dayname"></h2><ul id="dayitems"></ul><form id="dayadd"><input id="daytitle" placeholder="Add a task for this day" required><button>Add</button></form></section>
 <section id="area" hidden><button class="back home">‹ Tasks</button><h1 id="areaname"></h1><small id="areanote"></small><div id="areastats"></div>
-<div id="sleeprec" hidden><h2>Sleep record</h2><small id="sleepavg"></small><ul id="sleeplog"></ul></div>
 <h2>Record what you did</h2><form id="logadd"><input id="what" class="wide-field" required><input id="mins" type="number" min="1" max="1440" inputmode="numeric" placeholder="Minutes" aria-label="Minutes" required><input type="date" id="logdate" aria-label="Date" required><input id="km" class="wide-field" type="number" min="0" max="200" step="0.01" inputmode="decimal" placeholder="Kilometres (optional)" aria-label="Kilometres" hidden><button>Save record</button></form>
 <div id="kmbox" hidden><h2>Last 7 days (km)</h2><div id="kmbars" class="chart"></div></div>
-<h2>Last 7 days (minutes)</h2><div id="areabars" class="chart"></div><h2>Records</h2><ul id="logs"></ul>
+<h2>Last 7 days (minutes)</h2><div id="areabars" class="chart"></div>
+<div id="sleepbox" hidden><h2>Last 7 days (sleep hours)</h2><div id="sleepbars" class="chart"></div></div><h2>Records</h2><ul id="logs"></ul>
+<div id="sleeprec" hidden><h2>Sleep record</h2><small id="sleepavg"></small><ul id="sleeplog"></ul></div>
 <div id="areatodo"><h2>Tasks</h2><ul id="areatasks"></ul><form id="areaadd"><input id="areatitle" class="wide-field" placeholder="New task in this area" required><button>Add task</button></form></div></section>
 <section id="jobs" hidden><button class="back">‹ More</button><h1>Jobs</h1><small id="jobsum"></small>
 <form id="jobadd"><input id="jobname" class="wide-field" placeholder="Job and company, for example Data Analyst, Systems Ltd" required><input id="joblink" class="wide-field" placeholder="Link (optional)"><label>Deadline (optional)<input type="date" id="jobdue"></label><label>Status<select id="jobstatus"></select></label><button>Save job</button></form><div id="joblist"></div></section>
@@ -557,7 +558,7 @@ const hm=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const dayText=n=>dayKey(n).toLocaleDateString('en-CA');
 const logsOf=c=>list('arealog').filter(x=>x.cat===c);
 function weekMin(c){const from=dayText(6);return logsOf(c).filter(x=>x.date>=from&&x.date<=today()).reduce((n,x)=>n+x.min,0)}
-function openArea(c){area=c;$('what').value=c==='Health'?'Jogging':'';$('what').placeholder=c==='Health'?'What did you do?':'What did you do? For example, SQL practice';$('mins').value=c==='Health'?60:'';$('logdate').value=today();$('km').value='';$('km').hidden=$('kmbox').hidden=c!=='Health';$('areatodo').hidden=c==='Health';$('sleeprec').hidden=c!=='Health';document.querySelector('.back.home').textContent=c==='Health'?'‹ More':'‹ Tasks';show('area');if(c==='Health')document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='health'||x.dataset.tab==='more'));renderArea()}
+function openArea(c){area=c;$('what').value=c==='Health'?'Jogging':'';$('what').placeholder=c==='Health'?'What did you do?':'What did you do? For example, SQL practice';$('mins').value=c==='Health'?60:'';$('logdate').value=today();$('km').value='';$('km').hidden=$('kmbox').hidden=c!=='Health';$('areatodo').hidden=c==='Health';$('sleeprec').hidden=$('sleepbox').hidden=c!=='Health';document.querySelector('.back.home').textContent=c==='Health'?'‹ More':'‹ Tasks';show('area');if(c==='Health')document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='health'||x.dataset.tab==='more'));renderArea()}
 async function renderArea(){
  const logs=logsOf(area),days=new Set(logs.map(x=>x.date)),sumOn=k=>logs.filter(x=>x.date===k).reduce((n,x)=>n+x.min,0);
  $('areaname').textContent=area;
@@ -575,7 +576,8 @@ async function renderArea(){
  $('areabars').innerHTML='';
  const draw=(box,rows,max)=>rows.forEach(([day,m])=>{const d=document.createElement('div'),v=document.createElement('small'),i=document.createElement('i'),a=document.createElement('small');v.textContent=m||'';i.style.height=Math.max(m*90/max,3)+'px';a.textContent=day;d.append(v,i,a);box.append(d)});
  draw($('areabars'),bars,top);$('kmbars').innerHTML='';
- const kms=[6,5,4,3,2,1,0].map(n=>[dayKey(n).toLocaleDateString('en-GB',{weekday:'short'}),kmOn(dayText(n))]);draw($('kmbars'),kms,Math.max(3,...kms.map(x=>x[1])));
+ const kms=[6,5,4,3,2,1,0].map(n=>[dayKey(n).toLocaleDateString('en-GB',{weekday:'short'}),kmOn(dayText(n))]);draw($('kmbars'),kms,Math.max(3,...kms.map(x=>x[1])));$('sleepbars').innerHTML='';if(health)renderSleepLog();
+ const naps=list('sleep'),hours=[6,5,4,3,2,1,0].map(n=>{const x=naps.find(v=>v.date===dayText(n));return[dayKey(n).toLocaleDateString('en-GB',{weekday:'short'}),x?+(sleptMin(x)/60).toFixed(1):0]});draw($('sleepbars'),hours,Math.max(8,...hours.map(x=>x[1])));
  $('logs').innerHTML='';
  logs.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,30).forEach(x=>$('logs').append(item(x.what,(x.km?x.km+' km · ':'')+hm(x.min)+' · '+niceDay(x.date),[['✕','Delete',()=>{if(confirm('Delete this record?')){keep('arealog',list('arealog').filter(v=>v.id!==x.id));renderArea();renderReport()}}]])));
  if(!logs.length)$('logs').append(empty('No records yet. Save your first one above.'));
