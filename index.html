@@ -910,6 +910,16 @@ $('restore').onchange=async e=>{
 };
 addEventListener('online',processQueue);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+// picks the day out of a spoken sentence: today, tomorrow, a weekday, or a date like 5 January
+function sayDate(text){const days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],months=['january','february','march','april','may','june','july','august','september','october','november','december'];
+ const re=new RegExp('\\s+(?:on\\s+|next\\s+)?(?:(today|tomorrow)|('+days.join('|')+')|(\\d{1,2})(?:st|nd|rd|th)?\\s+('+months.join('|')+'))(?=\\s|$)','i'),m=(' '+text).match(re);
+ if(!m)return{title:text,due:''};
+ const d=new Date();
+ if(m[1]){if(m[1].toLowerCase()==='tomorrow')d.setDate(d.getDate()+1)}
+ else if(m[2])d.setDate(d.getDate()+((days.indexOf(m[2].toLowerCase())-d.getDay()+7)%7||7));
+ else{const mo=months.indexOf(m[4].toLowerCase()),n=+m[3],t=new Date(d.getFullYear(),mo,n);if(t.getMonth()!==mo)return{title:text,due:''};if(t<new Date(d.getFullYear(),d.getMonth(),d.getDate()))t.setFullYear(t.getFullYear()+1);d.setTime(t.getTime())}
+ const title=(' '+text).replace(m[0],'').trim();
+ return title?{title,due:d.toLocaleDateString('en-CA')}:{title:text,due:''}}
 // Siri Shortcut opens #say=...  (the part after # is not sent to the server)
 async function handleSay(){
  if(!location.hash.startsWith('#say='))return;
@@ -924,8 +934,7 @@ async function handleSay(){
  if(z){const w=z[1].toLowerCase(),type=/st/.test(w)?'istighfar':/^d/.test(w)?'durood':'charity';addZikr(type,+z[2],today());show('zikr');$('status').textContent='Added '+z[2]+' to '+type;return}
  if(cmd==='idea'){addIdea(title);show('ideas');$('status').textContent='Idea saved: '+title;return}
  if(cmd==='add'){
-  let due='';const w=title.match(/\s+(today|tomorrow)$/i);
-  if(w){due=dayKey(w[1].toLowerCase()==='today'?0:-1).toLocaleDateString('en-CA');title=title.slice(0,w.index)}
+  const said=sayDate(title),due=said.due;title=said.title;
   await put('tasks',{title,cat:'Work',due,done:false});message='Added: '+title;
  }else{
   const found=(await all('tasks')).filter(x=>(cmd==='remove'||cmd==='delete'||!x.done)&&x.title.toLowerCase().includes(title.toLowerCase()));
