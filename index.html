@@ -171,6 +171,10 @@ nav [data-tab="settings"] svg,.tiles [data-go="settings"] svg{color:#90a4ae}
 nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 #board h2{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#board h2::before{content:"⠿";color:var(--dim);margin-right:8px;font-size:.85em;opacity:.7}#board .panel.dragging{box-shadow:0 10px 30px #0005}
 #board.sorting .panel>:not(h2):not(.phead),#board.sorting .phead>button{display:none!important}
+#habitsumup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}#habitsumup .panel{margin:0;padding:12px 6px;text-align:center}#habitsumup b,#habitsumup small{display:block}#habitsumup b{font-size:1.3rem}
+#habitweak{font-weight:700}#habitstats li.hgroup{background:none;border:0;padding:8px 2px 0;font-weight:700}#habitstats li.hrow{display:block;padding:14px}#habitstats .hrow p{display:flex;justify-content:space-between;gap:10px;margin:0 0 6px}#habitstats .hrow .meter{margin:0 0 8px}
+#habitstats .bad .meter i{background:var(--late)}#habitstats .ok .meter i{background:var(--b)}#habitstats li.hgroup.bad{color:var(--late)}#habitstats li.hgroup.ok{color:var(--b)}
+.hdots{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;max-width:420px;margin-bottom:6px}.hdots i{aspect-ratio:1;border-radius:4px;border:1px solid var(--line)}.hdots i.y{background:var(--b);border-color:var(--b)}.hdots i.n{background:var(--late);border-color:var(--late);opacity:.55}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -180,7 +184,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <div class="panel" id="focuspanel"><h2>This week's focus</h2><ul id="focus"></ul></div>
 <div class="panel" id="todo"><h2>Today's to-do</h2><small id="prisum"></small><div class="meter" id="prismeter"><i></i></div><ul id="priorities"></ul><ul id="todaystudy"></ul><button type="button" id="postpone" hidden>Can't finish? Move unfinished to tomorrow</button></div>
 <div class="panel"><div class="phead"><h2>Today's plan</h2><button type="button" id="planbtn">Edit times</button></div><ul id="slots"></ul><form id="planedit" hidden><div id="planrows"></div><button type="button" id="planadd">+ Add a slot</button><label class="planall"><input type="checkbox" id="planall" checked> Also change other days that have this same plan</label><p id="planmsg" role="alert"></p><div class="planacts"><button type="submit" id="plansave">Save</button><button type="button" id="plancancel">Cancel</button></div></form></div>
-<div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul></div>
+<div class="panel"><h2>Daily habits</h2><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul><button type="button" class="full" id="habitsee">See habit analysis</button></div>
 <div class="panel"><h2>Zikr and charity</h2><div class="zikrnow"></div><small>Total till now</small><div class="ztotal"></div><button class="full" type="button" id="zikropen">Add today's count</button></div>
 </div></section>
 <section id="tasks" hidden><h1>Tasks</h1><h2>Add a task</h2><form id="add"><input id="title" placeholder="What do you need to do?" required><select id="cat" aria-label="Type"></select><input id="newcat" placeholder="Write the new type, for example Family" maxlength="30" hidden><span class="datebox"><input type="date" id="due" aria-label="Date"><span aria-hidden="true">Due date</span></span><select id="pri" aria-label="Priority"><option>Medium</option><option>High</option><option>Low</option></select><button>Add task</button></form>
@@ -204,7 +208,8 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <h2>AI review</h2><small id="jdue"></small><select id="jdays" aria-label="Period"><option value="7">Last 7 days</option><option value="10">Last 10 days</option><option value="30">Last 30 days</option></select><button id="jreview" class="full" type="button">Review my journal</button><ul id="reviews"></ul>
 <h2>My entries</h2><ul id="entries"></ul></section>
 <section id="habits" hidden><button class="back">‹ More</button><h1>Habits</h1><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul>
-<h2>Add a habit</h2><form id="habitadd"><input class="wide-field" id="habitname" maxlength="60" placeholder="For example, walk after dinner" required><button>Add habit</button></form><h2>Your habit record</h2><small id="habitweak"></small><ul id="habitstats"></ul>
+<h2 id="habithead">Habit analysis</h2><small>Last 30 days. Green means done, red means missed.</small><div id="habitsumup"></div><p id="habitweak"></p><ul id="habitstats"></ul>
+<h2>Add a habit</h2><form id="habitadd"><input class="wide-field" id="habitname" maxlength="60" placeholder="For example, walk after dinner" required><button>Add habit</button></form>
 <details id="habitmore"><summary>Show or remove my habits</summary><ul id="habitedit"></ul></details></section>
 <section id="zikr" hidden><button class="back">‹ More</button><h1>Zikr and charity</h1><small>Istighfar and Durood stay on the day you read them. Extra charity fills missed days first, then coming days.</small><h2 id="zdayline">Today</h2><div class="zikrnow"></div>
 <h2>Add a count</h2><form id="zadd"><select id="ztype" class="wide-field" aria-label="Type"></select><input type="number" id="zcount" min="1" step="1" inputmode="numeric" placeholder="How many?" aria-label="How many" required><input type="date" id="zdate" aria-label="Date" required><button>Add</button></form><p id="zsum" role="status" hidden></p>
@@ -753,15 +758,33 @@ function renderHabits(){
  all_.forEach(h=>$('habitedit').append(item(h.name,'',[['✕','Delete',()=>{if(confirm('Remove "'+h.name+'"?')){keep('habits',habits().filter(x=>x.id!==h.id));renderHabits()}}]])));
 }
 // last 30 days per habit; today only counts once it is ticked
+// habit analysis: what is going well, what is lagging, and the trend. Today counts once you tick it.
 function renderHabitStats(all_,done){
- const start=journeyStart();
- const rows=all_.map(h=>{const from=h.id>1e12?new Date(h.id).toLocaleDateString('en-CA'):start;let days=0,hit=0;const dots=[];
-  for(let i=0;i<30;i++){const k=dayText(i),ok=(done[k]||[]).includes(h.id);if(ok){hit++;days++}else if(i&&k>=from&&k>=start)days++;if(i<7)dots.unshift(ok?'●':'○')}
-  return{h,hit,days,pct:days?Math.round(hit*100/days):0,dots:dots.join(' ')}}).sort((a,b)=>a.pct-b.pct);
- $('habitstats').innerHTML='';
- rows.forEach(r=>$('habitstats').append(item(r.h.name,'Done '+r.hit+' of '+r.days+(r.days===1?' day':' days')+' ('+r.pct+'%) · last 7: '+r.dots,[])));
- const weak=rows.filter(r=>r.days>=3&&r.pct<60);
- $('habitweak').textContent=!rows.some(r=>r.days>=3)?'Keep ticking for a few days to see your weak points. Weakest habits show first.':weak.length?'Needs attention: '+weak.map(r=>r.h.name).join(', '):'No weak habit right now. Well done.'}
+ const start=journeyStart(),el=(tag,text,cls)=>{const x=document.createElement(tag);if(text)x.textContent=text;if(cls)x.className=cls;return x},pc=(a,b)=>b?Math.round(a*100/b):0;
+ const rows=all_.map(h=>{const from=h.id>1e12?new Date(h.id).toLocaleDateString('en-CA'):start,first=from>start?from:start,log=[];
+  for(let i=0;i<60;i++){const k=dayText(i),ok=(done[k]||[]).includes(h.id);if(ok||(i&&k>=first))log.push({i,ok,k})}
+  const part=(a,b)=>log.filter(x=>x.i>=a&&x.i<b),hit=l=>l.filter(x=>x.ok).length;
+  const month=part(0,30),week=part(0,7),before=part(7,14);let streak=0,best=0,c=0;
+  for(const x of log){if(!x.ok)break;streak++}for(const x of log){c=x.ok?c+1:0;best=Math.max(best,c)}
+  const miss=Array.from({length:7},()=>[0,0]);log.forEach(x=>{const d=new Date(x.k+'T12:00').getDay();miss[d][1]++;if(!x.ok)miss[d][0]++});
+  const worst=miss.map(([m,n],d)=>({d,m,rate:n?m/n:0})).sort((a,b)=>b.rate-a.rate)[0];
+  return{h,days:month.length,hit:hit(month),pct:pc(hit(month),month.length),week:hit(week),weekDays:week.length,before:before.length?pc(hit(before),before.length):null,now:pc(hit(week),week.length),streak,best,
+   worst:log.length>=14&&worst.m>=2&&worst.rate>=.5&&worst.rate>1-hit(log)/log.length+.2?new Date(2026,11,27+worst.d).toLocaleDateString('en-GB',{weekday:'long'}):'',
+   dots:Array.from({length:28},(_,n)=>{const i=27-n,k=dayText(i);return (done[k]||[]).includes(h.id)?'y':i&&k>=first?'n':''})}});
+ const judged=rows.filter(r=>r.days>=3),good=judged.filter(r=>r.pct>=80),mid=judged.filter(r=>r.pct>=50&&r.pct<80),weak=judged.filter(r=>r.pct<50),fresh=rows.filter(r=>r.days<3);
+ const wk=rows.reduce((n,r)=>n+r.week,0),wd=rows.reduce((n,r)=>n+r.weekDays,0),older=rows.filter(r=>r.before!==null),prev=older.length?Math.round(older.reduce((n,r)=>n+r.before,0)/older.length):null;
+ $('habitsumup').replaceChildren(...[[wd?pc(wk,wd)+'%':'–','this week'],[prev===null?'–':prev+'%','week before'],[good.length,'going well'],[weak.length,'need work']].map(([v,t])=>{const d=el('div',0,'panel');d.append(el('b',String(v)),el('small',t));return d}));
+ $('habitweak').textContent=!judged.length?'Tick your habits for 3 days and the analysis starts. Today is saved already.':weak.length?'Focus on: '+weak.sort((a,b)=>a.pct-b.pct)[0].h.name+'. Do this one first tomorrow.':'No weak habit right now. Well done.';
+ $('habitstats').replaceChildren();
+ [['Needs work',weak,'bad'],['Getting there',mid,'mid'],['Going well',good,'ok'],['Too new to judge',fresh,'new']].forEach(([title,list_,cls])=>{if(!list_.length)return;
+  $('habitstats').append(el('li',title+' ('+list_.length+')','hgroup '+cls));
+  list_.sort((a,b)=>a.pct-b.pct).forEach(r=>{const li=el('li',0,'hrow '+cls),top=el('p'),bar=el('div',0,'meter'),fill=el('i'),dots=el('div',0,'hdots');
+   top.append(el('b',r.h.name),el('span',r.days?r.pct+'%':'–'));fill.style.width=r.pct+'%';bar.append(fill);
+   r.dots.forEach(k=>dots.append(el('i',0,k)));
+   const trend=r.before===null?'':r.now>r.before?' · ▲ better than last week':r.now<r.before?' · ▼ lower than last week':' · same as last week';
+   li.append(top,bar,dots,el('small','Done '+r.hit+' of '+r.days+(r.days===1?' day':' days')+' · streak '+r.streak+' · best '+r.best+trend+(r.worst?' · often missed on '+r.worst+'s':'')));$('habitstats').append(li)})});
+}
+$('habitsee').onclick=()=>{show('habits');$('habithead').scrollIntoView()};
 $('habitadd').onsubmit=e=>{e.preventDefault();keep('habits',[...habits(),{id:Date.now(),name:$('habitname').value.trim()}]);e.target.reset();renderHabits()};
 renderHabits();setInterval(renderHabits,60000);
 const ZIKR=[['istighfar','Istighfar'],['durood','Durood Sharif'],['charity','Charity (Rs)']];
