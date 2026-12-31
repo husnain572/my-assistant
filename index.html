@@ -169,6 +169,8 @@ nav [data-tab="resources"] svg,.tiles [data-go="resources"] svg{color:#4fc3f7}
 nav [data-tab="progress"] svg,.tiles [data-go="progress"] svg{color:#7986cb}
 nav [data-tab="settings"] svg,.tiles [data-go="settings"] svg{color:#90a4ae}
 nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
+#board h2{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#board h2::before{content:"⠿";color:var(--dim);margin-right:8px;font-size:.85em;opacity:.7}#board .panel.dragging{box-shadow:0 10px 30px #0005}
+#board.sorting .panel>:not(h2):not(.phead),#board.sorting .phead>button{display:none!important}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -241,7 +243,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <p><a href="https://github.com/new" target="_blank" rel="noopener">1. Create a private repo named husnain-data</a></p>
 <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">2. Make a fine-grained token: only that repo, Contents: Read and write</a></p>
 <small>3. Paste it here.</small><input id="syncrepo" aria-label="Private repo" value="husnain572/husnain-data" autocapitalize="none"><p><input id="synctoken" type="password" placeholder="GitHub token" autocomplete="off"></p><button type="button" id="syncon" class="full">Turn on sync</button><p><small id="syncstate"></small></p><button type="button" id="syncoff" class="full" hidden>Turn off sync on this device</button>
-<h2>Tab order</h2><small>Drag a tab to move it. On a phone, press and hold first.</small><button type="button" class="full" id="orderreset">Put tabs back to normal</button>
+<h2>Tab and box order</h2><small>Drag a tab, or drag a box on Today by its title. On a phone, press and hold first.</small><button type="button" class="full" id="orderreset">Put tabs and boxes back to normal</button>
 <h2>Backup</h2><button id="backup" class="full">Download backup</button><p><label>Restore backup <input id="restore" type="file" accept=".json"></label></p></section>
 <p id="status" role="status"></p><div id="toast" aria-live="polite"></div>
 <button id="mic" aria-label="Speak a task">🎤</button>
@@ -341,7 +343,7 @@ $('save').onclick=async()=>{
  if(gem)out.push(await check('Gemini','https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model),{'x-goog-api-key':gem}));
  if(groq)out.push(await check('Groq','https://api.groq.com/openai/v1/models',{Authorization:'Bearer '+groq}));
  $('keystate').textContent='Saved ✓ '+out.join(' ');processQueue()};
-$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),studypart:load('studypart'),iecdone:load('iecdone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),sleepgoal:load('sleepgoal'),navorder:list('navorder'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget'),journey:load('journey'),timer:load('timer')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
+$('backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks:await all('tasks'),schedule:load('schedule'),ticks:load('ticks'),study:load('plan_study').list,studydone:load('studydone'),studypart:load('studypart'),iecdone:load('iecdone'),ideas:list('ideas'),activity:list('activity'),cats:CATS.slice(6),resources:list('resources'),jobs:list('jobs'),arealog:list('arealog'),money:list('money'),journal:list('journal'),reviews:list('reviews'),sleep:list('sleep'),sleepgoal:load('sleepgoal'),navorder:list('navorder'),boardorder:load('boardorder'),focus:load('focus'),habits:habits(),habitdone:load('habitdone'),zikr:list('zikr'),ztarget:load('ztarget'),journey:load('journey'),timer:load('timer')},null,1)]));a.download='backup.json';a.click();localStorage.setItem('lastbackup',String(Date.now()));$('backupnote').hidden=true};
 $('backupnow').onclick=()=>$('backup').click();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
@@ -562,7 +564,7 @@ tabBoxes().forEach(([box,sel])=>{let item,held,drag,sx,sy,timer;
  box.addEventListener('contextmenu',e=>e.preventDefault());
  // letting go after a drag must not open the tab
  box.addEventListener('click',e=>{if(Date.now()-(box.dataset.dragged||0)<300){e.stopPropagation();e.preventDefault()}},true)});
-$('orderreset').onclick=()=>{keep('navorder',[]);applyOrder();cheer()};
+$('orderreset').onclick=()=>{keep('navorder',[]);localStorage.removeItem('boardorder');applyOrder();later();cheer()};
 applyOrder();
 document.querySelectorAll('.back:not(.home)').forEach(x=>x.onclick=()=>show('more'));
 renderIdeas();renderResources();
@@ -917,6 +919,7 @@ $('restore').onchange=async e=>{
   if(b.studypart)localStorage.setItem('studypart',JSON.stringify({...load('studypart'),...b.studypart}));
   if(b.iecdone)localStorage.setItem('iecdone',JSON.stringify({...load('iecdone'),...b.iecdone}));
   if(b.journey&&b.journey.start)localStorage.setItem('journey',JSON.stringify(b.journey));
+  if(b.boardorder&&(b.boardorder.one||b.boardorder.two))localStorage.setItem('boardorder',JSON.stringify(b.boardorder));
   if(b.sleepgoal&&b.sleepgoal.bed)localStorage.setItem('sleepgoal',JSON.stringify(b.sleepgoal));
   if(Array.isArray(b.navorder)){keep('navorder',b.navorder);applyOrder()}
   if(b.studydone)localStorage.setItem('studydone',JSON.stringify({...load('studydone'),...b.studydone}));
@@ -977,13 +980,21 @@ function newDay(){const now=today();if(now===shownDay)return;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)newDay()});setInterval(()=>db&&newDay(),60000);
 const panels=[...$('board').children],wide=matchMedia('(min-width:900px)');
 // On a wide screen each panel goes to the shorter column, so no big gap is left.
-function balance(){const board=$('board'),two=wide.matches;
- if(!two){if(board.classList.contains('two')){board.classList.remove('two');panels.forEach(p=>{p.classList.remove('fill','span');board.append(p)});board.querySelectorAll('.col').forEach(c=>c.remove())}return}
+// your own order of the Today boxes (drag a box by its title); without one, the app arranges them
+const keyOf=p=>p.dataset.key,byKey=k=>panels.find(p=>keyOf(p)===k),boardOrder=()=>load('boardorder');
+function balance(){const board=$('board'),two=wide.matches,own=boardOrder();
+ if(board.dataset.dragging)return;
+ if(!two){if(board.classList.contains('two')){board.classList.remove('two');panels.forEach(p=>{p.classList.remove('fill','span');board.append(p)});board.querySelectorAll('.col').forEach(c=>c.remove())}
+  const want=[...new Set([...(own.one||[]).map(byKey).filter(Boolean),...panels])];if(want.some((p,i)=>board.children[i]!==p))want.forEach(p=>board.append(p));return}
  if($('home').hidden)return;
  if(!board.classList.contains('two')){board.classList.add('two');for(let n=0;n<2;n++){const c=document.createElement('div');c.className='col';board.append(c)}panels.forEach((p,i)=>board.querySelectorAll('.col')[i%2].append(p))}
  if(!$('planedit').hidden)return;
  const cols=[...board.querySelectorAll('.col')];panels.forEach(p=>{p.classList.remove('fill');if(p.offsetHeight&&!p.classList.contains('span'))p.dataset.h=p.offsetHeight});
  const seen=panels.filter(p=>p.offsetHeight),size=p=>+p.dataset.h||p.offsetHeight;
+ if(own.two){const want=own.two.map(c=>c.map(byKey).filter(Boolean)),placed=want.flat();panels.filter(p=>!placed.includes(p)).forEach(p=>want[want[0].length<=want[1].length?0:1].push(p));
+  const at=document.activeElement;panels.forEach(p=>p.classList.remove('span'));
+  want.forEach((list_,n)=>{if(cols[n].children.length!==list_.length||list_.some((p,i)=>cols[n].children[i]!==p))list_.forEach(p=>cols[n].append(p));const last=list_.filter(p=>p.offsetHeight).pop();if(last)last.classList.add('fill')});
+  if(at&&at!==document.activeElement&&at.isConnected)at.focus();return}
  let best=null;
  for(const wide_ of [null,...seen.filter(p=>p.id!=='todo'&&p.id!=='sleeppanel')]){const rest=seen.filter(p=>p!==wide_);
   for(let mask=0;mask<1<<Math.max(0,rest.length-1);mask++){const want=[[],[]],h=[0,0];rest.forEach((p,i)=>{const n=i?(mask>>(i-1))&1:0;want[n].push(p);h[n]+=size(p)+14});
@@ -995,6 +1006,27 @@ function balance(){const board=$('board'),two=wide.matches;
   if(list_.length)list_[list_.length-1].classList.add('fill')});
  if(at&&at!==document.activeElement&&at.isConnected)at.focus()}
 let queued=0;const later=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;balance()})};
+panels.forEach((p,i)=>p.dataset.key=p.id||['sleeppanel','focuspanel','todo','plan','habits','zikr'][i]);
+{const board=$('board');let item,held,drag,sx,sy,timer;
+ const end=()=>{clearTimeout(timer);if(drag){item.classList.remove('dragging');board.classList.remove('sorting');delete board.dataset.dragging;const own=boardOrder();
+   if(wide.matches)own.two=[...board.querySelectorAll('.col')].map(c=>[...c.children].map(keyOf));else own.one=[...board.children].map(keyOf);
+   localStorage.setItem('boardorder',JSON.stringify(own));balance()}item=drag=held=null};
+ const begin=()=>{drag=true;board.dataset.dragging='1';item.classList.add('dragging');
+  // on a phone the boxes shrink to their titles while you move one
+  if(!wide.matches){board.classList.add('sorting');scrollBy(0,item.getBoundingClientRect().top+20-sy)}
+  const col=board.querySelector('.col');panels.forEach(p=>{p.classList.remove('fill');if(p.classList.contains('span')){p.classList.remove('span');col.append(p)}})};
+ board.addEventListener('pointerdown',e=>{const title=e.target.closest('h2');if(e.button||!title)return;item=title.closest('#board .panel');sx=e.clientX;sy=e.clientY;held=e.pointerType==='mouse';clearTimeout(timer);
+  if(!held)timer=setTimeout(()=>{held=true;begin();navigator.vibrate&&navigator.vibrate(15)},350)});
+ addEventListener('pointermove',e=>{if(!item)return;
+  if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)<=8)return;if(!held){clearTimeout(timer);item=null;return}begin()}
+  if(e.clientY<80)scrollBy(0,-14);else if(e.clientY>innerHeight-110)scrollBy(0,14);
+  const over=document.elementFromPoint(e.clientX,e.clientY);if(!over)return;const to=over.closest('#board .panel'),col=over.closest('#board .col');
+  if(to&&to!==item){const r=to.getBoundingClientRect(),after=e.clientY>r.top+r.height/2,ref=after?to.nextSibling:to;if(ref!==item&&!(item.parentElement===to.parentElement&&item.nextSibling===ref))to.parentElement.insertBefore(item,ref)}
+  else if(!to&&col&&item.parentElement!==col)col.append(item)});
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ board.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+ board.addEventListener('contextmenu',e=>{if(e.target.closest('h2'))e.preventDefault()})}
+later();
 const watch=new ResizeObserver(later);panels.forEach(p=>watch.observe(p));wide.addEventListener('change',later);
 const dueHint=()=>$('due').parentElement.classList.toggle('has',!!$('due').value);
 $('due').addEventListener('input',dueHint);$('due').addEventListener('change',dueHint);$('add').addEventListener('reset',()=>setTimeout(dueHint));
