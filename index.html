@@ -177,6 +177,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 .hdots{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;max-width:420px;margin-bottom:6px}.hdots i{aspect-ratio:1;border-radius:4px;border:1px solid var(--line)}.hdots i.y{background:var(--b);border-color:var(--b)}.hdots i.n{background:var(--late);border-color:var(--late);opacity:.55}
 #kmtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}#kmtabs button{background:var(--card);border:1px solid var(--line);color:inherit}#kmtabs button.on{background:var(--b);border-color:var(--b);color:#111}
 #kmtotals li{display:block;padding:14px}#kmtotals p{display:flex;justify-content:space-between;gap:10px;margin:0 0 6px}#kmtotals .meter{margin:0 0 6px}
+.chart.many{gap:3px;padding-left:8px;padding-right:8px}.chart.many>div{min-width:0}.chart.many small{font-size:.62rem;white-space:nowrap}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -196,8 +197,8 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <section id="calendar" hidden><h1>Calendar</h1><div class="bar"><button id="prev" aria-label="Previous month">‹</button><b id="month"></b><button id="next" aria-label="Next month">›</button></div><div id="grid"></div><h2 id="dayname"></h2><ul id="dayitems"></ul><form id="dayadd"><input id="daytitle" placeholder="Add a task for this day" required><button>Add</button></form></section>
 <section id="area" hidden><button class="back home">‹ Tasks</button><h1 id="areaname"></h1><small id="areanote"></small><div id="areastats"></div>
 <h2>Record what you did</h2><form id="logadd"><input id="what" class="wide-field" required><input id="mins" type="number" min="1" max="1440" inputmode="numeric" placeholder="Minutes" aria-label="Minutes" required><input type="date" id="logdate" aria-label="Date" required><input id="km" class="wide-field" type="number" min="0" max="200" step="0.01" inputmode="decimal" placeholder="Kilometres (optional)" aria-label="Kilometres" hidden><button>Save record</button></form>
-<div id="kmbox" hidden><h2>Walking and jogging totals</h2><div id="kmtabs"><button type="button" data-p="week">Weekly</button><button type="button" data-p="month">Monthly</button><button type="button" data-p="year">Yearly</button></div><ul id="kmtotals"></ul><h2>Last 7 days (km)</h2><div id="kmbars" class="chart"></div></div>
-<h2>Last 7 days (minutes)</h2><div id="areabars" class="chart"></div>
+<div id="kmbox" hidden><h2>Walking and jogging totals</h2><div id="kmtabs"><button type="button" data-p="week">Weekly</button><button type="button" data-p="month">Monthly</button><button type="button" data-p="year">Yearly</button></div><ul id="kmtotals"></ul><h2 id="kmhead">This week (km)</h2><div id="kmbars" class="chart"></div></div>
+<h2 id="minhead">Last 7 days (minutes)</h2><div id="areabars" class="chart"></div>
 <div id="sleepbox" hidden><h2>My sleep goal</h2><form id="goaladd"><label>Go to bed by<input type="time" id="goalbed" required></label><label>Hours of sleep<input type="number" id="goalhours" min="4" max="12" step="0.5" inputmode="decimal" required></label><button>Save goal</button></form><h2>Last 7 days (sleep hours)</h2><small id="sleepscore"></small><div id="sleepbars" class="chart"></div></div><h2>Records</h2><ul id="logs"></ul>
 <div id="sleeprec" hidden><h2>Sleep record</h2><small id="sleepavg"></small><ul id="sleeplog"></ul></div>
 <div id="areatodo"><h2>Tasks</h2><ul id="areatasks"></ul><form id="areaadd"><input id="areatitle" class="wide-field" placeholder="New task in this area" required><button>Add task</button></form></div></section>
@@ -638,6 +639,21 @@ function renderKmTotals(){
   b.textContent=(key===now?'This '+kmPeriod+' · ':'')+r.name;v.textContent=+r.km.toFixed(2)+' km';p.append(b,v);bar.className='meter';i.style.width=r.km*100/top+'%';bar.append(i);
   n.textContent=r.days.size+(r.days.size===1?' day':' days')+(r.min?' · '+hm(r.min):'');li.append(p,bar,n);return li}));
  document.querySelectorAll('#kmtabs button').forEach(x=>x.classList.toggle('on',x.dataset.p===kmPeriod));
+ renderKmGraphs();
+}
+// this week by day, this month by week, this year by month
+function renderKmGraphs(){
+ const t=new Date(today()+'T12:00'),y=t.getFullYear(),m=t.getMonth(),logs=logsOf('Health').filter(x=>x.km||/jog|walk|run/i.test(x.what)),iso=d=>d.toLocaleDateString('en-CA');
+ let bars;
+ if(kmPeriod==='week'){const mon=new Date(t);mon.setDate(t.getDate()-(t.getDay()+6)%7);bars=[0,1,2,3,4,5,6].map(n=>{const d=new Date(mon);d.setDate(mon.getDate()+n);const k=iso(d);return[d.toLocaleDateString('en-GB',{weekday:'short'}),x=>x.date===k]})}
+ else if(kmPeriod==='month'){const last=new Date(y,m+1,0).getDate(),month=today().slice(0,7);bars=[];for(let a=1;a<=last;a+=7){const b=Math.min(a+6,last);bars.push([a===b?String(a):a+'–'+b,x=>x.date.startsWith(month)&&+x.date.slice(8)>=a&&+x.date.slice(8)<=b])}}
+ else bars=Array.from({length:12},(_,n)=>{const k=y+'-'+String(n+1).padStart(2,'0');return[new Date(y,n,1).toLocaleDateString('en-GB',{month:'short'}).slice(0,3),x=>x.date.startsWith(k)]});
+ const title=kmPeriod==='week'?'This week':kmPeriod==='month'?'This month, '+t.toLocaleDateString('en-GB',{month:'long'}):'This year, '+y;
+ $('kmhead').textContent=title+' (km)';$('minhead').textContent=title+' (minutes)';
+ for(const[box,value,least]of[[$('kmbars'),x=>x.km||0,3],[$('areabars'),x=>x.min,60]]){
+  const rows=bars.map(([label,has])=>[label,+logs.filter(has).reduce((n,x)=>n+value(x),0).toFixed(2)]),max=Math.max(least,...rows.map(x=>x[1]));
+  box.classList.toggle('many',rows.length>7);
+  box.replaceChildren(...rows.map(([label,v])=>{const d=document.createElement('div'),a=document.createElement('small'),i=document.createElement('i'),b=document.createElement('small');a.textContent=v||'';i.style.height=Math.max(v*90/max,3)+'px';b.textContent=label;d.append(a,i,b);return d}))}
 }
 document.querySelectorAll('#kmtabs button').forEach(x=>x.onclick=()=>{kmPeriod=x.dataset.p;renderKmTotals()});
 async function renderArea(){
@@ -656,8 +672,7 @@ async function renderArea(){
  const bars=[6,5,4,3,2,1,0].map(n=>[dayKey(n).toLocaleDateString('en-GB',{weekday:'short'}),sumOn(dayText(n))]),top=Math.max(60,...bars.map(x=>x[1]));
  $('areabars').innerHTML='';
  const draw=(box,rows,max)=>rows.forEach(([day,m])=>{const d=document.createElement('div'),v=document.createElement('small'),i=document.createElement('i'),a=document.createElement('small');v.textContent=m||'';i.style.height=Math.max(m*90/max,3)+'px';a.textContent=day;d.append(v,i,a);box.append(d)});
- draw($('areabars'),bars,top);$('kmbars').innerHTML='';
- const kms=[6,5,4,3,2,1,0].map(n=>[dayKey(n).toLocaleDateString('en-GB',{weekday:'short'}),kmOn(dayText(n))]);draw($('kmbars'),kms,Math.max(3,...kms.map(x=>x[1])));$('sleepbars').innerHTML='';if(health){renderSleepLog();renderKmTotals()}
+ $('minhead').textContent='Last 7 days (minutes)';$('areabars').classList.remove('many');if(!health)draw($('areabars'),bars,top);$('sleepbars').innerHTML='';if(health){renderSleepLog();renderKmTotals()}
  const naps=list('sleep'),nights=[6,5,4,3,2,1,0].map(n=>naps.find(v=>v.date===dayText(n))),hours=nights.map((x,i)=>[dayKey(6-i).toLocaleDateString('en-GB',{weekday:'short'}),x?+(sleptMin(x)/60).toFixed(1):0]);draw($('sleepbars'),hours,Math.max(8,...hours.map(x=>x[1])));
  nights.forEach((x,i)=>{if(x&&!onTime(x))$('sleepbars').children[i].className='late'});
  const goal=sleepGoal(),have=nights.filter(Boolean);if(document.activeElement!==$('goalbed'))$('goalbed').value=goal.bed;if(document.activeElement!==$('goalhours'))$('goalhours').value=goal.hours;
