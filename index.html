@@ -152,6 +152,23 @@ nav button,.tiles .tile{-webkit-user-select:none;user-select:none;-webkit-touch-
 #tgoals button{cursor:pointer;background:none;padding:9px 6px}#tgoals button.got{background:var(--b)}#tgoals button.chosen{border:2px solid var(--a);font-weight:700}
 #zsum{margin:10px 0 0;padding:12px 14px;border-radius:14px;border:1px solid var(--b);font-weight:700}
 select{-webkit-appearance:none;appearance:none;padding-right:44px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%23918880' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 18px center!important}
+/* one colour for each tab icon */
+nav [data-tab="home"] svg,.tiles [data-go="home"] svg{color:#e2725b}
+nav [data-tab="study"] svg,.tiles [data-go="study"] svg{color:#5b8def}
+nav [data-tab="tasks"] svg,.tiles [data-go="tasks"] svg{color:#3fae7a}
+nav [data-tab="calendar"] svg,.tiles [data-go="calendar"] svg{color:#a879e6}
+nav [data-tab="health"] svg,.tiles [data-go="health"] svg,.tiles #healthtile svg{color:#e5578a}
+nav [data-tab="jobs"] svg,.tiles [data-go="jobs"] svg{color:#c98a3d}
+nav [data-tab="money"] svg,.tiles [data-go="money"] svg{color:#4caf50}
+nav [data-tab="journal"] svg,.tiles [data-go="journal"] svg{color:#2bb3c0}
+nav [data-tab="habits"] svg,.tiles [data-go="habits"] svg{color:#8bc34a}
+nav [data-tab="zikr"] svg,.tiles [data-go="zikr"] svg{color:#ef5da8}
+nav [data-tab="timer"] svg,.tiles [data-go="timer"] svg{color:#ff9f43}
+nav [data-tab="ideas"] svg,.tiles [data-go="ideas"] svg{color:#e6b800}
+nav [data-tab="resources"] svg,.tiles [data-go="resources"] svg{color:#4fc3f7}
+nav [data-tab="progress"] svg,.tiles [data-go="progress"] svg{color:#7986cb}
+nav [data-tab="settings"] svg,.tiles [data-go="settings"] svg{color:#90a4ae}
+nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
