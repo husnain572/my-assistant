@@ -1035,7 +1035,7 @@ addEventListener('online',processQueue);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 // picks the day out of a spoken sentence: today, tomorrow, a weekday, or a date like 5 January
 function sayDate(text){const days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],months=['january','february','march','april','may','june','july','august','september','october','november','december'];
- const re=new RegExp('\\s+(?:on\\s+|next\\s+)?(?:(today|tomorrow)|('+days.join('|')+')|(\\d{1,2})(?:st|nd|rd|th)?\\s+('+months.join('|')+'))(?=\\s|$)','i'),m=(' '+text).match(re);
+ const re=new RegExp('\\s+(?:(?:for|by)\\s+)?(?:on\\s+|next\\s+)?(?:(today|tomorrow)|('+days.join('|')+')|(\\d{1,2})(?:st|nd|rd|th)?\\s+('+months.join('|')+'))(?=\\s|$)','i'),m=(' '+text).match(re);
  if(!m)return{title:text,due:''};
  const d=new Date();
  if(m[1]){if(m[1].toLowerCase()==='tomorrow')d.setDate(d.getDate()+1)}
@@ -1046,7 +1046,7 @@ function sayDate(text){const days=['sunday','monday','tuesday','wednesday','thur
 // Siri Shortcut opens #say=...  (the part after # is not sent to the server)
 async function handleSay(){
  if(!location.hash.startsWith('#say='))return;
- let text='';try{text=decodeURIComponent(location.hash.slice(5)).trim().replace(/[.!]+$/,'')}catch(e){}
+ let text='';try{text=decodeURIComponent(location.hash.slice(5)).trim().replace(/[.!]+$/,'').replace(/^(?:(?:hey|hi|ok|okay)[\s,]+)?siri\b[\s,.]*/i,'').replace(/^my assistant\b[\s,.:]*/i,'')}catch(e){}
  history.replaceState(null,'',location.pathname+location.search);
  const m=text.match(/^(add|done|finished|remove|delete|idea)\b[\s:,]*(.*)$/i),cmd=m?m[1].toLowerCase():'add';
  let title=(m?m[2]:text).trim(),message;
@@ -1058,7 +1058,7 @@ async function handleSay(){
  if(cmd==='idea'){addIdea(title);show('ideas');$('status').textContent='Idea saved: '+title;return}
  if(cmd==='add'){
   const said=sayDate(title),due=said.due;title=said.title;
-  await put('tasks',{title,cat:'Work',due,done:false});message='Added: '+title;
+  await put('tasks',{title,cat:'Work',due,done:false});message='Added: '+title+(due&&due!==today()?' for '+niceDay(due)+'. Tap "Show all" to see it.':'');
  }else{
   const found=(await all('tasks')).filter(x=>(cmd==='remove'||cmd==='delete'||!x.done)&&x.title.toLowerCase().includes(title.toLowerCase()));
   if(found.length!==1)message=found.length?'More than one task matches "'+title+'". Say more words.':'No task found: '+title;
