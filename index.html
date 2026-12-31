@@ -190,6 +190,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 .linkbtn{margin:0 0 10px}.learnnav{display:flex;justify-content:space-between;gap:10px;margin:18px 0 8px}#learnbox button:disabled{opacity:.45;cursor:default}
 #learnbox .lessonlist a{display:block;padding:11px 14px;color:inherit;text-decoration:none;font-weight:600}
 #zadd button.minus{background:var(--card);color:var(--late);border:1px solid var(--late)}
+:root[data-theme=dark] #nowbtn.ok,:root[data-theme=dark] #tmonth .good{color:#10160f}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -220,7 +221,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <details class="zfold"><summary>Change my sleep goal</summary><form id="goaladd"><label>Go to bed by<input type="time" id="goalbed" required></label><label>Hours of sleep<input type="number" id="goalhours" min="4" max="12" step="0.5" inputmode="decimal" required></label><button>Save goal</button></form></details></div>
 <div id="areatodo"><h2>Tasks</h2><ul id="areatasks"></ul><form id="areaadd"><input id="areatitle" class="wide-field" placeholder="New task in this area" required><button>Add task</button></form></div></section>
 <section id="jobs" hidden><button class="back">‹ More</button><h1>Jobs</h1><small id="jobsum"></small>
-<form id="jobadd"><input id="jobname" class="wide-field" placeholder="Job and company, for example Data Analyst, Systems Ltd" required><input id="joblink" class="wide-field" placeholder="Link (optional)"><label>Deadline (optional)<input type="date" id="jobdue"></label><label>Status<select id="jobstatus"></select></label><button>Save job</button></form><div id="joblist"></div></section>
+<form id="jobadd"><input id="jobname" class="wide-field" placeholder="Job title and company" required><input id="joblink" class="wide-field" placeholder="Link (optional)"><label>Deadline (optional)<input type="date" id="jobdue"></label><label>Status<select id="jobstatus"></select></label><button>Save job</button></form><div id="joblist"></div></section>
 <section id="money" hidden><button class="back">‹ More</button><h1>Money</h1><small>Who you have to pay and who has to pay you.</small><div id="moneystats"></div>
 <form id="moneyadd"><select id="kind" class="wide-field" aria-label="Type"><option value="get">I have to take (someone owes me)</option><option value="give">I have to give (I owe someone)</option></select><input id="person" class="wide-field" placeholder="Name of the person" required><input id="amount" type="number" min="1" step="any" inputmode="decimal" placeholder="Amount (Rs)" aria-label="Amount" required><input type="date" id="mdate" aria-label="Date" required><input id="mnote" class="wide-field" placeholder="Note (optional)"><button>Save</button></form><div id="moneylist"></div></section>
 <section id="journal" hidden><button class="back">‹ More</button><h1>Journal</h1><small>Write about your day: what you did, where time went, how you felt. It stays private: on your devices and, with sync on, in your private storage.</small>
@@ -237,7 +238,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <details class="zfold"><summary>My entries (to fix a mistake)</summary><ul id="zlog"></ul><button type="button" id="zmore">Show older and coming days</button></details>
 <details class="zfold" id="ztargetbox"><summary>Change daily targets</summary><form id="ztargets"><label>Istighfar<input type="number" min="0" id="t0"></label><label>Durood Sharif<input type="number" min="0" id="t1"></label><label>Charity (Rs)<input type="number" min="0" id="t2"></label><label>Start date<input type="date" id="zstart"></label><button>Save targets</button></form></details></section>
 <section id="ideas" hidden><button class="back">‹ More</button><h1>Ideas pipeline</h1><form id="ideaadd"><input id="idea" placeholder="New idea: project, job, learning..." required><button>Add idea</button></form><div id="pipe"></div></section>
-<section id="resources" hidden><button class="back">‹ More</button><h1>Resources</h1><form id="resadd"><input id="resname" placeholder="Name, for example SQL course" required><input id="reslink" type="url" placeholder="https://..." required><button>Save link</button></form><ul id="reslist"></ul></section>
+<section id="resources" hidden><button class="back">‹ More</button><h1>Resources</h1><form id="resadd"><input id="resname" placeholder="Name of the link" required><input id="reslink" type="url" placeholder="https://..." required><button>Save link</button></form><ul id="reslist"></ul></section>
 <section id="timer" hidden><button class="back">‹ More</button><h1>Timer</h1><small>Stay strong. One day at a time.</small>
 <div class="tgrid"><div class="tcol">
 <div class="panel tcard"><div id="tidle"><p>Your timer has not started yet.</p><button type="button" class="tmain" id="tstart">Start now</button></div>
@@ -289,6 +290,7 @@ const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('assistant',1);r.onu
 const run=(s,m,f)=>new Promise((ok,no)=>{const t=db.transaction(s,m),r=f(t.objectStore(s));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)});
 const all=s=>run(s,'readonly',o=>o.getAll()),put=(s,v)=>run(s,'readwrite',o=>o.put(v)),del=(s,k)=>run(s,'readwrite',o=>o.delete(k));
 const today=()=>new Date().toLocaleDateString('en-CA');
+const pl=(n,word)=>n+' '+word+(n===1?'':'s');
 async function render(){
  const t=await all('tasks'),q=await all('audio');
  $('list').innerHTML='';
@@ -425,7 +427,7 @@ function renderStudy(){
  if(late.length)$('todaystudy').append(make(late[0],'Catch up · '+nice(late[0].date)+' ('+late.length+' left)'));
  if(!now&&!late.length)$('todaystudy').append(empty(list[0].date>t?'Your study starts on '+nice(list[0].date)+'.':'No lesson today.'));
  updatePostpone();
- $('studysum').textContent='AI/ML course: '+count+' of '+list.length+' days done · IEC bootcamp: '+Object.keys(load('iecdone')).length+' days done'+(late.length?' · '+late.length+' behind':'');
+ $('studysum').textContent='AI/ML course: '+count+' of '+pl(list.length,'day')+' done · IEC bootcamp: '+pl(Object.keys(load('iecdone')).length,'day')+' done'+(late.length?' · '+late.length+' behind':'');
  $('meter').style.width=count*100/list.length+'%';
  list.forEach(x=>$('lessons').append(make(x,nice(x.date))));
 }
@@ -496,13 +498,13 @@ async function renderReport(){
  const add=(name,got,total,text)=>rows.push({name,pct:total?Math.min(100,Math.round(got*100/total)):null,text});
  const planGot=sum(days,ticked),planAll=sum(days,k=>slotsOn(k).length);
  add('Day plan',planGot,planAll,planGot+' of '+planAll+' slots done');
- const pg=sum(mine,partsOn);add('AI/ML course',pg,mine.length*2,pg+' of '+mine.length*2+' parts done (videos and practice)');
- const ig=days.filter(k=>iec[k]).length;add('IEC bootcamp',ig,days.length,ig+' of '+days.length+' days studied');
+ const pg=sum(mine,partsOn);add('AI/ML course',pg,mine.length*2,mine.length?pg+' of '+mine.length*2+' parts done (videos and practice)':'No course day in these dates');
+ const ig=days.filter(k=>iec[k]).length;add('IEC bootcamp',ig,days.length,ig+' of '+pl(days.length,'day')+' studied');
  const hg=sum(days,k=>hb.filter(h=>(hd[k]||[]).includes(h.id)).length);add('Habits',hg,hb.length*days.length,hg+' of '+hb.length*days.length+' ticks');
  zikrData().forEach(z=>{if(!z.target)return;const got=sum(z.days.filter(x=>days.includes(x.date)),x=>x.got),all_=z.target*days.length;add(z.name,got,all_,num(got)+' of '+num(all_))});
- const jd=days.filter(jog).length,km=+sum(list('arealog').filter(x=>days.includes(x.date)),x=>x.km||0).toFixed(2);add('Jogging',jd,days.length,jd+' of '+days.length+' days'+(km?' · '+km+' km':''));
+ const jd=days.filter(jog).length,km=+sum(list('arealog').filter(x=>days.includes(x.date)),x=>x.km||0).toFixed(2);add('Jogging',jd,days.length,jd+' of '+pl(days.length,'day')+(km?' · '+km+' km':''));
  const doneT=t.filter(x=>x.done&&days.includes(x.doneOn)).length,openT=t.filter(x=>!x.done&&(!x.due||x.due<=today())).length;add('Tasks',doneT,doneT+openT,doneT+openT?doneT+' done · '+openT+' still open':'No tasks added');
- const sl=list('sleep').filter(x=>days.includes(x.date));const ot=sl.filter(onTime).length;add('Sleep on time',ot,sl.length,sl.length?ot+' of '+sl.length+' nights in bed by '+sleepGoal().bed:'Sleep not filled yet');
+ const sl=list('sleep').filter(x=>days.includes(x.date));const ot=sl.filter(onTime).length;add('Sleep on time',ot,sl.length,sl.length?ot+' of '+pl(sl.length,'night')+' in bed by '+clock(sleepGoal().bed):'Sleep not filled yet');
  const pr=sum(days,k=>prayed(k).length);add('Prayers on time',pr,days.length*5,pr+' of '+days.length*5+(sl.length?' · average sleep '+hm(Math.round(sum(sl,sleptMin)/sl.length)):''));
  const first=days.length===1,word=p=>p===null?'No data':p>=80?'Good':first?'In progress':p>=50?'Fair':'Needs work';
  $('report').innerHTML='';
@@ -510,7 +512,7 @@ async function renderReport(){
   d.className='rrow';n.textContent=r.name;w.textContent=r.pct===null?word(null):r.pct+'% · '+word(r.pct);w.className=r.pct===null?'':r.pct>=80?'good':first?'':r.pct>=50?'fair':'low';m.className='meter';i.style.width=(r.pct||0)+'%';m.append(i);c.textContent=r.text;h.append(n,w);d.append(h,m,c);$('report').append(d)});
  const good=rows.filter(r=>r.pct>=80).map(r=>r.name),low=rows.filter(r=>r.pct!==null&&r.pct<50).map(r=>r.name);
  $('verdict').textContent=first?'Day 1. This report fills up as you tick things today.':(good.length?'Going well: '+good.join(', ')+'. ':'')+(low.length?'Needs work: '+low.join(', ')+'.':'Nothing is far behind.');
- $('repdays').textContent=niceDay(days[days.length-1])+' to '+niceDay(today())+' ('+days.length+(days.length===1?' day':' days')+') · streak '+streak+' · course '+lessons.filter(x=>sd[x.date]).length+' of '+lessons.length+' days overall';
+ $('repdays').textContent=(days.length>1?niceDay(days[days.length-1])+' to ':'')+niceDay(today())+' ('+days.length+(days.length===1?' day':' days')+') · streak '+streak+' · course '+lessons.filter(x=>sd[x.date]).length+' of '+lessons.length+' days overall';
  const table=document.createElement('table'),head=table.insertRow();['Date','Plan','Course','IEC','Habits','Jog'].forEach(x=>{const h=document.createElement('th');h.textContent=x;head.append(h)});
  days.forEach(k=>{const r=table.insertRow(),l=lessons.find(x=>x.date===k),n=slotsOn(k).length;
   [niceDay(k),n?Math.round(ticked(k)*100/n)+'%':'-',l?partsOn(l)+'/2':'-',iec[k]?'✓':'✗',hb.filter(h=>(hd[k]||[]).includes(h.id)).length+'/'+hb.length,jog(k)?'✓':'✗'].forEach(v=>r.insertCell().textContent=v)});
@@ -620,6 +622,7 @@ function changeJob(id,f){const jobs=list('jobs'),i=jobs.findIndex(v=>v.id===id);
 function renderJobs(){
  const jobs=list('jobs');$('joblist').innerHTML='';
  $('jobsum').textContent=jobs.filter(x=>x.status==='To apply').length+' to apply · '+jobs.filter(x=>x.status==='Applied').length+' applied';
+ if(!jobs.length)$('joblist').append(empty('No jobs saved yet. Add one above.'));
  STATUS.forEach(status=>{
   const mine=jobs.filter(x=>x.status===status).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));if(!mine.length)return;
   const h=document.createElement('h2'),ul=document.createElement('ul');h.textContent=status+' ('+mine.length+')';
@@ -796,7 +799,7 @@ function renderPrayerStats(){
  const recorded=[...Object.keys(load('prayers')),...list('sleep').map(x=>x.date)].sort(),first=recorded[0]||today(),el=(t,text,cls)=>{const x=document.createElement(t);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
  $('praystats').replaceChildren(...PRAYERS.map(n=>{let days=0,hit=0;const dots=el('div',undefined,'hdots');
   for(let i=27;i>=0;i--){const k=dayText(i),ok=prayed(k).includes(n),counts=ok||(i>0&&k>=first);if(counts)days++;if(ok)hit++;const dot=el('i',undefined,ok?'y':counts?'n':'');dot.title=niceDay(k);dots.append(dot)}
-  const li=el('li'),p=el('p');p.append(el('b',n),el('span',days?hit+' of '+days+' days':'–'));li.append(p,dots);return li}));
+  const li=el('li'),p=el('p');p.append(el('b',n),el('span',days?hit+' of '+pl(days,'day'):'–'));li.append(p,dots);return li}));
 }
 let sleepEdit=false;
 function renderSleep(){
@@ -808,7 +811,7 @@ function renderSleep(){
  if(now){const d=document.createElement('li');d.textContent='Slept '+hm(sleptMin(now))+' ('+clock(now.bed)+' to '+clock(now.wake)+') · '+(onTime(now)?'on time':'late, goal '+clock(sleepGoal().bed));$('sleepticks').append(d)}
  renderPrayers();
  if(now){$('bed').value=now.bed;$('wake').value=now.wake}
- $('sleepsum').textContent=week.length?'Last 7 days: slept on time '+week.filter(onTime).length+' of '+week.length+' recorded nights':'Fill your sleep time each morning.';
+ $('sleepsum').textContent=week.length?'Last 7 days: slept on time '+week.filter(onTime).length+' of '+pl(week.length,'recorded night'):'Fill your sleep time each morning.';
 }
 async function renderWeek(){
  const saved=load('focus');
@@ -862,7 +865,7 @@ function renderHabitStats(all_,done){
    top.append(el('b',r.h.name),el('span',r.days?r.pct+'%':'–'));fill.style.width=r.pct+'%';bar.append(fill);
    r.dots.forEach(k=>dots.append(el('i',0,k)));
    const trend=r.before===null?'':r.now>r.before?' · ▲ better than last week':r.now<r.before?' · ▼ lower than last week':' · same as last week';
-   li.append(top,bar,dots,el('small','Done '+r.hit+' of '+r.days+(r.days===1?' day':' days')+' · streak '+r.streak+' · best '+r.best+trend+(r.worst?' · often missed on '+r.worst+'s':'')));$('habitstats').append(li)})});
+   li.append(top,bar,dots,el('small',r.days?'Done '+r.hit+' of '+pl(r.days,'day')+' · streak '+r.streak+' · best '+r.best+trend+(r.worst?' · often missed on '+r.worst+'s':''):'Not tracked yet. It starts from today.'));$('habitstats').append(li)})});
 }
 $('habitsee').onclick=()=>{show('habits');$('habithead').scrollIntoView()};
 $('habitadd').onsubmit=e=>{e.preventDefault();keep('habits',[...habits(),{id:Date.now(),name:$('habitname').value.trim()}]);e.target.reset();renderHabits()};
@@ -897,7 +900,7 @@ function renderZikr(){
   const d=document.createElement('div'),p=document.createElement('p'),a=document.createElement('b'),v=document.createElement('span'),m=document.createElement('div'),i=document.createElement('i'),note=document.createElement('small');
   const now=z.days[z.days.length-1],got=now?now.got:list('zikr').filter(x=>x.type===z.k&&x.date===today()).reduce((n,x)=>n+x.n,0),behind=z.k==='charity'?z.days.slice(0,-1).reduce((n,x)=>n+z.target-x.got,0):0;
   d.className='z';m.className='meter';a.textContent=z.name;v.textContent=z.target?num(got)+' / '+num(z.target):num(got);i.style.width=(z.target?Math.min(100,got*100/z.target):0)+'%';m.append(i);p.append(a,v);
-  note.textContent=!z.target?'Set the daily target below in Zikr':behind?num(behind)+' left from missed days':z.credit?num(z.credit)+' extra, saved for coming days ('+Math.floor(z.credit/z.target)+' full days)':got>=z.target?'Done for today':z.k==='charity'?'Nothing missed':num(z.target-got)+' left today';
+  note.textContent=!z.target?'Set the daily target below in Zikr':behind?num(behind)+' left from missed days':z.credit?num(z.credit)+' extra, saved for coming days'+(z.credit>=z.target?' ('+pl(Math.floor(z.credit/z.target),'full day')+')':''):got>=z.target?'Done for today':z.k==='charity'?'Nothing missed':num(z.target-got)+' left today';
   d.append(p,m,note);
   if(box.closest('#zikr')){const left=document.createElement('div'),right=document.createElement('div'),b=document.createElement('b'),c=document.createElement('small');left.append(p,m,note);b.textContent=(z.k==='charity'?'Rs ':'')+num(z.total);c.textContent='total till now';right.className='ztot';right.append(b,c);d.append(left,right)}
   box.append(d)})});
