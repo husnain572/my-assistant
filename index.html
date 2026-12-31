@@ -183,7 +183,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
 <div id="backupnote" class="panel" hidden><b>Back up your data</b><small>Keep a copy of your data in a file.</small><button type="button" class="full" id="backupnow">Download backup</button></div>
 <div id="now" hidden><small id="nowlabel"></small><div id="nowtext"></div><small id="nowtime"></small><button id="nowbtn"></button></div>
-<div id="board"><div class="panel" id="sleeppanel"><h2>Sleep and Fajr</h2><form id="sleepadd"><label>Slept at (last night)<input type="time" id="bed" required></label><label>Woke up at<input type="time" id="wake" required></label><label class="wide-field check"><input type="checkbox" id="fajr"> Fajr prayed on time</label><button>Save</button></form><small id="sleepsum"></small></div>
+<div id="board"><div class="panel" id="sleeppanel"><h2>Sleep and Fajr</h2><form id="sleepadd"><label>Slept at (last night)<input type="time" id="bed" required></label><label>Woke up at<input type="time" id="wake" required></label><label class="wide-field check"><input type="checkbox" id="fajr"> Fajr prayed on time</label><button>Save</button></form><div id="sleepdone" hidden><ul id="sleepticks"></ul><button type="button" class="full" id="sleepchange">Change sleep or wake time</button></div><small id="sleepsum"></small></div>
 <div class="panel" id="focuspanel"><h2>This week's focus</h2><ul id="focus"></ul></div>
 <div class="panel" id="todo"><h2>Today's to-do</h2><small id="prisum"></small><div class="meter" id="prismeter"><i></i></div><ul id="priorities"></ul><ul id="todaystudy"></ul><button type="button" id="postpone" hidden>Can't finish? Move unfinished to tomorrow</button></div>
 <div class="panel"><div class="phead"><h2>Today's plan</h2><button type="button" id="planbtn">Edit times</button></div><ul id="slots"></ul><form id="planedit" hidden><div id="planrows"></div><button type="button" id="planadd">+ Add a slot</button><label class="planall"><input type="checkbox" id="planall" checked> Also change other days that have this same plan</label><p id="planmsg" role="alert"></p><div class="planacts"><button type="submit" id="plansave">Save</button><button type="button" id="plancancel">Cancel</button></div></form></div>
@@ -756,10 +756,14 @@ function renderSleepLog(){
  $('sleeplog').innerHTML='';rows.slice(0,30).forEach(x=>$('sleeplog').append(timerItem(new Date(x.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+hm(sleptMin(x)),(onTime(x)?'✓ On time':'✗ Late, not counted')+(sleptMin(x)<sleepGoal().hours*60?' · less than '+sleepGoal().hours+' h':'')+' · Slept '+x.bed+', woke '+x.wake+' · Fajr '+(x.fajr?'on time':'not on time'))));
  if(!rows.length)$('sleeplog').append(empty('No sleep recorded yet. Fill the Sleep box on Today in the morning.'));
  $('sleepavg').textContent=rows.length?rows.length+(rows.length===1?' night':' nights')+' recorded':''}
+let sleepEdit=false;
 function renderSleep(){
  renderSleepLog();
  const all_=list('sleep'),now=all_.find(x=>x.date===today()),from=dayText(6),week=all_.filter(x=>x.date>=from&&x.date<=today());
- $('sleeppanel').hidden=!!now||new Date().getHours()>=15;
+ // the box stays on Today all day: after saving, the Fajr tick stays in view
+ $('sleeppanel').hidden=false;$('sleepadd').hidden=!!now&&!sleepEdit;$('sleepdone').hidden=!$('sleepadd').hidden;
+ $('sleepticks').innerHTML='';
+ if(now)$('sleepticks').append(row('Fajr prayed on time','Woke up at '+now.wake+' · slept at '+now.bed,!!now.fajr,'',v=>{keep('sleep',list('sleep').map(x=>x.date===today()?{...x,fajr:v}:x));if(v)cheer();renderSleep();renderReport()}));
  if(now){$('bed').value=now.bed;$('wake').value=now.wake;$('fajr').checked=now.fajr}
  $('sleepsum').textContent=week.length?'Last 7 days: slept on time '+week.filter(onTime).length+' of '+week.length+' · Fajr '+week.filter(x=>x.fajr).length+' of '+week.length+' recorded days':'Fill this each morning.';
 }
@@ -768,7 +772,8 @@ async function renderWeek(){
  $('focuspanel').hidden=!(saved.items&&saved.items.length);
  $('focus').innerHTML='';(saved.items||[]).forEach((t,i)=>$('focus').append(row(t,'Set '+niceDay(saved.date),!!(saved.done||[])[i],'',v=>{const f=load('focus');(f.done=f.done||[])[i]=v;localStorage.setItem('focus',JSON.stringify(f));if(v){cheer();log('Completed: '+t)}renderWeek()})));
 }
-$('sleepadd').onsubmit=e=>{e.preventDefault();keep('sleep',[...list('sleep').filter(x=>x.date!==today()),{date:today(),bed:$('bed').value,wake:$('wake').value,fajr:$('fajr').checked}].slice(-400));cheer();renderSleep();renderReport()};
+$('sleepchange').onclick=()=>{sleepEdit=true;renderSleep()};
+$('sleepadd').onsubmit=e=>{e.preventDefault();keep('sleep',[...list('sleep').filter(x=>x.date!==today()),{date:today(),bed:$('bed').value,wake:$('wake').value,fajr:$('fajr').checked}].slice(-400));sleepEdit=false;cheer();renderSleep();renderReport()};
 $('weekadd').onsubmit=e=>{e.preventDefault();localStorage.setItem('focus',JSON.stringify({date:today(),items:['p1','p2','p3'].map(i=>$(i).value.trim()).filter(Boolean)}));e.target.reset();cheer();renderWeek()};
 renderSleep();renderWeek();
 function habits(){return localStorage.getItem('habits')?list('habits'):[{id:1,name:'Drink at least 12 glasses of water'},{id:2,name:'Quran recitation'},{id:3,name:'Read for 20 minutes'},{id:4,name:'Phone away before sleep'},{id:5,name:'1 hour jogging and walk'}]}
