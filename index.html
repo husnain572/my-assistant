@@ -150,6 +150,7 @@ li.lesson{padding:4px 0}li.lesson>b{display:block;padding:10px 4px 0;color:var(-
 nav button,.tiles .tile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.dragging{outline:2px dashed var(--a)!important;opacity:.7;cursor:grabbing}
 #goaladd label{display:block;font-size:.85rem;color:var(--dim)}#sleepbars .late i{background:var(--dim)!important;opacity:.6}
 #tgoals button{cursor:pointer;background:none;padding:9px 6px}#tgoals button.got{background:var(--b)}#tgoals button.chosen{border:2px solid var(--a);font-weight:700}
+#zsum{margin:10px 0 0;padding:12px 14px;border-radius:14px;border:1px solid var(--b);font-weight:700}
 </style></head><body>
 <section id="home"><div id="top"><small id="date"></small><button id="themebtn" type="button" aria-label="Light or dark"></button><button id="capture" type="button" aria-label="Capture idea">+ <span>Capture idea</span></button></div>
 <header><div><h1 id="hello">Hello</h1><p id="lead"></p><small id="sum"></small></div><div id="ring"><b id="pct">0%</b></div></header>
@@ -185,8 +186,8 @@ nav button,.tiles .tile{-webkit-user-select:none;user-select:none;-webkit-touch-
 <section id="habits" hidden><button class="back">‹ More</button><h1>Habits</h1><small class="habitsum"></small><div class="meter habitmeter"><i></i></div><ul class="habitlist"></ul>
 <h2>Add a habit</h2><form id="habitadd"><input class="wide-field" id="habitname" maxlength="60" placeholder="For example, walk after dinner" required><button>Add habit</button></form><h2>Your habit record</h2><small id="habitweak"></small><ul id="habitstats"></ul>
 <details id="habitmore"><summary>Show or remove my habits</summary><ul id="habitedit"></ul></details></section>
-<section id="zikr" hidden><button class="back">‹ More</button><h1>Zikr and charity</h1><small>Istighfar and Durood stay on the day you read them. Extra charity fills missed days first, then coming days.</small><div class="zikrnow"></div>
-<h2>Add a count</h2><form id="zadd"><select id="ztype" class="wide-field" aria-label="Type"></select><input type="number" id="zcount" min="1" step="1" inputmode="numeric" placeholder="How many / Rs" aria-label="Count" required><input type="date" id="zdate" aria-label="Date" required><button>Add</button></form>
+<section id="zikr" hidden><button class="back">‹ More</button><h1>Zikr and charity</h1><small>Istighfar and Durood stay on the day you read them. Extra charity fills missed days first, then coming days.</small><h2 id="zdayline">Today</h2><div class="zikrnow"></div>
+<h2>Add a count</h2><form id="zadd"><select id="ztype" class="wide-field" aria-label="Type"></select><input type="number" id="zcount" min="1" step="1" inputmode="numeric" placeholder="How many / Rs" aria-label="Count" required><input type="date" id="zdate" aria-label="Date" required><button>Add</button></form><p id="zsum" role="status" hidden></p>
 <h2 id="ztitle">Last 7 days</h2><div id="ztable"></div><button type="button" id="zfull">Show full record</button>
 <details class="zfold"><summary>My entries (to fix a mistake)</summary><ul id="zlog"></ul><button type="button" id="zmore">Show older and coming days</button></details>
 <details class="zfold" id="ztargetbox"><summary>Change daily targets</summary><form id="ztargets"><label>Istighfar<input type="number" min="0" id="t0"></label><label>Durood Sharif<input type="number" min="0" id="t1"></label><label>Charity (Rs)<input type="number" min="0" id="t2"></label><label>Start date<input type="date" id="zstart"></label><button>Save targets</button></form></details></section>
@@ -768,7 +769,7 @@ function zikrData(){
 const num=n=>n.toLocaleString('en-PK');
 let zAll=false,zOld=false;
 function renderZikr(){
- const data=zikrData(),set=load('ztarget');
+ const data=zikrData(),set=load('ztarget');$('zdayline').textContent='Today, '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long'});
  document.querySelectorAll('.zikrnow').forEach(box=>{box.innerHTML='';data.forEach(z=>{
   const d=document.createElement('div'),p=document.createElement('p'),a=document.createElement('b'),v=document.createElement('span'),m=document.createElement('div'),i=document.createElement('i'),note=document.createElement('small');
   const now=z.days[z.days.length-1],got=now?now.got:list('zikr').filter(x=>x.type===z.k&&x.date===today()).reduce((n,x)=>n+x.n,0),behind=z.k==='charity'?z.days.slice(0,-1).reduce((n,x)=>n+z.target-x.got,0):0;
@@ -793,7 +794,8 @@ function renderZikr(){
  if(!dates.length)$('zlog').append(empty('Nothing added in the last 7 days.'));
  [0,1,2].forEach(i=>{if(document.activeElement!==$('t'+i))$('t'+i).value=(set.t||[])[i]||''});if(document.activeElement!==$('zstart'))$('zstart').value=set.start||'';
 }
-function addZikr(type,n,date){keep('zikr',[...list('zikr'),{id:Date.now(),type,n,date}]);log(ZIKR.find(z=>z[0]===type)[1]+': '+num(n));cheer();renderZikr();renderReport()}
+function addZikr(type,n,date){const before=list('zikr').filter(x=>x.type===type&&x.date===date).reduce((a,x)=>a+x.n,0),name=ZIKR.find(z=>z[0]===type)[1];
+ $('zsum').hidden=false;$('zsum').textContent=name+' on '+niceDay(date)+': '+(before?num(before)+' + '+num(n)+' = '+num(before+n):num(n));keep('zikr',[...list('zikr'),{id:Date.now(),type,n,date}]);log(ZIKR.find(z=>z[0]===type)[1]+': '+num(n));cheer();renderZikr();renderReport()}
 function setTargets(t,start){localStorage.setItem('ztarget',JSON.stringify({t,start:start||load('ztarget').start||today()}));renderZikr()}
 $('zdate').value=today();
 $('zadd').onsubmit=e=>{e.preventDefault();addZikr($('ztype').value,Math.round(+$('zcount').value),$('zdate').value);$('zcount').value=''};
