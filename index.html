@@ -101,7 +101,7 @@ textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid 
 form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form>*{min-width:0}
 input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:50px}
 input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.4em}
-#daytitle,#idea{grid-column:1/-1}
+#idea{grid-column:1/-1}
 .datebox{position:relative;display:grid}.datebox>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
 .datebox:not(.has):not(:focus-within) input{color:transparent}.datebox:not(.has):not(:focus-within) input::-webkit-datetime-edit,.datebox:not(.has):not(:focus-within) input::-webkit-date-and-time-value{color:transparent}
 .datebox.has>span,.datebox:focus-within>span{display:none}
@@ -211,7 +211,7 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <h2>Your tasks</h2><ul id="list"></ul><button id="all" class="full">Show all / only today</button>
 <div class="panel" id="areapanel"><h2>Your areas</h2><div id="areas"></div></div></section>
 <section id="study" hidden><h1>My study journey</h1><small>IEC bootcamp and AI/ML course, day by day.</small><small id="studysum"></small><div class="meter"><i id="meter"></i></div><ul id="lessons"></ul></section>
-<section id="calendar" hidden><h1>Calendar</h1><div class="bar"><button id="prev" aria-label="Previous month">‹</button><b id="month"></b><button id="next" aria-label="Next month">›</button></div><div id="grid"></div><h2 id="dayname"></h2><ul id="dayitems"></ul><form id="dayadd"><input id="daytitle" placeholder="Add a task for this day" required><button>Add</button></form></section>
+<section id="calendar" hidden><h1>Calendar</h1><div class="bar"><button id="prev" aria-label="Previous month">‹</button><b id="month"></b><button id="next" aria-label="Next month">›</button></div><div id="grid"></div><h2 id="dayname"></h2><ul id="dayitems"></ul></section>
 <section id="area" hidden><button class="back home">‹ Tasks</button><h1 id="areaname"></h1><small id="areanote"></small><div id="areastats"></div>
 <h2>Record what you did</h2><form id="logadd"><input id="what" class="wide-field" required><input id="mins" type="number" min="1" max="1440" inputmode="numeric" placeholder="Minutes" aria-label="Minutes" required><input type="date" id="logdate" aria-label="Date" required><input id="km" class="wide-field" type="number" min="0" max="200" step="0.01" inputmode="decimal" placeholder="Kilometres (optional)" aria-label="Kilometres" hidden><button>Save record</button></form>
 <div id="kmbox" hidden><h2>Walking and jogging totals</h2><div id="kmtabs"><button type="button" data-p="week">Weekly</button><button type="button" data-p="month">Monthly</button><button type="button" data-p="year">Yearly</button></div><ul id="kmtotals"></ul><h2 id="kmhead">This week (km)</h2><div id="kmbars" class="chart"></div></div>
@@ -550,7 +550,6 @@ async function renderCalendar(){
 }
 $('prev').onclick=()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()-1,1);renderCalendar()};
 $('next').onclick=()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,1);renderCalendar()};
-$('dayadd').onsubmit=async e=>{e.preventDefault();const x={title:$('daytitle').value,cat:'Work',due:picked,done:false};e.target.reset();await put('tasks',x);await render();renderCalendar()};
 const STAGES=['Idea','Planning','Doing','Done'];
 function renderIdeas(){
  const ideas=list('ideas');$('pipe').innerHTML='';
