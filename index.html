@@ -102,6 +102,7 @@ form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form>*{min-width:0}
 input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:50px}
 input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.4em}
 #idea{grid-column:1/-1}
+#zname{grid-column:1/-1}#zmine li{display:grid;grid-template-columns:minmax(0,1fr) 7rem auto;gap:10px;align-items:center}#zmine input{margin:0;min-width:0}
 #views{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}#views button{margin:0;background:var(--card);color:inherit;border:1px solid var(--line)}#views button[aria-pressed=true]{background:var(--a);color:#fff;border-color:var(--a)}
 .datebox{position:relative;display:grid}.datebox>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
 .datebox:not(.has):not(:focus-within) input{color:transparent}.datebox:not(.has):not(:focus-within) input::-webkit-datetime-edit,.datebox:not(.has):not(:focus-within) input::-webkit-date-and-time-value{color:transparent}
@@ -236,8 +237,9 @@ nav [data-tab="more"] svg,.tiles [data-go="more"] svg{color:#a1887f}
 <h2 id="habithead">Habit analysis</h2><small>Last 30 days. Green means done, red means missed.</small><div id="habitsumup"></div><p id="habitweak"></p><ul id="habitstats"></ul>
 <h2>Add a habit</h2><form id="habitadd"><input class="wide-field" id="habitname" maxlength="60" placeholder="For example, walk after dinner" required><button>Add habit</button></form>
 <details id="habitmore"><summary>Show or remove my habits</summary><ul id="habitedit"></ul></details></section>
-<section id="zikr" hidden><button class="back">‹ More</button><h1>Zikr and charity</h1><small>Istighfar and Durood stay on the day you read them. Extra charity fills missed days first, then coming days.</small><h2 id="zdayline">Today</h2><div class="zikrnow"></div>
+<section id="zikr" hidden><button class="back">‹ More</button><h1>Zikr and charity</h1><small>Zikr counts stay on the day you read them. Extra charity fills missed days first, then coming days.</small><h2 id="zdayline">Today</h2><div class="zikrnow"></div>
 <h2>Add a count</h2><form id="zadd"><select id="ztype" class="wide-field" aria-label="Type"></select><input type="number" id="zcount" min="1" step="1" inputmode="numeric" placeholder="How many?" aria-label="How many" required><input type="date" id="zdate" aria-label="Date" required><button value="add">+ Add</button><button value="minus" class="minus">− Minus</button></form><small>Added by mistake? Choose the same type and date, type the number, and press Minus.</small><p id="zsum" role="status" hidden></p>
+<details class="zfold" id="zmorebox"><summary>Add or remove a zikr</summary><form id="znew"><input id="zname" class="wide-field" placeholder="Name, for example SubhanAllah" aria-label="Zikr name" maxlength="30" required><input type="number" id="zdaily" min="1" step="1" inputmode="numeric" placeholder="Daily count" aria-label="Daily count" required><button>Add zikr</button></form><ul id="zmine"></ul></details>
 <h2 id="ztitle">Last 7 days</h2><div id="ztable"></div><button type="button" id="zfull">Show full record</button>
 <details class="zfold"><summary>My entries (to fix a mistake)</summary><ul id="zlog"></ul><button type="button" id="zmore">Show older and coming days</button></details>
 <details class="zfold" id="ztargetbox"><summary>Change daily targets</summary><form id="ztargets"><label>Istighfar<input type="number" min="0" id="t0"></label><label>Durood Sharif<input type="number" min="0" id="t1"></label><label>Charity (Rs)<input type="number" min="0" id="t2"></label><label>Start date<input type="date" id="zstart"></label><button>Save targets</button></form></details></section>
@@ -505,7 +507,7 @@ async function renderReport(){
  const pg=sum(mine,partsOn);add('AI/ML course',pg,mine.length*2,mine.length?pg+' of '+mine.length*2+' parts done (videos and practice)':'No course day in these dates');
  const ig=days.filter(k=>iec[k]).length;add('IEC bootcamp',ig,days.length,ig+' of '+pl(days.length,'day')+' studied');
  const hg=sum(days,k=>hb.filter(h=>(hd[k]||[]).includes(h.id)).length);add('Habits',hg,hb.length*days.length,hg+' of '+hb.length*days.length+' ticks');
- zikrData().forEach(z=>{if(!z.target)return;const got=sum(z.days.filter(x=>days.includes(x.date)),x=>x.got),all_=z.target*days.length;add(z.name,got,all_,num(got)+' of '+num(all_))});
+ zikrData().forEach(z=>{if(!z.target)return;const got=sum(z.days.filter(x=>days.includes(x.date)),x=>x.got),all_=z.target*(z.own?z.days.filter(x=>days.includes(x.date)).length:days.length);if(all_)add(z.name,got,all_,num(got)+' of '+num(all_))});
  const jd=days.filter(jog).length,km=+sum(list('arealog').filter(x=>days.includes(x.date)),x=>x.km||0).toFixed(2);add('Jogging',jd,days.length,jd+' of '+pl(days.length,'day')+(km?' · '+km+' km':''));
  const doneT=t.filter(x=>x.done&&days.includes(x.doneOn)).length,openT=t.filter(x=>!x.done&&(!x.due||x.due<=today())).length;add('Tasks',doneT,doneT+openT,doneT+openT?doneT+' done · '+openT+' still open':'No tasks added');
  const sl=list('sleep').filter(x=>days.includes(x.date));const ot=sl.filter(onTime).length;add('Sleep on time',ot,sl.length,sl.length?ot+' of '+pl(sl.length,'night')+' in bed by '+clock(sleepGoal().bed):'Sleep not filled yet');
@@ -873,7 +875,12 @@ $('habitsee').onclick=()=>{show('habits');$('habithead').scrollIntoView()};
 $('habitadd').onsubmit=e=>{e.preventDefault();keep('habits',[...habits(),{id:Date.now(),name:$('habitname').value.trim()}]);e.target.reset();renderHabits()};
 renderHabits();setInterval(renderHabits,60000);
 const ZIKR=[['istighfar','Istighfar'],['durood','Durood Sharif'],['charity','Charity (Rs)']];
-ZIKR.forEach(([k,n])=>$('ztype').add(new Option(n,k)));
+// zikr you add yourself live inside the saved targets, so they sync and back up with them
+const zMore=()=>load('ztarget').more||[];
+const zDefs=()=>[...ZIKR,...zMore().filter(x=>!x.off).map(x=>[x.id,x.name])];
+const zName=k=>{const z=ZIKR.find(x=>x[0]===k),m=zMore().find(x=>x.id===k);return z?z[1]:m?m.name:'Zikr'};
+const saveMore=more=>{localStorage.setItem('ztarget',JSON.stringify({...load('ztarget'),more}));renderZikr();renderReport()};
+function zTypes(){const box=$('ztype'),defs=zDefs();if(box.dataset.is===JSON.stringify(defs))return;const old=box.value;box.dataset.is=JSON.stringify(defs);box.replaceChildren(...defs.map(([k,n])=>new Option(n,k)));if(defs.some(d=>d[0]===old))box.value=old;zAsk()}
 const addDays=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
 // extra counts fill earlier short days first (oldest first), then carry forward
 function share(entries,target,start,end){
@@ -891,12 +898,15 @@ function asRead(entries,start,end){const days=[];for(let k=start;k<=end;k=addDay
 function zikrData(){
  const all_=list('zikr'),set=load('ztarget'),first=all_.map(x=>x.date).sort()[0]||today();
  const start=set.start&&set.start<first?set.start:first,from=start<addDays(today(),-730)?addDays(today(),-730):start;
- return ZIKR.map(([k,name],i)=>{const target=+(set.t||[])[i]||0,mine=all_.filter(x=>x.type===k&&x.date<=today());
-  return {k,name,target,total:mine.reduce((n,x)=>n+x.n,0),...(target?(k==='charity'?share(mine,target,from,today()):asRead(mine,from,today())):{days:[],credit:0})}});
+ return zDefs().map(([k,name],i)=>{const own=i<ZIKR.length?null:zMore().find(x=>x.id===k),target=own?own.target:+(set.t||[])[i]||0,mine=all_.filter(x=>x.type===k&&x.date<=today());
+  // your own zikr counts from the day you added it, so earlier days are not shown as missed
+  let begin=from;if(own){begin=own.since||[own.added,...mine.map(x=>x.date)].sort()[0];if(begin<from)begin=from}
+  return {k,name,own:!!own,target,total:mine.reduce((n,x)=>n+x.n,0),...(target?(k==='charity'?share(mine,target,begin,today()):asRead(mine,begin,today())):{days:[],credit:0})}});
 }
 const num=n=>n.toLocaleString('en-PK');
 let zAll=false,zOld=false;
 function renderZikr(){
+ zTypes();
  const data=zikrData(),set=load('ztarget');$('zdayline').textContent='Today, '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long'});
  document.querySelectorAll('.zikrnow').forEach(box=>{box.innerHTML='';data.forEach(z=>{
   const d=document.createElement('div'),p=document.createElement('p'),a=document.createElement('b'),v=document.createElement('span'),m=document.createElement('div'),i=document.createElement('i'),note=document.createElement('small');
@@ -907,8 +917,8 @@ function renderZikr(){
   if(box.closest('#zikr')){const left=document.createElement('div'),right=document.createElement('div'),b=document.createElement('b'),c=document.createElement('small');left.append(p,m,note);b.textContent=(z.k==='charity'?'Rs ':'')+num(z.total);c.textContent='total till now';right.className='ztot';right.append(b,c);d.append(left,right)}
   box.append(d)})});
  document.querySelectorAll('.ztotal').forEach(box=>{box.innerHTML='';data.forEach(z=>{const d=document.createElement('div'),b=document.createElement('b'),c=document.createElement('small');b.textContent=(z.k==='charity'?'Rs ':'')+num(z.total);c.textContent=z.name.replace(' (Rs)','');d.append(b,c);box.append(d)})});
- const table=document.createElement('table'),head=table.insertRow();['Date',...ZIKR.map(x=>x[1])].forEach(t=>{const h=document.createElement('th');h.textContent=t;head.append(h)});
- const days=data.find(z=>z.days.length);
+ const table=document.createElement('table'),head=table.insertRow();['Date',...data.map(x=>x.name)].forEach(t=>{const h=document.createElement('th');h.textContent=t;head.append(h)});
+ const days=data.filter(z=>z.days.length).sort((a,b)=>b.days.length-a.days.length)[0];
  if(days)days.days.map(x=>x.date).reverse().slice(0,zAll?undefined:7).forEach(date=>{const r=table.insertRow();r.insertCell().textContent=niceDay(date);data.forEach(z=>{const c=r.insertCell(),day=z.days.find(x=>x.date===date);if(!day){c.textContent='-';return}c.textContent=day.got>=z.target?'✓ '+num(day.got):num(day.got);c.className=day.got>=z.target?'full_':date<today()?'short_':''})});
  $('ztable').innerHTML='';if(days)$('ztable').append(table);else{const ul=document.createElement('ul');ul.append(empty('Set your daily targets to see the table.'));$('ztable').append(ul)}
  $('ztitle').textContent=zAll?'Full record':'Last 7 days';$('zfull').textContent=zAll?'Show last 7 days only':'Show full record';
@@ -917,27 +927,38 @@ function renderZikr(){
  const dates=[...new Set(typed.map(x=>x.date))].filter(d=>zOld||(d>=from&&d<=today()));
  $('zlog').innerHTML='';
  dates.forEach(date=>{const li=document.createElement('li'),h=document.createElement('small'),wrap=document.createElement('div');li.className='zday';wrap.className='chips';h.textContent=niceDay(date)+(date>today()?' · coming day, not counted yet':'');
-  typed.filter(x=>x.date===date).forEach(x=>{const c=document.createElement('button'),name=ZIKR.find(z=>z[0]===x.type)[1];c.type='button';c.textContent=name.replace(' (Rs)','')+' '+num(x.n)+'  ✕';c.setAttribute('aria-label','Delete '+name+' '+x.n+' on '+date);c.onclick=()=>{if(confirm('Delete '+name+' '+num(x.n)+' on '+niceDay(date)+'?')){keep('zikr',list('zikr').filter(v=>v.id!==x.id));renderZikr()}};wrap.append(c)});
+  typed.filter(x=>x.date===date).forEach(x=>{const c=document.createElement('button'),name=zName(x.type);c.type='button';c.textContent=name.replace(' (Rs)','')+' '+num(x.n)+'  ✕';c.setAttribute('aria-label','Delete '+name+' '+x.n+' on '+date);c.onclick=()=>{if(confirm('Delete '+name+' '+num(x.n)+' on '+niceDay(date)+'?')){keep('zikr',list('zikr').filter(v=>v.id!==x.id));renderZikr()}};wrap.append(c)});
   li.append(h,wrap);$('zlog').append(li)});
  if(!dates.length)$('zlog').append(empty('Nothing added in the last 7 days.'));
+ if(!$('zmine').contains(document.activeElement)){$('zmine').innerHTML='';zMore().filter(x=>!x.off).forEach(x=>{const li=document.createElement('li'),name=document.createElement('span'),count=document.createElement('input'),out=document.createElement('button');
+  name.textContent=x.name;count.type='number';count.min=1;count.value=x.target;count.setAttribute('aria-label','Daily count for '+x.name);out.type='button';out.className='x';out.textContent='✕';out.setAttribute('aria-label','Remove '+x.name);
+  count.onchange=()=>{const n=Math.round(+count.value);if(n>0){count.blur();saveMore(zMore().map(v=>v.id===x.id?{...v,target:n}:v));$('status').textContent='Daily count saved'}};
+  out.onclick=()=>{if(confirm('Remove "'+x.name+'"? Its old counts are kept. Add the same name again to bring them back.'))saveMore(zMore().map(v=>v.id===x.id?{...v,off:true}:v))};
+  li.append(name,count,out);$('zmine').append(li)})}
  [0,1,2].forEach(i=>{if(document.activeElement!==$('t'+i))$('t'+i).value=(set.t||[])[i]||''});if(document.activeElement!==$('zstart'))$('zstart').value=set.start||'';
 }
-function addZikr(type,n,date){const before=list('zikr').filter(x=>x.type===type&&x.date===date).reduce((a,x)=>a+x.n,0),name=ZIKR.find(z=>z[0]===type)[1];
- $('zsum').hidden=false;$('zsum').textContent=name+' on '+niceDay(date)+': '+(before?num(before)+' + '+num(n)+' = '+num(before+n):num(n));keep('zikr',[...list('zikr'),{id:Date.now(),type,n,date}]);log(ZIKR.find(z=>z[0]===type)[1]+': '+num(n));cheer();renderZikr();renderReport()}
+function addZikr(type,n,date){const before=list('zikr').filter(x=>x.type===type&&x.date===date).reduce((a,x)=>a+x.n,0),name=zName(type);
+ $('zsum').hidden=false;$('zsum').textContent=name+' on '+niceDay(date)+': '+(before?num(before)+' + '+num(n)+' = '+num(before+n):num(n));keep('zikr',[...list('zikr'),{id:Date.now(),type,n,date}]);log(name+': '+num(n));cheer();renderZikr();renderReport()}
 // taking back a count added by mistake: newest entries of that type and day are reduced first, never below zero
-function minusZikr(type,n,date){const all_=list('zikr'),mine=all_.filter(x=>x.type===type&&x.date===date).sort((a,b)=>b.id-a.id),before=mine.reduce((a,x)=>a+x.n,0),name=ZIKR.find(z=>z[0]===type)[1],take=Math.min(n,before);
+function minusZikr(type,n,date){const all_=list('zikr'),mine=all_.filter(x=>x.type===type&&x.date===date).sort((a,b)=>b.id-a.id),before=mine.reduce((a,x)=>a+x.n,0),name=zName(type),take=Math.min(n,before);
  $('zsum').hidden=false;
  if(!take){$('zsum').textContent='Nothing to remove: '+name+' on '+niceDay(date)+' is 0.';return}
  let left=take;const cut=new Map();for(const x of mine){if(!left)break;const c=Math.min(left,x.n);cut.set(x.id,x.n-c);left-=c}
  keep('zikr',all_.map(x=>cut.has(x.id)?{...x,n:cut.get(x.id)}:x).filter(x=>x.n>0));
  $('zsum').textContent=name+' on '+niceDay(date)+': '+num(before)+' − '+num(take)+' = '+num(before-take);log(name+' removed: '+num(take));renderZikr();renderReport()}
-function setTargets(t,start){localStorage.setItem('ztarget',JSON.stringify({t,start:start||load('ztarget').start||today()}));renderZikr()}
+function setTargets(t,start){localStorage.setItem('ztarget',JSON.stringify({...load('ztarget'),t,start:start||load('ztarget').start||today()}));renderZikr()}
 // charity is money, the other two are counts
 const zAsk=()=>{const t=$('ztype').value==='charity'?'Amount in Rs':'How many?';$('zcount').placeholder=t;$('zcount').setAttribute('aria-label',t.replace('?',''))};
 $('ztype').onchange=zAsk;zAsk();
 $('zdate').value=today();
 $('zadd').onsubmit=e=>{e.preventDefault();(e.submitter&&e.submitter.value==='minus'?minusZikr:addZikr)($('ztype').value,Math.round(+$('zcount').value),$('zdate').value);$('zcount').value=''};
 $('ztargets').onsubmit=e=>{e.preventDefault();setTargets([0,1,2].map(i=>Math.max(0,Math.round(+$('t'+i).value))),$('zstart').value);$('ztargetbox').open=false;$('status').textContent='Targets saved'};
+$('znew').onsubmit=e=>{e.preventDefault();const name=$('zname').value.trim(),target=Math.round(+$('zdaily').value),same=v=>v.toLowerCase()===name.toLowerCase();if(!name||!(target>0))return;
+ const old=zMore().find(x=>same(x.name));
+ if(ZIKR.some(z=>same(z[1]))||(old&&!old.off)){$('status').textContent=name+' is already in your list';return}
+ e.target.reset();$('zmorebox').open=false;
+ saveMore(old?zMore().map(x=>x===old||x.id===old.id?{...x,off:false,target,since:today()}:x):[...zMore(),{id:'z'+Date.now(),name,target,added:today()}]);
+ $('ztype').value=zMore().find(x=>same(x.name)).id;zAsk();$('status').textContent=name+' added'};
 $('zikropen').onclick=()=>show('zikr');
 $('zfull').onclick=()=>{zAll=!zAll;renderZikr()};$('zmore').onclick=()=>{zOld=!zOld;$('zmore').textContent=zOld?'Show last 7 days only':'Show older and coming days';renderZikr()};
 renderZikr();setInterval(renderZikr,60000);
@@ -1046,7 +1067,7 @@ $('restore').onchange=async e=>{
   if(b.focus&&b.focus.items)localStorage.setItem('focus',JSON.stringify(b.focus));
   if(Array.isArray(b.journal))keep('journal',[...new Map([...list('journal'),...b.journal].map(x=>[x.date,x])).values()]);
   if(b.timer&&(b.timer.start||b.timer.reasons))localStorage.setItem('timer',JSON.stringify(b.timer));
-  if(b.ztarget&&b.ztarget.t)localStorage.setItem('ztarget',JSON.stringify(b.ztarget));
+  if(b.ztarget&&(b.ztarget.t||b.ztarget.more))localStorage.setItem('ztarget',JSON.stringify({...load('ztarget'),...b.ztarget,more:[...new Map([...zMore(),...(b.ztarget.more||[])].map(x=>[x.id,x])).values()]}));
   for(const k of ['zikr','reviews','ideas','resources','jobs','arealog','money'])if(Array.isArray(b[k]))keep(k,[...new Map([...list(k),...b[k]].map(x=>[x.id,x])).values()]);
   renderIdeas();renderResources();renderJobs();renderMoney();renderJournal();renderSleep();renderHabits();renderZikr();renderTimer();window.renderLearn&&renderLearn();await render();renderDay();renderStudy();$('status').textContent='Backup restored';
  }catch(x){$('status').textContent='Could not read this backup file'}
